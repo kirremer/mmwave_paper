@@ -1,0 +1,525 @@
+\documentclass[journal]{IEEEtran}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{textcomp}
+\usepackage{url}
+
+\hyphenation{millimeter-wave RMSR HIBER MM-Fi PointTransformer}
+
+\begin{document}
+
+\title{Causal 3D Human Pose Recovery from Millimeter-Wave Radar under Continuous Observation Dropouts}
+
+\author{First~Author, Second~Author, and Third~Author%
+\thanks{Manuscript drafted for pre-submission review targeting \textit{IEEE Internet of Things Journal}. Figures reference vector paths under \texttt{figures/} (convert SVG to PDF prior to compilation). Entries marked \textit{[Pending P2.47]} correspond to in-flight baseline runs on the GPU server.}}
+
+\maketitle
+
+\begin{abstract}
+Continuous indoor 3D human pose monitoring with millimeter-wave (mmWave) radar frequently suffers consecutive observation dropouts caused by body occlusion, specular signal fading, packet loss, and micro-Doppler attenuation. Multi-person detectors introduce additional index permutations across frames, while long streaming deployment causes recurrent hidden-state drift. To address these constraints under strict online causality, we present RMSR (Root-Relative Motion-Decoupled Causal Recovery, code identifier \texttt{M2-RR}), a lightweight post-processing framework comprising 202,666 trainable parameters. First, an observation-aware causal motion encoder aligns unordered multi-person detections using ground-truth-free Hungarian matching anchored on the prior causal pose and couples observation availability, gap duration, and source indicators; a zero-parameter 5-frame causal encoder refresh stabilizes long continuous streams. Second, an input-level kinematic decoupling block separates global right-hip translation, root-relative joint pose, and one-step finite-difference velocities into a 95-dimensional step feature with explicit zero-velocity sentinels during dropouts, feeding a single shared gated recurrent unit (\texttt{GRUCell}) and a single bounded linear residual head in world coordinates. Third, closed-loop free autoregressive rollout over a mixed gap curriculum ($\mathcal{K}_{\mathrm{train}}=\{0,1,2,4,6,8\}$) reduces multi-step exposure bias under frame-wise permutation-invariant set supervision. On HIBER multi-person \texttt{Raw\_Dropout} validation ($n=10$ sessions), RMSR reduces missing-frame mean per-joint position error (MPJPE) to $21.49 \pm 0.07$~cm across three seeds, outperforming hold ($40.70$~cm), causal Kalman filtering ($36.54$~cm), vanilla GRU ($24.48$~cm), and causal TCN ($22.74$~cm) ($p < 10^{-4}$), while remaining competitive with a converged 40-epoch SiMLPe variant ($21.06$~cm) with lower local articulation error ($12.04$ vs.\ $14.11$~cm). On the cross-subject MM-Fi test split ($n=216$ sequences), RMSR lowers overall missing MPJPE to $15.13 \pm 0.03$~cm ($p < 10^{-4}$) at 0.41~ms per step (3.08~ms per 10-step rollout; 11.19~ms end-to-end with PointTransformer) on an RTX~5090 GPU. We also document failure boundaries under blind turns, frontend reappearance contamination, and static natural empty streaks.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Millimeter-wave radar, 3D human pose estimation, continuous observation dropouts, causal motion recovery, autoregressive learning, Internet of Things (IoT).
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{T}{hree-dimensional} human pose estimation provides the spatial representation required by indoor Internet of Things (IoT) services, including elderly fall monitoring, smart-home care, rehabilitation tracking, and human-computer interaction. Camera-based pose estimators attain high accuracy under controlled lighting, yet illumination changes, clothing or furniture occlusion, and visual privacy restrictions limit continuous deployment in bedrooms and hospital wards. Millimeter-wave (mmWave) radar avoids capturing optical appearance while measuring target range, azimuth, elevation, and radial Doppler velocity, enabling privacy-preserving non-contact sensing across dark and visually obstructed rooms~\cite{zhao2018rfpose,xue2021mmmesh,chen2022mmbody,lee2023hupr,yang2023mmfi,kato2025raptr}.
+
+Most mmWave pose estimators implicitly assume valid radar measurements at every time step. During continuous indoor monitoring, however, furniture occlusion, oblique specular reflections, communication packet drops, and micro-Doppler attenuation during pauses cause single-frame or short-window estimators to fail for several consecutive frames. Offline motion completion methods exploit bidirectional context from past and future frames~\cite{zhu2023motionbert,zhang2024rohm}, which violates real-time alerting requirements. Conversely, conventional human motion prediction models~\cite{martinez2017motion,mao2019ltd,guo2023simlpe} typically assume clean historical skeletons and discard global pelvis translation in world coordinates.
+
+Recovering continuous world-frame 3D poses strictly from causal and noisy radar observations poses three coupled challenges. First, multi-person set detectors rank candidate slots by transient confidence without persistent tracking IDs~\cite{kato2025raptr}. Any slot swap between observed frames injects meter-scale cross-person jumps into finite-difference velocity features, while long streams cause hidden-state staleness when recurrent predictors run far beyond their training clip length. Second, indoor locomotion spans several meters whereas limb articulation spans tens of centimeters. Coupling raw world coordinates inside a recurrent loop lets global translation overwhelm subtle local joint dynamics. Third, training recurrent predictors with teacher forcing~\cite{williams1989teacherforcing} exposes the network only to ground-truth history, causing rapid drift during multi-step closed-loop blind gaps.
+
+To address these issues, we propose RMSR (\texttt{M2-RR}), a lightweight causal recovery post-processor built around three coherent mechanisms (Fig.~\ref{fig:overview}):
+\begin{enumerate}
+\item \textit{Observation-Aware Causal Motion State Encoding:} At each observed step, unordered multi-person detections are aligned against the prior causal pose via gradient-free minimum-cost Hungarian matching~\cite{kuhn1955hungarian}. Availability masks, gap counters, and observation source codes encode measurement validity, and a zero-parameter 5-frame causal window refresh mitigates hidden-state staleness during continuous streaming.
+\item \textit{Input-Level Root-Relative Kinematic Decoupling with Shared Bounded Residual Recurrence:} Centered on the right hip, a 95-dimensional step representation explicitly separates global root position, local relative joint coordinates, and one-step differences, imposing zero-velocity sentinels during missing steps. A single shared \texttt{GRUCell(95, 128)} and a single bounded linear residual head (\texttt{0.5*tanh(Linear(128, 42))}) jointly reconstruct world-frame poses across 202,666 trainable parameters.
+\item \textit{Long-Horizon Free-Rollout Motion Learning:} Closed-loop autoregressive rollout over a mixed gap curriculum ($\mathcal{K}_{\mathrm{train}} = \{0,1,2,4,6,8\}$) trains all rollout steps solely on model-generated predictions under frame-wise permutation-invariant set supervision, directly curbing error accumulation on unseen 12-frame gaps.
+\end{enumerate}
+
+The remainder of this paper is organized as follows. Section~II reviews mmWave pose estimation, causal sequence modeling, and autoregressive motion learning. Section~III formalizes the problem and details RMSR. Section~IV presents datasets, protocols, cross-benchmark comparisons, and single-factor ablations. Section~V analyzes computational cost, streaming missing-rate behavior, raw frontend reappearance contamination, natural empty-frame boundaries, and qualitative cases. Section~VI concludes with limitations and future work.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_overview}
+\caption{Taxonomy of causal mmWave sensing failures and the verified single-head RMSR (\texttt{M2-RR}) architecture. (a) Four causal failure regimes across 20~Hz HIBER and 10~Hz MM-Fi streams, distinguishing pre-gap and reappearance frontend spikes from missing gaps. (b) Exact dataflow using 1-indexed notation ($a_t$, $\mathbf{P}_t$, $\tilde{\mathbf{P}}_t$, $\mathbf{C}_t$, $\mathbf{h}_5$), input-level root-relative decoupling, a single shared \texttt{GRUCell(95, 128)}, and a single bounded residual output head ($\hat{\mathbf{Y}}_t = \mathbf{u}_t + \boldsymbol{\delta}_t$).}
+\label{fig:overview}
+\end{figure*}
+
+\section{Related Work}
+
+\subsection{mmWave 3D Human Pose Estimation and Observation Modeling}
+Point-cloud networks extract geometric pose features from sparse mmWave returns. Early CNN projections such as mm-Pose~\cite{sengupta2020mmpose} and parametric mesh models such as mmMesh~\cite{xue2021mmmesh} reconstructed 3D bodies from point streams. Benchmark datasets including mRI~\cite{an2022mri}, mmBody~\cite{chen2022mmbody}, and MM-Fi~\cite{yang2023mmfi} standardized cross-subject evaluation, where PointTransformer~\cite{zhao2021pointtransformer} serves as a strong point-cloud backbone. Forward kinematics (mmPose-FK~\cite{hu2024mmposefk}) and conditional diffusion (mmDiff~\cite{fan2024mmdiff}) improve anatomical plausibility and denoising under sparse reflections. However, these methods rely on non-empty point clouds within the current frame or local window and fail to propagate trajectories across consecutive zero-point intervals.
+
+Heatmap and tensor pipelines retain weaker scatterers prior to thresholding. HuPR~\cite{lee2023hupr}, RT-Pose~\cite{ho2024rtpose}, mmHPE~\cite{wu2025mmhpe}, and TransHuPR~\cite{kini2024transhupr} process range-azimuth-elevation heatmaps or 4D radar tensors to localize skeletons. Recently, RAPTR~\cite{kato2025raptr} decoded multi-person 3D skeletons from dual-view heatmaps via set queries, while milliMamba~\cite{kini2026millimamba} and RFMamba~\cite{zhang2025rfmamba} applied multi-frame state-space modeling against specular fading. Despite strong accuracy on continuous radar inputs, set-based detectors lack persistent cross-frame slot identities, and multi-frame frontends retain empty or stale frames inside their sliding windows upon signal reappearance. Causal post-processing with slot alignment and explicit availability state encoding remains underexplored.
+
+\subsection{Causal Sequence Modeling and Global-Local Recovery}
+Classical causal filters such as the Kalman filter~\cite{kalman1960filter} and the speed-adaptive $1\epsilon$ filter~\cite{casiez2012oneeuro} provide low-latency smoothing, but linear Gaussian dynamics lag behind articulated human turns and $1\epsilon$ filtering stalls at zero-order hold during dropouts. Standard gated recurrent units (GRU~\cite{cho2014gru}) model nonlinear motion, yet coupling raw world coordinates mixes large room displacements with local limb oscillations. GRU-D~\cite{che2018grud} decays hidden states toward empirical means using observation masks and time intervals, which induces contraction toward static poses during active locomotion. Causal dilated temporal convolutions (TCN~\cite{bai2018tcn}, VideoPose3D~\cite{pavllo2019videopose3d}) and selective state-space models (Mamba~\cite{gu2024mamba}) achieve strict unidirectional inference, whereas bidirectional transformers and graph networks (PoseFormer~\cite{zheng2021poseformer}, PoseFormerV2~\cite{zhao2023poseformerv2}, MotionAGFormer~\cite{mehraban2024motionagformer}) require future frames unavailable online.
+
+In radar-specific temporal post-processing, milliFlow~\cite{ding2024milliflow} estimates point-cloud scene flow, mmChainPose~\cite{lu2025mmchainpose} applies temporal geometric chaining, and RF-PoseR~\cite{chen2026rfposer} rectifies corrupted joints via spatial-temporal constraints. None of these methods explicitly decouples global root translation from local joint motion at the input with explicit zero-velocity dropout sentinels to prevent unreliable finite-difference propagation.
+
+\subsection{Human Motion Prediction and Long-Horizon Rollout Learning}
+Residual RNNs~\cite{martinez2017motion}, frequency-domain GCNs~\cite{mao2019ltd}, SiMLPe~\cite{guo2023simlpe}, and GCNext~\cite{wang2024gcnext} advance deterministic motion forecasting, and EqMotion~\cite{xu2023eqmotion} guarantees Euclidean equivariance for multi-agent trajectories. Yet most motion predictors expect clean histories and predict root-centered local poses without accommodating intermittent noisy measurements. Offline diffusion reconstructors (RoHM~\cite{zhang2024rohm}) and radar motion predictors (mmPred~\cite{fan2026mmpred}) deliver strong local articulation priors, but discard global pelvis recovery or incur hundreds of milliseconds per sample via iterative sampling.
+
+Sequence training strategies further govern closed-loop stability. Teacher forcing~\cite{williams1989teacherforcing} causes exposure bias between ground-truth training inputs and autoregressive test rollouts. Scheduled sampling~\cite{bengio2015scheduled} anneals ground-truth mixing probability, and Professor Forcing~\cite{lamb2016professor} aligns free-running hidden states adversarially, while acRNN~\cite{zhou2018acrnn} alternates open-loop rollouts for clean motion synthesis. By contrast, online radar recovery requires full free rollout across a curriculum mixing short and long blind gaps together with permutation-invariant set supervision for unordered multi-person detections.
+
+\section{Methodology}
+
+\subsection{Problem Formulation and Causal Interface}
+Consider a discrete 1-indexed mmWave sensing stream at steps $t \in \{1, 2, \dots, T\}$ with raw radar observations $\mathcal{X}_{1:T} = \{\mathbf{X}_t\}_{t=1}^{T}$, where $\mathbf{X}_t$ comprises either dual-view range-azimuth/range-elevation heatmaps $(\mathbf{H}_t^{\mathrm{RA}}, \mathbf{H}_t^{\mathrm{RE}})$ or a 3D point cloud $\mathbf{Q}_t$. A causal upstream pose estimator $g_\phi(\mathcal{X}_{\le t})$ outputs $N$ candidate skeletons per frame:
+\begin{equation}
+\mathbf{P}_t = g_\phi(\mathcal{X}_{\le t}) \in \mathbb{R}^{N \times J \times 3}, \quad \mathbf{P}_t = \big\{\mathbf{P}_t^{(i)} \in \mathbb{R}^{J \times 3}\big\}_{i=1}^{N},
+\label{eq:frontend}
+\end{equation}
+where $N=2$ for multi-person HIBER and $N=1$ for single-person benchmarks, and $J=14$ follows the MPII/HIBER-14 skeleton convention in canonical 3D world coordinates ($+Y$ up, $+Z$ radar depth, $+X$ lateral, in meters). Joint $j_r = 8$ (\texttt{right\_hip}) serves as the global root to preserve zero-conversion compatibility with the HIBER-14 contract; we note that a unilateral hip joint exhibits slightly higher lateral self-occlusion sensitivity than a bilateral pelvis midpoint.
+
+Observation availability at step $t$ is represented by a frame-level binary mask:
+\begin{equation}
+a_t \in \{0, 1\},
+\label{eq:mask}
+\end{equation}
+where $a_t = 1$ denotes an available frontend output and $a_t = 0$ denotes a missing step. On point-cloud streams (MM-Fi and mRI), $a_t = 0$ arises naturally when $\mathbf{Q}_t = \emptyset$; on dense heatmap detectors (HIBER/RAPTR), where thermal noise and static clutter keep raw heatmaps nonzero, $a_t = 0$ models RF link dropouts or sub-threshold confidence gating (supplied as controlled frame masks in benchmark evaluations). Scalar $a_t$ models synchronous frame-level dropouts rather than asymmetric per-person occlusion $a_t^{(i)}$. Given $T_{\mathrm{init}} = 5$ valid initialization frames ($a_t = 1, \forall t \in \{1,\dots,5\}$), RMSR learns a strictly causal recovery operator $F_\theta$ that outputs $\mathbf{C}_t \in \mathbb{R}^{N \times J \times 3}$ for any $t > T_{\mathrm{init}}$:
+\begin{equation}
+\mathbf{C}_t = F_\theta\big(\{\mathbf{P}_\tau, a_\tau\}_{\tau=1}^{t}\big),
+\label{eq:causal_goal}
+\end{equation}
+without accessing future observations $\{\mathbf{P}_{>t}, a_{>t}\}$ or ground truth.
+
+\subsection{Observation-Aware Causal Motion State Encoding}
+To eliminate cross-person pseudo-velocities in unordered multi-person frontends, whenever $a_t = 1$ ($t \ge 2$), RMSR anchors the current candidate slots $\mathbf{P}_t$ against the preceding causal recovery state $\mathbf{C}_{t-1}$ (setting $\tilde{\mathbf{P}}_1 = \mathbf{P}_1$). The pairwise mean per-joint Euclidean distance matrix $\mathbf{D}_t \in \mathbb{R}^{N \times N}$ is computed as:
+\begin{equation}
+D_t(i, m) = \frac{1}{J} \sum_{j=1}^{J} \big\| \mathbf{C}_{t-1}^{(i, j)} - \mathbf{P}_t^{(m, j)} \big\|_2,
+\label{eq:cost}
+\end{equation}
+and the optimal slot permutation $\pi_t^* \in \mathfrak{S}_N$ is solved without gradient backpropagation:
+\begin{equation}
+\pi_t^* = \underset{\pi \in \mathfrak{S}_N}{\arg\min} \sum_{i=1}^{N} D_t\big(i, \pi(i)\big), \qquad \tilde{\mathbf{P}}_t^{(i)} = \mathbf{P}_t^{(\pi_t^*(i))}.
+\label{eq:align}
+\end{equation}
+For $N=2$, Eq.~(\ref{eq:align}) compares direct and swapped sums directly; for $N > 2$, it invokes the Hungarian algorithm~\cite{kuhn1955hungarian}. When slot permutation occurs without alignment ($m \neq i$), finite differences inject cross-person separation $\mathbf{P}_t^{(m)} - \mathbf{P}_t^{(i)}$ (often multiple meters) into step velocity. While Eq.~(\ref{eq:align}) removes adjacent-frame pseudo-jumps, it maintains local kinematic continuity rather than long-term re-identification across extended multi-person crossings.
+
+For each slot $i \in \{1,\dots,N\}$, gated pose input $\mathbf{u}_t^{(i)}$ and slot mask $o_{t,i}$ are formed as:
+\begin{equation}
+\mathbf{u}_t^{(i)} = \begin{cases} \tilde{\mathbf{P}}_t^{(i)}, & a_t = 1 \\ \mathbf{C}_{t-1}^{(i)}, & a_t = 0 \end{cases}, \qquad o_{t,i} = a_t \in \{0, 1\}.
+\label{eq:gate}
+\end{equation}
+An unclipped missing-step counter $d_{t,i}$ and discrete source indicator $s_{t,i} \in \{0, 1, 2\}$ (reserved \texttt{0: unavailable}, \texttt{1: predicted}, \texttt{2: observed}) update causally:
+\begin{equation}
+d_{t,i} = \begin{cases} 1.0, & a_t = 1 \\ d_{t-1,i} + 1.0, & a_t = 0 \end{cases}, \qquad \mathbf{e}_{t,i} = \operatorname{OneHot}(s_{t,i}, 3).
+\label{eq:meta}
+\end{equation}
+Because $s_{t,i}=0$ is unused when all slots remain active during rollout, $\mathbf{e}_{t,i}$ switches between $s_{t,i}=2$ and $s_{t,i}=1$ in partial collinearity with $o_{t,i}$. Furthermore, Section~\ref{sec:ablation} examines the effect of raw unclipped $d_{t,i}$ when test gaps exceed the training range ($k > 8$).
+
+Within a causal encoder window, root-centered local coordinates $\mathbf{q}_t^{(i)} = \mathbf{u}_t^{(i)} - \mathbf{1}_J (\mathbf{u}_t^{(i, j_r)})^\top \in \mathbb{R}^{J \times 3}$ and period-normalized velocities $\mathbf{v}_t^{(i)} = (\mathbf{u}_t^{(i)} - \mathbf{u}_{t-1}^{(i)}) / \Delta \tau$ (zero at the initial window frame; $\Delta\tau = 0.05$~s for HIBER, $0.10$~s for MM-Fi) concatenate into a 91-dimensional vector per slot:
+\begin{equation}
+\mathbf{z}_{t,i} = \operatorname{Concat}\big(\operatorname{vec}(\mathbf{q}_t^{(i)}), \operatorname{vec}(\mathbf{v}_t^{(i)}), o_{t,i}, d_{t,i}, w_{t,i}, \mathbf{e}_{t,i}, b_{t,i}\big) \in \mathbb{R}^{91},
+\label{eq:enc_feat}
+\end{equation}
+where $w_{t,i}=o_{t,i}$ and $b_{t,i}\equiv 1$ are preserved for tensor interface compatibility (as are the six zero-valued root channels in $\mathbf{q}_t^{(i, j_r)}$ and $\mathbf{v}_t^{(i, j_r)}$). The encoder $E_\theta$ (110,848 parameters) applies nonlinear projection with dropout and a unidirectional GRU:
+\begin{equation}
+\mathbf{f}_{t,i} = \operatorname{Dropout}\big(\tanh(\mathbf{W}_e \mathbf{z}_{t,i} + \mathbf{b}_e)\big), \quad \mathbf{h}_{t,i}^{\mathrm{enc}} = \operatorname{GRU}_{\mathrm{enc}}(\mathbf{f}_{t,i}, \mathbf{h}_{t-1,i}^{\mathrm{enc}}),
+\label{eq:enc_gru}
+\end{equation}
+yielding $\mathbf{h}_5 = E_\theta(\mathcal{B}_5) \in \mathbb{R}^{N \times 128}$ at the end of initialization.
+
+\subsection{Input-Level Kinematic Decoupling and Single-Head Recurrence}
+To illustrate why raw world coordinates degrade multi-scale dynamics, let $\mathbf{p}_{t,j} = \mathbf{r}_t + \mathbf{q}_{t,j}$ decompose a pose into global root $\mathbf{r}_t = \mathbf{p}_{t, j_r}$ and local articulation $\mathbf{q}_{t,j}$, with prediction error $\boldsymbol{\varepsilon}_{t,j} = \boldsymbol{\varepsilon}_t^r + \boldsymbol{\varepsilon}_{t,j}^q$. Expanding the mean squared Euclidean error across $J$ joints yields:
+\begin{equation}
+\frac{1}{J} \sum_{j=1}^{J} \|\boldsymbol{\varepsilon}_{t, j}\|_2^2 = \|\boldsymbol{\varepsilon}_t^r\|_2^2 + \frac{1}{J} \sum_{j=1}^{J} \|\boldsymbol{\varepsilon}_{t, j}^q\|_2^2 + \frac{2}{J} \sum_{j=1}^{J} (\boldsymbol{\varepsilon}_t^r)^\top \boldsymbol{\varepsilon}_{t, j}^q,
+\label{eq:mse_decomp}
+\end{equation}
+which shows cross-coupling between meter-scale global drift and decimeter-scale local pose error (noting Eq.~(\ref{eq:mse_decomp}) describes squared error rather than linear MPJPE).
+
+In the verified code contract, decoupling occurs strictly in the \textbf{step input representation} rather than via separate decoder heads. Given $\mathbf{u}_t^{(i)}$ and prior output $\mathbf{C}_{t-1}^{(i)}$, RMSR computes global root position $\mathbf{r}_t^{(i)} = \mathbf{u}_t^{(i, j_r)}$, local relative coordinates $\mathbf{q}_t^{(i)}$, and decoupled one-step finite differences:
+\begin{equation}
+\Delta \mathbf{r}_t^{(i)} = \mathbf{r}_t^{(i)} - \mathbf{C}_{t-1}^{(i, j_r)}, \qquad \Delta \mathbf{q}_t^{(i)} = \big(\mathbf{u}_t^{(i)} - \mathbf{C}_{t-1}^{(i)}\big) - \mathbf{1}_J (\Delta \mathbf{r}_t^{(i)})^\top,
+\label{eq:step_vel}
+\end{equation}
+where $\mathbf{1}_J \in \mathbb{R}^J$ broadcasts root velocity across all joints. Crucially, during missing steps ($a_t = 0$), Eq.~(\ref{eq:gate}) sets $\mathbf{u}_t^{(i)} \equiv \mathbf{C}_{t-1}^{(i)}$, enforcing an explicit zero-velocity sentinel:
+\begin{equation}
+\Delta \mathbf{r}_t^{(i)} \equiv \mathbf{0}, \qquad \Delta \mathbf{q}_t^{(i)} \equiv \mathbf{0} \qquad (a_t = 0).
+\label{eq:sentinel}
+\end{equation}
+Combined with $o_{t,i}=0$ and $\mathbf{e}_{t,i}$, this sentinel instructs the recurrent cell to extrapolate solely from momentum stored in $\mathbf{h}_{t-1,i}$ rather than spurious external differences. Concatenating these components forms a 95-dimensional step input:
+\begin{equation}
+\mathbf{x}_{t,i} = \operatorname{Concat}\big(\operatorname{vec}(\mathbf{q}_t^{(i)}), \mathbf{r}_t^{(i)}, \operatorname{vec}(\Delta \mathbf{q}_t^{(i)}), \Delta \mathbf{r}_t^{(i)}, o_{t,i}, d_{t,i}, \mathbf{e}_{t,i}\big) \in \mathbb{R}^{95}.
+\label{eq:step_feat}
+\end{equation}
+
+State propagation and pose reconstruction employ a single shared \texttt{GRUCell(95, 128)} (86,400 parameters) and a single zero-initialized linear residual head (5,418 parameters):
+\begin{align}
+\mathbf{h}_{t,i}^{\mathrm{cell}} &= \operatorname{GRUCell}\big(\mathbf{x}_{t,i}, \mathbf{h}_{t-1,i}\big) \in \mathbb{R}^{128}, \label{eq:cell} \\
+\boldsymbol{\delta}_{t,i} &= \delta_{\max} \tanh\big(\mathbf{W}_h \mathbf{h}_{t,i}^{\mathrm{cell}} + \mathbf{b}_h\big) \in \mathbb{R}^{J \times 3}, \qquad \delta_{\max} = 0.5~\text{m}, \label{eq:head} \\
+\hat{\mathbf{Y}}_{t,i} &= \mathbf{u}_{t,i} + \boldsymbol{\delta}_{t,i}, \qquad \mathbf{C}_{t,i} = \begin{cases} \tilde{\mathbf{P}}_{t,i}, & a_t = 1 \\ \hat{\mathbf{Y}}_{t,i}, & a_t = 0 \end{cases}. \label{eq:reconstruct}
+\end{align}
+No auxiliary \texttt{root\_anchor} branch exists in the architecture. Note that Eq.~(\ref{eq:head}) imposes an $\ell_\infty$ per-step bound $\|\boldsymbol{\delta}_{t,i,j}\|_\infty \le \delta_{\max}$ ($\|\boldsymbol{\delta}_{t,i,j}\|_2 \le \sqrt{3}\delta_{\max}$). By the triangle inequality across a $k$-step dropout starting after $t_0$, predicted drift relative to the pre-gap estimate $\mathbf{C}_{t_0, i, j}$ satisfies $\|\mathbf{C}_{t_0+k, i, j} - \mathbf{C}_{t_0, i, j}\|_2 \le k\sqrt{3}\delta_{\max}$, whereas true error against $\mathbf{p}_{t_0+k, i, j}$ also includes pre-gap estimation error and actual target displacement. Thus, Eq.~(\ref{eq:head}) regularizes step-wise spikes rather than guaranteeing asymptotic convergence.
+
+\subsection{Long-Horizon Free-Rollout Motion Learning}
+During a contiguous dropout ($a_\tau = 0, \forall \tau \in \{t_0+1, \dots, t_0+k\}$), discrete slot permutations do not occur, and closed-loop rollout evolves as $\mathbf{s}_{\tau+1} = G_\theta(\mathbf{s}_\tau, 0)$ for joint state $\mathbf{s}_\tau = [\operatorname{vec}(\mathbf{C}_\tau), \mathbf{h}_\tau]$. Linearizing deviation $\mathbf{e}_\tau = \mathbf{s}_\tau - \mathbf{s}_\tau^*$ around a clean-observation reference trajectory $\mathbf{s}_\tau^*$ yields:
+\begin{equation}
+\mathbf{e}_{t_0+k} \approx \left(\prod_{m=0}^{k-1} \mathbf{J}_{t_0+m}\right)\mathbf{e}_{t_0} + \sum_{m=0}^{k-1}\left(\prod_{l=m+1}^{k-1}\mathbf{J}_{t_0+l}\right)\boldsymbol{\epsilon}_{t_0+m},
+\label{eq:jacobian}
+\end{equation}
+where $\mathbf{J}_\tau = \partial G_\theta / \partial \mathbf{s}_\tau$ and $\boldsymbol{\epsilon}_\tau$ captures approximation and observation noise. Equation~(\ref{eq:jacobian}) motivates closed-loop exposure to realistic dropout lengths during training, though no explicit spectral-radius penalty is imposed on $\mathbf{J}_\tau$.
+
+We train on 22-frame clips ($T_{\mathrm{init}} = 5$ observed frames followed by $T_{\mathrm{roll}} = 17$ rollout steps). Under uniform sampling of $k \in \mathcal{K}_{\mathrm{train}} = \{0, 1, 2, 4, 6, 8\}$, the 1-indexed dropout mask covers $t \in [T_{\mathrm{init}} + 1, T_{\mathrm{init}} + k]$:
+\begin{equation}
+m_t^{(k)} = \begin{cases} 0, & T_{\mathrm{init}} + 1 \le t \le T_{\mathrm{init}} + k \\ 1, & \text{otherwise} \end{cases}.
+\label{eq:train_mask}
+\end{equation}
+All 17 rollout steps ($t = 6,\dots,22$) run exclusively in closed-loop free rollout without ground-truth teacher replacement. Training minimizes the frame-wise permutation-invariant set loss across flattened rollout steps:
+\begin{equation}
+\mathcal{L}_{\mathrm{set}}\big(\{\mathbf{C}_t\}_{t=6}^{22}, \{\mathbf{Y}_t\}_{t=6}^{22}\big) = \mathcal{L}_{\mathrm{pose}} + 0.25\,\mathcal{L}_{\mathrm{extra}} + 0.10\,\mathcal{L}_{\mathrm{card}},
+\label{eq:set_loss}
+\end{equation}
+where $\mathcal{L}_{\mathrm{pose}}$ computes the mean 3D joint Euclidean error after gradient-detached frame-level Hungarian matching between $\mathbf{C}_t$ and valid ground-truth poses $\mathbf{Y}_t$. Because Eq.~(\ref{eq:reconstruct}) outputs raw $\tilde{\mathbf{P}}_t$ when $m_t^{(k)}=1$, observed steps carry zero output gradient and all gradients backpropagate from dropout steps ($m_t^{(k)}=0$) across the closed recurrent chain into \texttt{Cell}$_\theta$ and $E_\theta$. Under equal active slot counts (\texttt{pred\_valid = target\_valid = True}), $\mathcal{L}_{\mathrm{extra}}$ and $\mathcal{L}_{\mathrm{card}}$ are identically zero and serve solely as structural placeholders for variable-cardinality sets.
+
+\subsection{Online Streaming Inference and Causal State Refresh}
+Because $E_\theta$ initializes $\mathbf{h}_5$ once on 22-frame clips whereas \texttt{GRUCell} propagates alone thereafter, deploying the frozen model unrefreshed on 297- to 590-frame streams induces gradual hidden-state drift. As a zero-parameter streaming extension, \texttt{CausalRefresh} maintains a 5-frame causal buffer $\mathcal{B}_t = \{(\mathbf{C}_\tau, \mathbf{o}_\tau, \mathbf{d}_\tau, \mathbf{e}_\tau)\}_{\tau=t-4}^{t}$ and recomputes the hidden state via the frozen encoder whenever an observation arrives ($a_t = 1$):
+\begin{equation}
+\mathbf{h}_t = \begin{cases} E_\theta(\mathcal{B}_t), & a_t = 1 \text{ (Streaming Refresh)} \\ \mathbf{h}_t^{\mathrm{cell}}, & \text{otherwise} \end{cases}.
+\label{eq:refresh}
+\end{equation}
+Two constraints apply transparently: (1) right after a dropout gap, $\mathcal{B}_t$ contains predicted frames ($o_\tau = 0, s_\tau = 1$) never seen by $E_\theta$ during clean 5-frame initialization training, introducing minor out-of-distribution encoder calls; and (2) \texttt{CausalRefresh} was validated on development streams (\texttt{HIBER fit\_holdout} and \texttt{MM-Fi dev}) rather than sealed test splits. Consequently, Section~\ref{sec:benchmarks} reports the unmodified base RMSR model without refresh on all sealed benchmarks, while Section~\ref{sec:streaming} compares both modes side-by-side. Algorithm~\ref{alg:rmsr} summarizes online execution.
+
+\begin{algorithm}[t]
+\caption{Online Causal Pose Recovery of RMSR (\texttt{M2-RR})}
+\label{alg:rmsr}
+\begin{algorithmic}[1]
+\REQUIRE Streaming poses $\{\mathbf{P}_t\}$, masks $\{a_t\}$, period $\Delta\tau$, encoder $E_\theta$, cell $\mathrm{Cell}_\theta$, head $H_\theta$, flag $\mathrm{Refresh}$
+\ENSURE Recovered 3D world pose sequence $\{\mathbf{C}_t\}$
+\STATE Initialize $\mathbf{C}_1 \leftarrow \mathbf{P}_1$; align $\mathbf{P}_2 \dots \mathbf{P}_5$ sequentially via Eqs.~(\ref{eq:cost})--(\ref{eq:align}).
+\STATE Populate 5-frame buffer $\mathcal{B}_5$ with $\{(\mathbf{C}_\tau, 1, 1.0, \operatorname{OneHot}(2,3))\}_{\tau=1}^5$.
+\STATE $\mathbf{h}_5 \leftarrow E_\theta(\mathcal{B}_5)$; $d_5 \leftarrow 1.0$; $\mathbf{C}_5 \leftarrow \tilde{\mathbf{P}}_5$.
+\FOR{$t = 6, 7, \dots, T$}
+  \IF{$a_t == 1$}
+    \STATE Solve $\pi_t^*$ via Eqs.~(\ref{eq:cost})--(\ref{eq:align}); $\tilde{\mathbf{P}}_t \leftarrow \mathbf{P}_t^{(\pi_t^*)}$.
+    \STATE $\mathbf{u}_t \leftarrow \tilde{\mathbf{P}}_t$; $o_t \leftarrow 1$; $d_t \leftarrow 1.0$; $s_t \leftarrow 2$.
+  \ELSE
+    \STATE $\mathbf{u}_t \leftarrow \mathbf{C}_{t-1}$; $o_t \leftarrow 0$; $d_t \leftarrow d_{t-1} + 1.0$; $s_t \leftarrow 1$.
+  \ENDIF
+  \STATE Build 95-d feature $\mathbf{x}_t$ via Eqs.~(\ref{eq:step_vel})--(\ref{eq:step_feat}).
+  \STATE $\mathbf{h}_t^{\mathrm{cell}} \leftarrow \mathrm{Cell}_\theta(\mathbf{x}_t, \mathbf{h}_{t-1})$; $\boldsymbol{\delta}_t \leftarrow 0.5\tanh(H_\theta(\mathbf{h}_t^{\mathrm{cell}}))$.
+  \STATE $\hat{\mathbf{Y}}_t \leftarrow \mathbf{u}_t + \boldsymbol{\delta}_t$; $\mathbf{C}_t \leftarrow \tilde{\mathbf{P}}_t$ if $a_t==1$ else $\hat{\mathbf{Y}}_t$.
+  \STATE Push $(\mathbf{C}_t, o_t, d_t, \operatorname{OneHot}(s_t,3))$ into 5-frame buffer $\mathcal{B}_t$.
+  \IF{$a_t == 1$ \AND $\mathrm{Refresh}$}
+    \STATE $\mathbf{h}_t \leftarrow E_\theta(\mathcal{B}_t)$ using period $\Delta\tau$.
+  \ELSE
+    \STATE $\mathbf{h}_t \leftarrow \mathbf{h}_t^{\mathrm{cell}}$.
+  \ENDIF
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}
+
+\section{Experiments}
+
+\subsection{Datasets, Protocols, and Statistical Methodology}
+
+\subsubsection{Benchmarks and Split Isolation}
+We evaluate RMSR across three public mmWave datasets spanning dual-view heatmaps and sparse 3D point clouds (Table~\ref{tab:datasets}):
+\begin{itemize}
+\item \textbf{HIBER}~\cite{kato2025raptr}: Indoor dual-view orthogonal RA/RE heatmaps evaluated at 20~Hz ($\Delta\tau = 0.05$~s, 590-frame streams, 22-frame clips = 1.1~s, $k=1\dots 12$ spanning 50--600~ms). \texttt{HIBER MULTI} ($N=2$) uses 61 training (\texttt{fit\_train}), 21 development (\texttt{fit\_holdout}, reserved for ablations and missing-rate sweeps), and 10 sealed validation sessions (\texttt{val}). \texttt{HIBER WALK} ($N=1$, 11 \texttt{val} sessions, 6,490 frames) tests zero-tuning cross-scenario transfer (matching the dual-slot predictions against the single-person target via frame-wise Hungarian assignment).
+\item \textbf{MM-Fi}~\cite{yang2023mmfi}: Sparse 3D point clouds (zero-padded to 150 points) at 10~Hz ($\Delta\tau = 0.10$~s, 297-frame streams, $k=1\dots 12$ spanning 100--1200~ms) mapped from H36M-17 to HIBER-14. Strict cross-subject splits allocate 24 training, 8 \texttt{dev} (216 sequences, 260 natural empty streaks), and 8 official \texttt{TEST} subjects (216 sequences, 233 natural empty streaks). Because 24 \texttt{TEST} sequences (\texttt{PILOT\_24\_SEQUENCES}) were previously touched once during zero-shot diagnostics, we additionally verify sensitivity on the 192 unexposed sequences.
+\item \textbf{mRI}~\cite{an2022mri}: Rehabilitation point clouds aligned to camera timestamps ($\sim 8.4\text{--}9.1$~Hz effective rate, median $\Delta\tau = 110\text{--}119$~ms, 12 valid intersection joints). Across a 14-train / 2-\texttt{val} / 4-\texttt{test} subject split, only the 2 validation subjects (\texttt{subject18}, \texttt{subject20}, containing 757 causal natural empty streaks totaling 8.08\% of frames) are evaluated; the 4 test subjects remain untouched.
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\caption{Overview of Public mmWave 3D Human Pose Benchmarks and Split Isolation}
+\label{tab:datasets}
+\begin{tabular}{llccc}
+\toprule
+Dataset & Radar Modality & Targets $N$ & Joints / Frame Rate & Strict Split Usage \\
+\midrule
+HIBER \texttt{MULTI}~\cite{kato2025raptr} & Dual-view RA/RE heatmaps & 2 & 14 / 20~Hz & 61 \texttt{fit\_train} / 21 \texttt{fit\_holdout} (ablation) / 10 sealed \texttt{val} \\
+HIBER \texttt{WALK}~\cite{kato2025raptr} & Dual-view RA/RE heatmaps & 1 & 14 / 20~Hz & 11 independent \texttt{val} sessions (6,490 frames; zero-tuning transfer) \\
+MM-Fi~\cite{yang2023mmfi} & Sparse 3D point cloud & 1 & 14 / 10~Hz & 24 train / 8 \texttt{dev} (216 seqs, 260 nat.) / 8 \texttt{TEST} (216 \& 192 seqs, 233 nat.) \\
+mRI~\cite{an2022mri} & Continuous point cloud & 1 & 12 / $\sim$8.4--9.1~Hz & 14 train / 2 \texttt{val} (757 natural streaks, 8.08\%); 4 \texttt{test} sealed \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsubsection{Upstream Frontends and Dropout Protocols}
+All models train for 20 epochs (8,192 clips/epoch, batch size 64, 2,560 updates) on one NVIDIA RTX~5090 GPU using AdamW~\cite{loshchilov2019adamw} ($\mathrm{lr}=10^{-3}$, weight decay $10^{-4}$, gradient clip 1.0), selecting the best checkpoint on seen dev gap lengths (\texttt{best\_seen}). Upstream pose frontends remain frozen: HIBER uses \texttt{RAPTR}~\cite{kato2025raptr}; MM-Fi \texttt{TEST} uses \texttt{Independent PointTransformer}~\cite{zhao2021pointtransformer} (8.00~M params, clean MPJPE 12.90~cm), whereas Section~\ref{sec:streaming} \texttt{dev} sweeps and \texttt{mmPred} comparisons use \texttt{MetaFi\_PT} (clean 25.46~cm).
+
+To isolate temporal recovery from sensor reappearance corruption, we distinguish two protocols: (1) \textbf{\texttt{Pose\_Dropout}} masks only cached poses at $a_t = 0$, leaving \texttt{Reapp\_1} clean (used in ablations); and (2) \textbf{\texttt{Raw\_Dropout}} (\texttt{R1} on HIBER, \texttt{RawPointCloudDropout} on MM-Fi) zeroes the raw radar inputs across the frontend's internal buffer (2-frame HIBER window or 5-frame MM-Fi point-cloud window), reproducing true \texttt{Reapp\_1} window contamination (used in main benchmarks). Adapted baselines \texttt{GCNext-Adapted}~\cite{wang2024gcnext} and \texttt{EqMotion-Adapted}~\cite{xu2023eqmotion} retain their core operators behind identical causal slot alignment and rollout interfaces; eight in-flight GPU baselines are labeled \textit{[Pending P2.47]}.
+
+\subsubsection{Metrics and Statistical Rigor}
+All spatial errors are reported in centimeters (cm) after frame-wise prediction-to-target Hungarian matching when $N=2$. Test horizons cover $\mathcal{K}_{\mathrm{test}}=\{1,2,3,4,5,6,8,10,12\}$ on HIBER and $\{1,2,4,6,8,10,12\}$ (plus \texttt{Main} 100--600~ms over $k \in \{1\dots 6\}$) on MM-Fi. We report Missing MPJPE (\texttt{All-Miss}, frame-weighted mean over $a_t=0$), Clean/Full/Reapp\_1 MPJPE, Root Error, Relative MPJPE (\texttt{Rel}), Bone Length MAE (\texttt{Bone}), and inter-frame \texttt{Flip Rate} (\%). RMSR on all benchmarks and all MM-Fi \texttt{TEST} neural models run three seeds ($\{12345, 2026, 3407\}$, reported as $\mathrm{mean} \pm \mathrm{SD}$); HIBER baseline models and Table~\ref{tab:ablation} ablations run paired \texttt{seed=12345} ($n_{\mathrm{seeds}}=1$, explicitly marked). Statistical significance uses 10,000-resample two-sided paired bootstrap over independent units: $n=10$ sessions (\texttt{HIBER MULTI val}), $n=21$ sessions (\texttt{fit\_holdout}), and $n=216$ sequences / $n=8$ subjects (\texttt{MM-Fi TEST}), declaring $p < 10^{-4}$ when zero opposite-sign resamples occur.
+
+\subsection{Cross-Dataset Benchmark Comparisons}
+\label{sec:benchmarks}
+
+\subsubsection{HIBER MULTI and Zero-Tuning WALK}
+Table~\ref{tab:hiber} presents sealed HIBER \texttt{val} results under \texttt{Raw\_Dropout R1}. On \texttt{HIBER MULTI}, 20-epoch RMSR achieves $21.49 \pm 0.07$~cm missing MPJPE, significantly outperforming \texttt{Hold} ($-19.21$~cm, $p < 10^{-4}$), \texttt{Causal Kalman} ($-15.05$~cm, $p < 10^{-4}$), \texttt{Vanilla GRU} ($-3.00$~cm, $p < 10^{-4}$), \texttt{Causal TCN} ($-1.25$~cm, 95\% CI $[-1.92, -0.58]$~cm, $p < 10^{-4}$), and the unconfounded slot-aligned world-coordinate baseline \texttt{M2\_Align\_T2} ($-0.94$~cm, 95\% CI $[-1.34, -0.56]$~cm, $p < 10^{-4}$). This direct comparison against \texttt{M2\_Align\_T2} proves that input-level root decoupling yields a real $0.94$~cm gain independent of slot alignment. Against same-budget 20-epoch \texttt{SiMLPe\_Align} ($22.77$~cm), RMSR improves the mean by $1.28$~cm, though the $n=10$ paired difference does not reach significance (95\% CI $[-3.07, +0.68]$~cm, $p = 0.1794$). Extending \texttt{SiMLPe} training to 40 cosine-annealed epochs (\texttt{SiMLPe\_Align\_Cos40ep}) reaches $21.06$~cm missing MPJPE ($p = 0.6622$ vs.\ RMSR) and $17.90$~cm Root error, yet incurs substantially worse local articulation ($14.11$ vs.\ $12.04$~cm), bone distortion ($3.83$ vs.\ $2.83$~cm), and $10.7\times$ higher 10-step latency ($33.12$ vs.\ $3.08$~ms).
+
+On single-person zero-tuning \texttt{HIBER WALK}, RMSR attains the lowest local error ($11.97 \pm 0.05$~cm) and bone MAE ($2.50 \pm 0.06$~cm), outperforming \texttt{Hold}, \texttt{Kalman}, \texttt{Vanilla GRU}, and both \texttt{SiMLPe} variants. However, \texttt{Causal TCN} achieves lower overall missing ($22.72$ vs.\ $23.47$~cm) and Root ($20.83$ vs.\ $20.97$~cm) errors due to direct temporal convolution smoothing across uniform walking speeds, while \texttt{M2\_Align\_T2} ($23.48$~cm) nearly matches RMSR overall. Note that all hard-passthrough neural models share \texttt{Reapp\_1} $= 25.28$~cm on \texttt{MULTI} ($24.83$~cm for \texttt{Kalman}, $28.21$~cm for \texttt{Hold}).
+
+\begin{table*}[t]
+\centering
+\caption{Quantitative Recovery Results on Sealed HIBER \texttt{val} Under \texttt{Raw\_Dropout R1} (cm, $\mathrm{mean} \pm \mathrm{SD}$)}
+\label{tab:hiber}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccccc}
+\toprule
+\multirow{2}{*}{Method} & \multirow{2}{*}{Seeds} & Clean & \multicolumn{4}{c}{\texttt{HIBER MULTI val} ($N=2$, $n=10$ sess)} & \multicolumn{4}{c}{\texttt{HIBER WALK val} ($N=1$, $n=11$ sess)} \\
+\cmidrule(lr){4-7} \cmidrule(lr){8-11}
+ & & (MULTI / WALK) & Miss. & Root & Rel. & Bone & Miss. & Root & Rel. & Bone \\
+\midrule
+RAPTR Native / Zero Input~\cite{kato2025raptr} & 1 & 22.92 / 24.86 & \textit{[Pending P2.47]} & -- & -- & -- & \textit{[Pending P2.47]} & -- & -- & -- \\
+Hold (\texttt{B0 + R0/R1}) & 1 & 22.92 / 24.86 & 40.70 & 39.48 & 17.16 & 4.81 & 45.59 & 44.74 & 17.92 & 4.36 \\
+Causal Kalman~\cite{kalman1960filter} & 1 & 22.92 / 24.93 & 36.54 & 34.55 & 18.53 & 5.15 & 41.48 & 41.11 & 20.04 & 5.11 \\
+Vanilla GRU (72k, 20ep)~\cite{cho2014gru} & 1 & 22.92 / 24.86 & 24.48 & 21.48 & 13.50 & 3.09 & 25.90 & 24.36 & 14.09 & 2.89 \\
+Causal TCN (160k, 20ep)~\cite{bai2018tcn} & 1 & 22.92 / 24.86 & 22.74 & 19.90 & 12.72 & 2.88 & \textbf{22.72} & \textbf{20.83} & 13.20 & 2.67 \\
+\texttt{M2\_Align\_T2} (Aligned World, 20ep) & 1 & 22.92 / 24.86 & 22.43 & 19.45 & 12.63 & 2.93 & 23.48 & 21.12 & 12.94 & 2.70 \\
+SiMLPe\_Align (20ep)~\cite{guo2023simlpe} & 1 & 22.92 / 24.86 & 22.77 & 19.82 & 14.49 & 3.85 & 24.65 & 22.29 & 15.32 & 3.98 \\
+SiMLPe\_Align\_Cos40ep (40ep) & 1 & 22.92 / 24.86 & \textbf{21.06} & \textbf{17.90} & 14.11 & 3.83 & 24.06 & 22.41 & 14.98 & 3.81 \\
+GRU-D / EqMotion / GCNext / Mamba & -- & -- & \textit{[Pending P2.47]} & -- & -- & -- & \textit{[Pending P2.47]} & -- & -- & -- \\
+\textbf{RMSR (Ours, \texttt{M2-RR}, 20ep)} & \textbf{3} & 22.92 / 24.86 & \textbf{21.49 $\pm$ 0.07} & \textbf{18.36 $\pm$ 0.06} & \textbf{12.04 $\pm$ 0.08} & \textbf{2.83 $\pm$ 0.01} & 23.47 $\pm$ 0.53 & 20.97 $\pm$ 0.54 & \textbf{11.97 $\pm$ 0.05} & \textbf{2.50 $\pm$ 0.06} \\
+\bottomrule
+\end{tabular}}
+\vspace{2pt}
+\parbox{\textwidth}{\footnotesize \textit{Note:} On \texttt{HIBER MULTI}, RMSR ranks best under the matched 20-epoch budget, while converged 40-epoch \texttt{SiMLPe\_Align\_Cos40ep} ($p=0.6622$ vs.\ RMSR) is also bolded on overall Miss.\ and Root. On \texttt{WALK}, \texttt{Causal TCN} leads overall Miss.\ and Root, while RMSR leads Rel.\ and Bone.}
+\end{table*}
+
+\subsubsection{MM-Fi Official Test and mmPred Paradigm Comparison}
+Table~\ref{tab:mmfi} reports cross-subject evaluation on MM-Fi \texttt{TEST} ($n=216$ sequences across 8 subjects, 6,048 rollout episodes) under \texttt{RawPointCloudDropout}, where all neural models run three seeds. RMSR ranks first across \texttt{Main (100--600 ms)} ($14.07 \pm 0.04$~cm), \texttt{All-Miss} ($15.13 \pm 0.03$~cm), \texttt{Full} ($13.77 \pm 0.01$~cm), \texttt{Root} ($11.97 \pm 0.04$~cm), and \texttt{Relative} ($9.97 \pm 0.03$~cm). In sequence-level paired bootstrap tests ($n=216$ equally weighted sequences on \texttt{Main}), RMSR significantly outperforms \texttt{Causal TCN} ($-0.40$~cm, $p < 10^{-4}$), \texttt{Vanilla GRU} ($-0.65$~cm, $p < 10^{-4}$), \texttt{SiMLPeAdapted} ($-0.62$~cm, $p < 10^{-4}$), \texttt{Hold} ($-0.54$~cm, $p < 10^{-4}$ sequence-level, $p = 0.0096$ subject-level), and \texttt{Causal Kalman} ($-1.10$~cm, $p < 10^{-4}$). \texttt{Hold} retains lower bone length MAE ($3.05$ vs.\ $3.34$~cm). On the 192-sequence pilot-excluded sensitivity subset, RMSR achieves consistent results (\texttt{Main} $14.03 \pm 0.04$~cm, \texttt{All-Miss} $15.04 \pm 0.02$~cm).
+
+On 864 matched clean $5 \to 10$ future-prediction windows in \texttt{MM-Fi dev} (\texttt{MetaFi\_PT} frontend), an 80-epoch conditional diffusion baseline \texttt{mmPred}~\cite{fan2026mmpred} ($33.78$~M internal params; $41.78$~M end-to-end) achieves higher root-relative accuracy ($9.37/10.58$~cm vs.\ RMSR $11.04/11.94$~cm local ADE10/FDE10). However, \texttt{mmPred} omits global pelvis prediction entirely, does not handle random intermittent dropouts, and requires $345.03$~ms ($355.86$~ms end-to-end) per 10-step sample compared with $3.08$~ms ($11.19$~ms end-to-end) for RMSR, a $111.9\times$ module ($31.8\times$ end-to-end) speedup.
+
+\begin{table*}[t]
+\centering
+\caption{Cross-Subject Recovery on MM-Fi Official \texttt{TEST} Under \texttt{RawPointCloudDropout} (cm, $\mathrm{mean} \pm \mathrm{SD}$, Clean = 12.90~cm)}
+\label{tab:mmfi}
+\begin{tabular}{lccccccc}
+\toprule
+Method & Seeds & \texttt{Main} (100--600~ms) & \texttt{All-Miss} & \texttt{Full} & \texttt{Root} & \texttt{Rel.} & \texttt{Bone} \\
+\midrule
+PointTransformer Zero Input & 1 & \textit{[Pending P2.47]} & -- & -- & -- & -- & -- \\
+Hold (\texttt{B0}) & 1 & 14.62 & 15.89 & 13.98 & 12.39 & 10.50 & \textbf{3.05} \\
+Const.\ Vel.\ (\texttt{B1}) & 1 & 17.82 & 24.10 & 16.25 & 18.06 & 16.57 & 6.26 \\
+Damped Vel.\ (\texttt{B2}) & 1 & 16.09 & 18.94 & 14.83 & 14.42 & 12.96 & 4.26 \\
+Causal Kalman~\cite{kalman1960filter} & 1 & 15.01 & 16.74 & 14.22 & 12.88 & 11.26 & 3.30 \\
+Vanilla GRU~\cite{cho2014gru} & 3 & 14.74 $\pm$ 0.01 & 15.88 $\pm$ 0.04 & 13.98 $\pm$ 0.01 & 12.70 $\pm$ 0.05 & 10.32 $\pm$ 0.07 & 3.22 $\pm$ 0.05 \\
+Causal TCN~\cite{bai2018tcn} & 3 & 14.48 $\pm$ 0.04 & 15.59 $\pm$ 0.05 & 13.89 $\pm$ 0.01 & 12.59 $\pm$ 0.04 & 10.18 $\pm$ 0.06 & 3.26 $\pm$ 0.12 \\
+SiMLPeAdapted~\cite{guo2023simlpe} & 3 & 14.62 $\pm$ 0.12 & 16.05 $\pm$ 0.24 & 14.02 $\pm$ 0.07 & 12.78 $\pm$ 0.25 & 10.39 $\pm$ 0.03 & 3.20 $\pm$ 0.03 \\
+GRU-D / GCNext / Causal Mamba & -- & \textit{[Pending P2.47]} & -- & -- & -- & -- & -- \\
+\textbf{RMSR (Ours, 216 seqs)} & \textbf{3} & \textbf{14.07 $\pm$ 0.04} & \textbf{15.13 $\pm$ 0.03} & \textbf{13.77 $\pm$ 0.01} & \textbf{11.97 $\pm$ 0.04} & \textbf{9.97 $\pm$ 0.03} & 3.34 $\pm$ 0.05 \\
+\midrule
+\textit{Sensitivity: RMSR (192 unexposed)} & \textit{3} & \textit{14.03 $\pm$ 0.04} & \textit{15.04 $\pm$ 0.02} & \textit{13.74 $\pm$ 0.01} & \textit{11.79 $\pm$ 0.03} & \textit{10.04 $\pm$ 0.03} & \textit{3.36 $\pm$ 0.05} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Single-Factor Controlled Ablation Study}
+\label{sec:ablation}
+Table~\ref{tab:ablation} isolates architectural, encoding, capacity, and curriculum factors on \texttt{HIBER fit\_holdout} ($n=21$ sessions $\times 569$ episodes/$k$, \texttt{Pose\_Dropout}, paired \texttt{seed=12345} with 10k session-level bootstrap). Key findings are as follows:
+\begin{enumerate}
+\item \textit{Capacity vs.\ Architecture:} Scaling vanilla GRU hidden dimension to 212 (\texttt{Enlarged GRU}, 172,398 params, 85.1\% of RMSR; strict 203k match \textit{[Pending P2.47]}) improves over 72k GRU ($19.74$ vs.\ $20.57$~cm) but trails RMSR by $+1.92$~cm overall and $+3.24$~cm at $k=12$ ($p < 10^{-4}$).
+\item \textit{Unconfounded Alignment and Decoupling:} Removing Hungarian alignment alone (\texttt{w/o Align}) degrades \texttt{All-Miss} by $+0.60$~cm ($+1.07$~cm at $k=12$, $p < 10^{-4}$). Adding explicit decoupled velocities (\texttt{M2 -> RMSR}) yields a modest but significant $-0.09$~cm ($-0.16$~cm at $k=12$, $p=0.0003$). Together with \texttt{M2\_Align\_T2} in Table~\ref{tab:hiber}, alignment and root-relative input decoupling are both independently verified.
+\item \textit{Honest Source and Gap-Counter Diagnostics:} Ablating source encoding (\texttt{w/o Source}) hurts $k=12$ by $+0.22$~cm ($p < 10^{-4}$). Surprisingly, pinning missing-step $\Delta t \equiv 1$ (\texttt{w/o $\Delta t$}) slightly outperforms full RMSR across all columns ($17.76$ vs.\ $17.83$~cm, $p = 0.042$; $k=12$: $24.15$ vs.\ $24.35$~cm, $p < 10^{-4}$). Because training clips only expose $d_t \le 9$ ($K_{\mathrm{train}} \le 8$), unclipped scalar $d_t \in [10, 13]$ at $k=12$ induces minor out-of-range drift, while \texttt{GRUCell} already tracks elapsed steps implicitly via $o_t=0$ and zero-velocity sentinels.
+\item \textit{Curriculum Coverage and Closed-Loop Rollout:} \texttt{Short Horizon} ($K\le 4$, 20ep; note: 287,389 supervised missing frames vs.\ 573,787 for RMSR) slightly edges short gaps ($15.12$~cm at $k=1$) but collapses to $48.28$~cm at $k=12$ ($126.94$~cm at Step~12). \texttt{Teacher Forcing} ($26.37$~cm) and \texttt{Scheduled Sampling} ($18.51$~cm) lag behind full free rollout ($p < 10^{-4}$).
+\end{enumerate}
+
+\begin{table*}[t]
+\centering
+\caption{Controlled Component, Capacity, and Rollout Ablations on \texttt{HIBER fit\_holdout} ($n=21$ Sessions, \texttt{seed=12345}, \texttt{Pose\_Dropout}, cm)}
+\label{tab:ablation}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcclcccccc}
+\toprule
+Stage / Variant & Configuration & Params & Sup.\ Miss. & All-Miss ($\Delta$ vs.\ Ref, $p$) & $k=1$ & $k=4$ & $k=8$ & $k=12$ & Root & Rel. \\
+\midrule
+M0 & Vanilla GRU ($h=128$) & 71,850 & 573,787 & 20.57 ($+2.74$) & 17.49 & 18.89 & 22.65 & 29.23 & 18.00 & 12.10 \\
+M0+Cap & Enlarged GRU ($h=212$) & 172,398 & 573,787 & 19.74 ($+1.92$, $p<10^{-4}$) & 16.69 & 18.15 & 22.22 & 27.59 & 17.20 & 11.71 \\
+M1 & + Obs.\ Enc.\ (World, \texttt{D0\_M2}) & 184,234 & 573,787 & 19.58 ($+1.75$, $p<10^{-4}$) & 16.56 & 18.11 & 21.93 & 26.98 & 17.03 & 11.83 \\
+M2 & + Root Decoupling + Align (\texttt{D1\_M2R}) & 185,386 & 573,787 & 17.91 ($+0.09$, $p=0.001$) & 15.64 & 16.53 & 19.79 & 24.51 & 15.17 & 10.80 \\
+RMSR (Ref) & + Explicit Vel.\ (\texttt{C0\_D2}) & 202,666 & 573,787 & 17.83 (Ref) & 15.59 & 16.45 & 19.69 & 24.35 & 15.04 & 10.72 \\
+\midrule
+w/o Align & Remove Query Alignment (\texttt{D3}) & 202,666 & 573,787 & 18.43 ($+0.60$, $p<10^{-4}$) & 15.85 & 17.02 & 20.41 & 25.42 & 15.56 & 10.95 \\
+w/o Source & Remove 3-d Source One-Hot (\texttt{A0}) & 201,130 & 573,787 & 17.85 ($+0.02$, $p=0.291$) & 15.55 & 16.45 & 19.70 & 24.57 & 15.06 & 10.74 \\
+\textbf{w/o $\Delta t$} & Pin Missing $\Delta t \equiv 1$ (\texttt{A1}) & 202,666 & 573,787 & \textbf{17.76} ($-0.06$, $p=0.042$) & 15.51 & 16.42 & \textbf{19.65} & \textbf{24.15} & \textbf{14.98} & 10.68 \\
+\texttt{T0-LB} (10ep) & Short Gaps $K \le 4$, 10 epochs & 202,666 & 144,156 & 21.37 ($+3.54$) & 15.67 & 16.98 & 24.54 & 44.22 & 18.82 & 11.75 \\
+Short Horizon & Short Gaps $K \le 4$, 20 epochs (\texttt{T0}) & 202,666 & \textbf{287,389} & 21.42 ($+3.60$, $p<10^{-4}$) & \textbf{15.12} & \textbf{16.23} & 24.86 & 48.28 & 18.56 & 11.00 \\
+Teacher Forcing & Ground-Truth Rollout Input (\texttt{C1}) & 202,666 & 573,787 & 26.37 ($+8.54$, $p<10^{-4}$) & 22.67 & 24.74 & 29.17 & 34.79 & 24.29 & 15.14 \\
+Sched.\ Sampling & Linear Decay $1 \to 0$ (\texttt{C2}) & 202,666 & 573,787 & 18.51 ($+0.68$, $p<10^{-4}$) & 15.86 & 17.17 & 20.58 & 25.22 & 15.91 & \textbf{10.67} \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\section{Discussion}
+
+\subsection{Computational Cost and End-to-End Overhead}
+Table~\ref{tab:cost} and Fig.~\ref{fig:ablation_eff} report model sizes, analytical multiply-accumulate operations (MACs/FLOPs), and measured desktop RTX~5090 latency ($\mathrm{batch\_size}=1$), strictly separating HIBER ($N=2$) amortized clip step time from MM-Fi ($N=1$) 10-step rollout latency. RMSR requires only $202.67$~K parameters and $0.91$~MMAC ($1.82$~MFLOPs) per 10 rollout steps ($1.46$~MMAC including 5-frame initialization), taking $3.08$~ms vs.\ $4.05$~ms for \texttt{Causal TCN} and $33.12$~ms for \texttt{SiMLPe}. Enabling 5-frame \texttt{CausalRefresh} adds $1.10$~MFLOPs per observed step, raising 590-frame HIBER streaming latency from $0.37$~ms to $0.62$~ms ($1.69\times$, still well under the 50~ms period at 20~Hz). End-to-end with the 8.00~M \texttt{PointTransformer} frontend, MM-Fi 10-step latency is $11.19$~ms ($8.21$~M total parameters). We emphasize that all timings are measured on a desktop RTX~5090 GPU rather than an embedded edge module (e.g., Jetson Orin or ARM CPU), so embedded on-device benchmarks remain future work.
+
+\begin{table*}[t]
+\centering
+\caption{Model Size, Analytical Compute, and Desktop RTX~5090 GPU Latency ($\mathrm{batch\_size}=1$)}
+\label{tab:cost}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Model / Pipeline & Params & Analytical Compute (10-step, $N=1$) & HIBER ($N=2$) 1-step (ms) & MM-Fi ($N=1$) 10-step (ms) & 10-step P95 (ms) \\
+\midrule
+Hold (\texttt{B0}) & 0 & 0 / 0 & $<$0.001 & 0.004 & 0.004 \\
+Causal Kalman~\cite{kalman1960filter} & 0 & Closed-form analytic & 0.168 (MM-Fi) & 1.68 & 1.69 \\
+Vanilla GRU ($h=128$)~\cite{cho2014gru} & 71.85~K & 0.71~MMAC / 1.42~MFLOPs & 0.10 & 1.12 & 1.18 \\
+Enlarged GRU ($h=212$) & 172.40~K & 1.71~MMAC / 3.42~MFLOPs & 0.10 & -- & -- \\
+Causal TCN~\cite{bai2018tcn} & 159.79~K & \textit{[Verify via profiler]} & 0.40 & 4.05 & 4.07 \\
+SiMLPeAdapted~\cite{guo2023simlpe} & 9.08~K & \textit{[Verify via profiler]} & 3.84 & 33.12 & 33.25 \\
+GRU-D / GCNext / EqMotion / Mamba & -- & \textit{[Pending P2.47]} & -- & \textit{[Pending P2.47]} & -- \\
+\textbf{RMSR (Base, No Refresh)} & \textbf{202.67~K} & \textbf{0.91~MMAC / 1.82~MFLOPs} \textit{(+init: 1.46/2.92)} & \textbf{0.41} \textit{(stream: 0.37)} & \textbf{3.08} & \textbf{3.10} \\
+\textbf{RMSR + CausalRefresh} \textit{(Stream)} & 202.67~K & +1.10~MFLOPs per observed frame & \textbf{0.62} \textit{(590f stream)} & -- & -- \\
+\texttt{Independent PT} (1 frame)~\cite{zhao2021pointtransformer} & 8.00~M & -- & -- & 3.49 / frame & 3.50 / frame \\
+\textbf{E2E: PT (5+1f) + RMSR} & 8.21~M & -- & -- & \textbf{11.19} & \textbf{11.21} \\
+\texttt{mmPred} (Stage-2 GST, $K=1$)~\cite{fan2026mmpred} & 25.77~M \textit{(S1+S2: 33.78M)} & -- & -- & 345.03 \textit{(E2E 41.78M: 355.86)} & 346.39 \textit{(357.18)} \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig6_ablation_and_efficiency}
+\caption{Controlled ablation forest plot and paradigm accuracy-latency trade-off. (a) Missing MPJPE degradation ($\Delta$ vs.\ RMSR $17.83$~cm) with 95\% session bootstrap CIs on \texttt{HIBER fit\_holdout} ($n=21$, \texttt{seed=12345}); reused prior baselines (\texttt{Vanilla GRU 72k}, \texttt{T0-LB}) omit paired CIs. (b) \texttt{MM-Fi dev} local ADE10 vs.\ 10-step latency across post-processors and diffusion forecasting (\texttt{mmPred}).}
+\label{fig:ablation_eff}
+\end{figure*}
+
+\subsection{Continuous-Stream Missing Rates and State Refresh}
+\label{sec:streaming}
+Figure~\ref{fig:missing_rate} evaluates 0\%--80\% burst dropouts (2--12 consecutive missing frames per burst) on long continuous development streams: 590-frame \texttt{HIBER fit\_holdout} and 297-frame \texttt{MM-Fi dev} (\texttt{MetaFi\_PT}). Without periodic refresh, recurrent baselines trained on 22-frame clips suffer state staleness: standard \texttt{Vanilla GRU (72k)} diverges to $187.40\text{--}196.88$~cm across 20\%--80\% HIBER \texttt{Raw R1 Burst} (\texttt{Enlarged GRU 172k}: $213.29\text{--}222.92$~cm), while unrefreshed RMSR rises to $45.37\text{--}48.83$~cm. Applying \texttt{CausalRefresh} restores RMSR on HIBER \texttt{Raw R1 Burst} to $18.70$, $21.51$, $25.12$, and $36.20$~cm at 10\%, 20\%, 50\%, and 80\% dropout. Notably, sliding-window \texttt{SiMLPe} ($24.57\text{--}33.30$~cm) avoids hidden-state staleness altogether and outperforms refreshed RMSR ($24.63\text{--}36.20$~cm) across 40\%--80\% HIBER bursts. On \texttt{MM-Fi dev} \texttt{RawPointCloudDropout}, refreshed RMSR achieves $15.90\text{--}19.41$~cm ($16.02$, $16.87$, and $19.41$~cm at 20\%, 50\%, and 80\%), outperforming \texttt{SiMLPe} ($17.59\text{--}27.62$~cm), \texttt{Causal TCN} ($17.09\text{--}59.49$~cm), and \texttt{Hold} ($27.31\text{--}27.62$~cm). Because streaming refresh was evaluated only on development splits, sealed test verification remains pending.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_missing_rate_curves}
+\caption{Continuous-stream burst dropout curves (0\%--80\%) on development benchmarks (\texttt{HIBER fit\_holdout} 590-frame streams and \texttt{MM-Fi dev} 297-frame \texttt{MetaFi\_PT} streams). \texttt{CausalRefresh} eliminates hidden-state staleness on both datasets, whereas \texttt{SiMLPe} retains an advantage at 40\%--80\% HIBER bursts due to fixed-window invariance.}
+\label{fig:missing_rate}
+\end{figure*}
+
+\subsection{Performance Across Continuous Gap Durations}
+Table~\ref{tab:horizon} breaks down \texttt{MM-Fi TEST} performance from 100~ms ($k=1$) to 1200~ms ($k=12$). At 100~ms, limited displacement keeps all baselines between $13.15$ and $13.63$~cm. As blind gaps widen to 1200~ms, unregularized velocity models magnify pre-gap jitter (\texttt{Const.\ Vel.} $31.18$~cm; \texttt{Damped Vel.} $21.92$~cm), while RMSR holds the lowest error across every interval from 200~ms to 1200~ms ($16.24 \pm 0.06$~cm at 1200~ms, $2.23$~cm below \texttt{Kalman} and $0.47$~cm below \texttt{Causal TCN}). On more dynamic multi-person \texttt{HIBER MULTI val} across $50\text{--}600$~ms ($k=1 \to 12$), \texttt{Const.\ Vel.}, \texttt{Hold}, and \texttt{Kalman} climb to $77.22$, $54.20$, and $47.39$~cm, whereas RMSR limits error to $26.31 \pm 0.22$~cm.
+
+\begin{table*}[t]
+\centering
+\caption{MM-Fi Official \texttt{TEST} Missing MPJPE Across Continuous Dropout Durations (\texttt{RawPointCloudDropout}, cm)}
+\label{tab:horizon}
+\begin{tabular}{lccccccc}
+\toprule
+Method & Seeds & 100~ms ($k=1$) & 200~ms ($k=2$) & 400~ms ($k=4$) & 600~ms ($k=6$) & 800~ms ($k=8$) & 1200~ms ($k=12$) \\
+\midrule
+PointTransformer Zero Input & 1 & \textit{[Pending P2.47]} & -- & -- & -- & -- & -- \\
+Const.\ Vel.\ (\texttt{B1}) & 1 & 13.63 & 14.49 & 17.03 & 20.17 & 23.68 & 31.18 \\
+Damped Vel.\ (\texttt{B2}) & 1 & 13.48 & 14.08 & 15.71 & 17.45 & 19.12 & 21.92 \\
+Causal Kalman~\cite{kalman1960filter} & 1 & 13.28 & 13.67 & 14.78 & 15.91 & 16.94 & 18.47 \\
+Hold (\texttt{B0}) & 1 & \textbf{13.15} & 13.50 & 14.45 & 15.34 & 16.11 & 17.13 \\
+SiMLPeAdapted~\cite{guo2023simlpe} & 3 & 13.16 $\pm$ 0.03 & 13.49 $\pm$ 0.05 & 14.44 $\pm$ 0.11 & 15.36 $\pm$ 0.17 & 16.21 $\pm$ 0.24 & 17.49 $\pm$ 0.38 \\
+Vanilla GRU~\cite{cho2014gru} & 3 & 13.50 $\pm$ 0.02 & 13.80 $\pm$ 0.02 & 14.60 $\pm$ 0.01 & 15.35 $\pm$ 0.02 & 16.03 $\pm$ 0.04 & 17.02 $\pm$ 0.07 \\
+Causal TCN~\cite{bai2018tcn} & 3 & 13.42 $\pm$ 0.01 & 13.64 $\pm$ 0.02 & 14.33 $\pm$ 0.04 & 15.03 $\pm$ 0.05 & 15.69 $\pm$ 0.05 & 16.72 $\pm$ 0.08 \\
+GRU-D / GCNext / Causal Mamba & -- & \textit{[Pending P2.47]} & -- & -- & -- & -- & -- \\
+\textbf{RMSR (Ours)} & \textbf{3} & 13.16 $\pm$ 0.03 & \textbf{13.33 $\pm$ 0.04} & \textbf{13.93 $\pm$ 0.05} & \textbf{14.56 $\pm$ 0.04} & \textbf{15.19 $\pm$ 0.02} & \textbf{16.24 $\pm$ 0.06} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Query Alignment and High-Dynamic Speed Stratification}
+Figure~\ref{fig:alignment} stress-tests random two-person query swaps ($p_{\mathrm{swap}} = 0\%\text{--}50\%$) on continuous two-gap \texttt{HIBER fit\_holdout} traces (baseline $20.29$~cm vs.\ $17.83$~cm in Table~\ref{tab:ablation} due to gap-length weighting). Without alignment, missing MPJPE rises from $21.07$ to $21.53$~cm, mean inter-frame joint jump climbs from $33.72$ to $85.34$~cm ($123.2$~cm on the sample trace), and flip rate reaches $34.01\%$. Hungarian alignment locks RMSR at $20.29$~cm missing MPJPE, $11.71$~cm mean jump ($10.8$~cm on trace), and $0.443\%$ flip rate across all swap levels.
+
+Stratifying 23,898 episodes per tertile by ground-truth root and local speeds (Fig.~\ref{fig:stratification}, noting \texttt{D0} lacks slot alignment while \texttt{D1} adds both alignment and decoupling, and the local high tertile includes occasional annotation spikes up to $143.1$~cm/frame), high-speed root error drops from $17.55$~cm (\texttt{D0}) to $15.26$~cm (\texttt{D1}) and $15.12$~cm (RMSR), while high-speed local articulation drops from $12.21$ to $11.28$ and $11.19$~cm.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_query_alignment}
+\caption{Multi-person query permutation stress test on \texttt{HIBER fit\_holdout} (20~Hz). (a) Missing-window MPJPE across 0\%--50\% random slot swaps. (b) Real session trace showing suppression of cross-person jumps ($123.2 \to 10.8$~cm mean jump).}
+\label{fig:alignment}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_motion_stratification}
+\caption{Motion speed tertile stratification on \texttt{HIBER fit\_holdout} ($n=23,898$ episodes/tertile). (a) Missing-window global Root MPJPE across GT root speed tertiles. (b) Missing-window Relative MPJPE across GT local speed tertiles (\texttt{D0} also lacks query alignment).}
+\label{fig:stratification}
+\end{figure*}
+
+\subsection{Long-Horizon Step Drift, Reappearance Spikes, and Natural Empty Streaks}
+Figure~\ref{fig:stepwise} plots step-wise error across an unseen 12-step HIBER gap ($0.6$~s at 20~Hz) and subsequent 5-step reappearance. \texttt{T0-Short} ($K \le 4$) diverges to $126.94$~cm at Step~12 ($110.73$~cm for 10-epoch \texttt{T0-LB}), \texttt{Teacher Forcing} reaches $51.31$~cm, \texttt{Scheduled Sampling} reaches $39.05$~cm, and RMSR holds Step~12 error to $38.59$~cm. At Step~13 ($a_{13}=1$), all curves drop identically to $22.29$~cm simply because Eq.~(\ref{eq:reconstruct}) passes the aligned observation $\tilde{\mathbf{P}}_{13}$ directly through.
+
+Because observed steps bypass the residual head, raw sliding-window frontends exhibit reappearance spikes (\texttt{Reapp\_1}) when radar buffers retain prior zeroed frames. Figure~\ref{fig:raw_diag} contrasts clean cache masking against raw sensor zeroing: across 10\%--80\% bursts, \texttt{Reapp\_1} rises from $21.7\text{--}22.8$ to $23.5\text{--}24.8$~cm on HIBER \texttt{R1} ($25.28$~cm on \texttt{val}), and from $25.1\text{--}25.6$ to $26.9\text{--}27.2$~cm on MM-Fi \texttt{RawPointCloudDropout}. Passive passthrough leaves \texttt{Reapp\_1} unfiltered.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_long_horizon_drift}
+\caption{Step-wise MPJPE across a 12-step unseen gap ($0.6$~s at 20~Hz on \texttt{HIBER fit\_holdout}) and observation reappearance (Steps~13--17). Step~13 matches identically across models ($22.29$~cm) via direct observation passthrough.}
+\label{fig:stepwise}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig9_raw_sensor_diagnosis}
+\caption{Frontend sliding-window reappearance (\texttt{Reapp\_1}) degradation under clean pose caching vs.\ raw sensor dropout across 10\%--80\% burst rates on (a) HIBER \texttt{R1} and (b) MM-Fi \texttt{PointTransformer}.}
+\label{fig:raw_diag}
+\end{figure*}
+
+Table~\ref{tab:natural} summarizes real hardware-triggered empty streaks under a single unified \textbf{continuous-stream frame-weighted protocol} (without mixing episodic metrics). On pooled natural dropouts, zero-order \texttt{Hold} outperforms learning models across \texttt{MM-Fi dev} ($14.30$ vs.\ RMSR $15.37 \pm 0.08$~cm), \texttt{MM-Fi TEST} ($15.55$ vs.\ \texttt{Kalman} $15.86$, \texttt{SiMLPe} $15.89$, RMSR $16.17 \pm 0.18$~cm), and \texttt{mRI val} ($10.10$ vs.\ RMSR $10.31 \pm 0.44$~cm). On \texttt{MM-Fi dev}, \texttt{Hold} also leads on dynamic natural streaks ($14.41$ vs.\ $14.78$~cm) and natural Root error ($11.33$ vs.\ $11.88$~cm).
+
+This discrepancy reveals a fundamental mechanism mismatch between missing-completely-at-random (MCAR) synthetic masks and missing-not-at-random (MNAR) radar dropouts. Under static clutter removal and CFAR thresholding, spontaneous zero-point streaks occur predominantly during stationary pauses where zero velocity matches ground truth, while the final $\le 500$~ms non-empty frames ($a_t=1$) exhibit severe sparse-point pose jitter. Partial correlation analysis confirms strong contamination between the last observed frame error and post-gap RMSR error ($r = 0.992$ on MM-Fi, $r = 0.914$ on mRI); replacing pre-gap 500~ms inputs with ground truth in an offline diagnostic reduces RMSR natural error by 71.1\% on MM-Fi ($15.34 \to 4.43$~cm) and 41.0\% on mRI ($9.95 \to 5.88$~cm). Conversely, during active motion segments (such as mRI dynamic natural gaps, $18.95$/$12.50$ vs.\ \texttt{Hold} $19.27$/$13.31$~cm, and $\ge 600$~ms dynamic gaps, $15.67$ vs.\ $17.46$~cm on MM-Fi and $20.29$ vs.\ $27.50$~cm on mRI), RMSR provides substantial motion extrapolation gains.
+
+\begin{table*}[t]
+\centering
+\caption{Unified Continuous-Stream Performance on Natural Radar Empty Streaks vs.\ Dynamic Gaps (cm, $\mathrm{mean} \pm \mathrm{SD}$)}
+\label{tab:natural}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Method & MM-Fi \texttt{dev} (260 nat.) & MM-Fi \texttt{dev} (Dyn.\ / Root) & MM-Fi \texttt{TEST} (233 nat.) & mRI \texttt{val} (757 nat.) & mRI Dyn.\ (\texttt{S18}/\texttt{S20}) & Dyn.\ Gap $\ge 600$~ms (MM-Fi / mRI) \\
+\midrule
+\textbf{Hold (\texttt{B0})} & \textbf{14.30} & \textbf{14.41} / \textbf{11.33} & \textbf{15.55} & \textbf{10.10} & 19.27 / 13.31 & 17.46 / 27.50 \\
+Causal Kalman~\cite{kalman1960filter} & 17.74 & 17.16 / 13.33 & 15.86 & 10.98 & 20.75 / 12.94 & 27.42 / 35.74 \\
+Vanilla GRU~\cite{cho2014gru} & -- & -- & 16.44 $\pm$ 0.05 & -- & -- & -- \\
+Causal TCN~\cite{bai2018tcn} & -- & -- & 16.37 $\pm$ 0.10 & -- & -- & -- \\
+SiMLPeAdapted~\cite{guo2023simlpe} & -- & -- & 15.89 $\pm$ 0.09 & -- & -- & -- \\
+\textbf{RMSR (Ours, 3s)} & 15.37 $\pm$ 0.08 & 14.78 $\pm$ 0.12 / 11.88 $\pm$ 0.26 & 16.17 $\pm$ 0.18 & 10.31 $\pm$ 0.44 & \textbf{18.95} / \textbf{12.50} & \textbf{15.67 $\pm$ 0.03} / \textbf{20.29 $\pm$ 0.08} \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\subsection{Latent Space Structure and Qualitative Visualization}
+Figure~\ref{fig:tsne} embeds $n=3,838$ hidden states ($\mathbb{R}^{128}$) from a 40\% burst HIBER stream using PCA-50 and t-SNE~\cite{vandermaaten2008tsne} ($\mathrm{KL}=1.162$). Driven by explicit mask and source indicators, states partition cleanly across steady observations ($a_t=1$), reappearance steps, and a continuous short-to-long dropout manifold.
+
+Figure~\ref{fig:poses} compares 3D skeletons at dropout termination. On a dynamic HIBER multi-person scene ($k=6, 300$~ms) with initial frontend offset, \texttt{Hold} ($138.3$~cm) and unrefreshed \texttt{Enlarged GRU} ($285.1$~cm) drift severely while RMSR preserves structure ($40.3$~cm); on a 1.0~s MM-Fi dropout ($k=10$), RMSR reduces error from $51.4$~cm (\texttt{Hold}) and $25.0$~cm (\texttt{Vanilla GRU}) to $22.8$~cm. In Fig.~\ref{fig:traj}(a), refreshed RMSR tracks a 200-frame looping trajectory under 50\% bursts while unrefreshed \texttt{Enlarged GRU} spikes out of bounds ($Z = 11.3$~m). Figure~\ref{fig:traj}(b) illustrates an honest boundary case: during a $500$~ms ($k=10$) blind turn compounded by initial frontend error, causal extrapolation yields $167.0$~cm vs.\ $163.4$~cm for \texttt{Hold}, reflecting fundamental physical unobservability when maneuvers occur wholly inside a blind gap.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig8_hidden_state_tsne}
+\caption{Exact Van der Maaten t-SNE~\cite{vandermaaten2008tsne} of $n=3,838$ 128-d GRU hidden states from 40\% burst \texttt{HIBER fit\_holdout} streams, colored by (a) observation regime and (b) log-transformed GT root speed.}
+\label{fig:tsne}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig7_3d_pose_comparison}
+\caption{Side-by-side 3D skeleton comparisons at dropout end with translucent ground-truth overlays. Top: HIBER multi-person interaction ($k=6$, 300~ms) with initial frontend offset. Bottom: MM-Fi single-person sequence ($k=10$, 1.0~s).}
+\label{fig:poses}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig7b_trajectory_and_boundary}
+\caption{(a) 200-frame bird's-eye $X\text{--}Z$ root trajectory under 50\% burst dropout on HIBER walking, contrasting refreshed RMSR against unrefreshed \texttt{Enlarged GRU} (clipped at $Z=6.5$~m; max $11.3$~m). (b) Causal observability limit during an unseen 500~ms ($k=10$) blind turn with pre-gap frontend offset ($167.0$~cm vs.\ \texttt{Hold} $163.4$~cm).}
+\label{fig:traj}
+\end{figure*}
+
+\section{Conclusion}
+We presented RMSR (\texttt{M2-RR}), a 202,666-parameter online causal post-processor for recovering world-frame 3D human poses from intermittent mmWave radar detections. Combining gradient-free step-wise Hungarian slot alignment, input-level root-relative kinematic decoupling with zero-velocity dropout sentinels inside a shared \texttt{GRUCell} and single bounded residual head, and long-horizon free rollout training, RMSR lowers multi-person HIBER \texttt{Raw\_Dropout} error to $21.49 \pm 0.07$~cm and cross-subject MM-Fi \texttt{TEST} error to $15.13 \pm 0.03$~cm ($p < 10^{-4}$ over recurrent, convolutional, and Kalman baselines) at $0.41$~ms/step ($0.62$~ms with streaming refresh; $11.19$~ms end-to-end with PointTransformer) on a desktop RTX~5090 GPU.
+
+Four explicit boundaries motivate our ongoing work: (1) frame-level scalar masking cannot isolate asymmetric single-person occlusions, and hard passthrough at $a_t=1$ propagates pre-gap low-SNR jitter and \texttt{Reapp\_1} buffer artifacts, causing \texttt{Hold} to lead on stationary natural empty streaks; (2) 5-frame \texttt{CausalRefresh} has not yet been verified on sealed \texttt{val}/\texttt{TEST} splits and invokes the clean-trained encoder on mixed predicted buffers; (3) runtime efficiency must be benchmarked directly on embedded IoT edge hardware rather than desktop GPUs; and (4) eight Phase~2.47 comparison baselines remain queued for GPU completion. Future efforts will integrate Doppler-energy confidence gating to reject low-SNR pre-gap observations and evaluate end-to-end embedded deployment.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
