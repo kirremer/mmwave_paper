@@ -1,0 +1,197 @@
+{
+  "phase": "2.45",
+  "untouched_reference_hashes": {
+    "T2_seed12345/best_seen.pt": "d4d9ffc40667252dd7169c185c1b5b4d6ef3ca860ef50f831933b5738ef3e955",
+    "P243_C1/best_seen.pt": "9e741533fe33dc1fff536161159898b0ee305078cd6a96277f352fe4860741e8",
+    "P243_C2/best_seen.pt": "c64544781fa77e32cce8533c144a4e6368f5aca38cc90a3e9bb7970cb3b80440",
+    "P243_D0/best_seen.pt": "a473368b88a7ae3989396aaa9b2f8d6b1cf99cc0a2d496c107462212ab4a4bdb",
+    "P243_D1/best_seen.pt": "4e03d0bde3efb794276e1ddb8c7106b51a1641565d62e877c8e215be5143fb1e",
+    "P243_D3/best_seen.pt": "1a94258be96edd0e4c175f5c6264b37af22ef16627710f68c7777d5d058799e9"
+  },
+  "phase245_files": {
+    "rmsr/phase2/phase245_ablations.py": {
+      "sha256": "dc3e7b7212657d04592688d17f1132996bfdea80dbe074ff99e2dd279c4363ef",
+      "bytes": 9237
+    },
+    "tests/test_phase245_ablations.py": {
+      "sha256": "2291d2325c631192141b675e30df38bab89ed95500321b12e38896942045cdb3",
+      "bytes": 2572
+    },
+    "tools/phase245_frozen_eval_and_export.py": {
+      "sha256": "a036898e16186a73024f0f2e72a856b09335ca60f2be54c438406246b348a06c",
+      "bytes": 73483
+    },
+    "tools/phase245_make_figures.py": {
+      "sha256": "7e1cefe463774faf825ad52e81fbfb8344c13acf07f93296efa782613240a1f0",
+      "bytes": 33388
+    },
+    "tools/phase245_train_4groups.py": {
+      "sha256": "347c5c3cfe0a6b97c234c04fb107fd3a896323bf4421f23f1bb0a3da90fafad2",
+      "bytes": 34960
+    },
+    "audits/phase245/PAPER2_MASTER_RESULTS.csv": {
+      "sha256": "e4a7d597e2860ee9621cf5802a449e8ff392db99468a125f7872dcb29f8d6802",
+      "bytes": 12270
+    },
+    "audits/phase245/PAPER2_UNIFIED_ABLATION.csv": {
+      "sha256": "6edff39f37c1b36df1b6e93ffb417bbaf16031d60d1dc2cf24d88f7356605772",
+      "bytes": 4091
+    },
+    "audits/phase245/PHASE245_ABLATION_RESULTS.csv": {
+      "sha256": "2ffb6541e174db6d848d006a846a0b9be196d05ac26efd5aa108d6077bde3ff7",
+      "bytes": 3919
+    },
+    "audits/phase245/PHASE245_MISSING_RATE_RESULTS.csv": {
+      "sha256": "d66ac28ae4069973c133bb52d0f330c215662ecc1627b93770ab2c15fd1c0bab",
+      "bytes": 70866
+    },
+    "audits/phase245/PHASE245_MOTION_STRATIFICATION.csv": {
+      "sha256": "7ec439274b45e2afad8b58e2c576a08e813b793cf01c0a03825e6a05583bd721",
+      "bytes": 1749
+    },
+    "audits/phase245/PHASE245_QUERY_PERMUTATION_RESULTS.csv": {
+      "sha256": "e755ba51da39680a7188322340bce45e8e9a43d10880881dcd09df0767901459",
+      "bytes": 1592
+    },
+    "audits/phase245/PHASE245_RESOURCES.csv": {
+      "sha256": "7b32bb5c16437361e2803ee667bf5204b9c314ddca40413856da3287ab049e89",
+      "bytes": 1335
+    },
+    "audits/phase245/PHASE245_STEPWISE_CONSOLIDATION.csv": {
+      "sha256": "80ab7ccf01dee0f5f75af8b68a63dd74ec5caf130c0494516bae05c6e974e0a0",
+      "bytes": 4485
+    },
+    "audits/phase245/PAPER2_EVIDENCE_INDEX.json": {
+      "sha256": "226a6e816b1a9bca99d65e6aa532185a44c9d6a14ddc71e279d9e8bdc8f2facf",
+      "bytes": 2243
+    },
+    "audits/phase245/PHASE245_ABLATION_BOOTSTRAP.json": {
+      "sha256": "fcb168d17b8269702037a6cce6de43504b53bddc38cae3adb5fab059d2a099c1",
+      "bytes": 16445
+    },
+    "audits/phase245/PHASE245_PRETRAIN_CHECK.json": {
+      "sha256": "3f4242032b586656f44f542775f47cb43b6b5858c4b528d8f55dd8108f0515bb",
+      "bytes": 3800
+    },
+    "audits/phase245/PHASE245_VISUALIZATION_INDEX.json": {
+      "sha256": "1c103d805c0ca28d49510aa65d8ba4390e61466c53a0733284794a6e180d4708",
+      "bytes": 4591
+    },
+    "audits/phase245/PAPER2_FULL_CN_DRAFT.md": {
+      "sha256": "9e3be4af0ea9372aea25c3d77f940e76138da750a131e1d9e698ca42e332c48f",
+      "bytes": 38523
+    },
+    "audits/phase245/PAPER2_TBD_CHECKLIST.md": {
+      "sha256": "a4b8a904076831ee33dc3d54353b3f4eb58d1d608a1a447a74c7e582afff9375",
+      "bytes": 2941
+    },
+    "audits/phase245/PHASE245_FINAL_REPORT.md": {
+      "sha256": "bcb92aea71bb5979b10a45e6d630d8c67464b9f3abd6343483282dd619c94496",
+      "bytes": 6533
+    },
+    "audits/phase245/figures/fig1_overview.png": {
+      "sha256": "ee98d658d9bec73741dbc3fdc83650ab76ef4adcc65269daadbbe3794467252a",
+      "bytes": 399217
+    },
+    "audits/phase245/figures/fig1_overview.svg": {
+      "sha256": "0483fe720d367b911d980ee7a5905b754933fdfbddc6440fea6163c00111ca0d",
+      "bytes": 148726
+    },
+    "audits/phase245/figures/fig2_query_alignment.png": {
+      "sha256": "c2576a60e82aa3864a514451a15d5cf639f980f29abd606cf35aa9cb8e1b2b4d",
+      "bytes": 436305
+    },
+    "audits/phase245/figures/fig2_query_alignment.svg": {
+      "sha256": "b6205007bf88a64997a289043fa49d8ea5c03637e08d29e3f0cd1fd944e09d3e",
+      "bytes": 107561
+    },
+    "audits/phase245/figures/fig3_motion_stratification.png": {
+      "sha256": "2038f374be7dff7c5478544846acb638f34f82c6b401710d479d9af2d524a078",
+      "bytes": 180321
+    },
+    "audits/phase245/figures/fig3_motion_stratification.svg": {
+      "sha256": "f2038be1251bd8ff08016506dd5c24441afa8f59f9b50dc0602baecedacf7ba0",
+      "bytes": 79939
+    },
+    "audits/phase245/figures/fig4_long_horizon_drift.png": {
+      "sha256": "d4b0c8447e7d76ab764ed31f183d33eb114fdd2d6cb79b13a712c9c22eacea55",
+      "bytes": 520549
+    },
+    "audits/phase245/figures/fig4_long_horizon_drift.svg": {
+      "sha256": "2326ba980fef8f611c77a9c59351adc6ff3000c9afa805c40207d4f25eabc4ff",
+      "bytes": 139742
+    },
+    "audits/phase245/figures/fig5_missing_rate_curves.png": {
+      "sha256": "885927d7fb8ec57bcaaa6df490d493e672c43c868a98bcf17c4d483b2f0368f3",
+      "bytes": 701008
+    },
+    "audits/phase245/figures/fig5_missing_rate_curves.svg": {
+      "sha256": "d68133c28227b94b9429bd48ff76791ee3ce3a7c15f371a8e6d602f4b3e879cb",
+      "bytes": 216172
+    },
+    "audits/phase245/figures/fig6_ablation_and_efficiency.png": {
+      "sha256": "966d3783590d2ca5166c5a393dfbcfdb3b9f2d661cdc61bee71fcc4d957cbff7",
+      "bytes": 426022
+    },
+    "audits/phase245/figures/fig6_ablation_and_efficiency.svg": {
+      "sha256": "e9114a969f0fdbbb45b3cf3de7f47bad25600eefd1e1f2856dc79cc2aa967a94",
+      "bytes": 153671
+    },
+    "audits/phase245/figures/fig7_3d_pose_and_trajectory.png": {
+      "sha256": "e44bcddcbe2b9f15e21393d088efaad6e5c340877fcce67b941fba7da29d33c5",
+      "bytes": 1130280
+    },
+    "audits/phase245/figures/fig7_3d_pose_and_trajectory.svg": {
+      "sha256": "fcfb9f9e7c8aace9fd53e3dfde400ef815a9b8e1ca7ecf9afc1c7cb90dac1d45",
+      "bytes": 346750
+    },
+    "audits/phase245/figures/fig8_hidden_state_tsne.png": {
+      "sha256": "01b5d0da460418d3a2d6f794517b12c5f23a325452ee2913539796aa34e48010",
+      "bytes": 1494809
+    },
+    "audits/phase245/figures/fig8_hidden_state_tsne.svg": {
+      "sha256": "bf6bb4814614fa0b64514c011f047c0eb743ade384f532d760add0e8cb4cbf33",
+      "bytes": 1331544
+    },
+    "audits/phase245/figures/fig9_raw_sensor_diagnosis.png": {
+      "sha256": "863f1f87c4a27e25a8dab82119b37d036d72cab60b9f2d1e838aace69425eed6",
+      "bytes": 269512
+    },
+    "audits/phase245/figures/fig9_raw_sensor_diagnosis.svg": {
+      "sha256": "c1b8072b906e610f85593e979d908073cde10c535c1bdcc0e08c4b09f6d18a2a",
+      "bytes": 97844
+    },
+    "audits/phase245/runs/A0_NoSource/checkpoints/best_seen.pt": {
+      "sha256": "0a53d5877128cf363abbe0ea47c5ce2663e5aad8ace67e9b4589f9d088e01492",
+      "bytes": 2441536
+    },
+    "audits/phase245/runs/A1_NoDeltaT/checkpoints/best_seen.pt": {
+      "sha256": "9ced889b79b20c459e466ae352e59a6c0b211e7663708760aedcad335917c6c7",
+      "bytes": 2459968
+    },
+    "audits/phase245/runs/Cap_VanillaGRU_200k/checkpoints/best_seen.pt": {
+      "sha256": "aeb31b8b51bd6ac280b72aa9caf766add523cd38e8feab4fbdf022a384eb0aed",
+      "bytes": 2090005
+    },
+    "audits/phase245/runs/T0_Short_20ep/checkpoints/best_seen.pt": {
+      "sha256": "044faf6e5138448c68b20bdba56e1c8b085a6a8c01e36532d2253a1cae54d36a",
+      "bytes": 2459968
+    },
+    "audits/phase245/runs/A0_NoSource/run_meta.json": {
+      "sha256": "316a8ba6a914043481f8bbd5ac01e0c9de199761d1793211527353d2c4cc364f",
+      "bytes": 376
+    },
+    "audits/phase245/runs/A1_NoDeltaT/run_meta.json": {
+      "sha256": "8e9f7ce390aa1109a5f6073d60fa005c4bc708a29420d12e5897e1067c4f395a",
+      "bytes": 376
+    },
+    "audits/phase245/runs/Cap_VanillaGRU_200k/run_meta.json": {
+      "sha256": "59659fcc2611bf5a5816008a3f8553cf123f4209b91bc343bd46e3b1ff7c6e63",
+      "bytes": 383
+    },
+    "audits/phase245/runs/T0_Short_20ep/run_meta.json": {
+      "sha256": "c19f8f92f453012763a5695775fa475c89f5c1186f85e6df4b2b0862d357f75a",
+      "bytes": 364
+    }
+  }
+}

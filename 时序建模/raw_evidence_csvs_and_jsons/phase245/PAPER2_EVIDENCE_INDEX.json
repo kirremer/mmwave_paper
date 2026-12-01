@@ -1,0 +1,45 @@
+{
+  "phase": "2.45",
+  "title": "RMSR Paper 2: Causal 3D Human Pose Recovery under Intermittent and Unreliable mmWave Observations",
+  "historical_baseline_commit": "680f59e657d2847c7ebf5d84c48d9e9deaf79586",
+  "phase243_commit": "727cd8ca634533289e4fe6d831a881d12d13af1d",
+  "core_contributions": [
+    "1. Observation-Aware Causal Motion State Encoding (causal obs_mask, missing-gap dt, source indicator, causal Hungarian query alignment, continuous 5-frame causal encoder refresh)",
+    "2. Root-Relative Motion-Decoupled Causal Recovery (M2-RR: input-decoupled 95-d feature, shared GRUCell(95,128), single Linear(128,42)+0.5*tanh residual head; zero explicit velocity sentinel during missing steps)",
+    "3. Long-Horizon Free-Rollout Motion Learning (K_train={0,1,2,4,6,8}, 20ep closed-loop Free Rollout)"
+  ],
+  "chapter4_evidence_map": {
+    "Table_1_Datasets_and_Protocols": [
+      "audits/phase217/episodes/MANIFEST.json",
+      "audits/phase234/PHASE234_FINAL_REPORT.md",
+      "audits/phase236/PHASE236_MRI_PROTOCOL_AUDIT.md"
+    ],
+    "Table_2_HIBER_Main_Benchmark": [
+      "audits/phase234/PHASE234_HIBER_MULTI_FINAL.csv",
+      "audits/phase234/PHASE234_HIBER_WALK_FINAL.csv"
+    ],
+    "Table_3_MMFi_and_mmPred_Comparison": [
+      "audits/phase234/PHASE234_MMFI_TEST_FINAL.csv",
+      "audits/phase232/PHASE232_MMPRED_PILOT.md",
+      "audits/phase233/PHASE233_MMPRED_80EP.json"
+    ],
+    "Table_4_Unified_Ablation_A0_A11": [
+      "audits/phase245/PHASE245_ABLATION_RESULTS.csv",
+      "audits/phase245/PHASE245_ABLATION_BOOTSTRAP.json",
+      "audits/phase245/PAPER2_UNIFIED_ABLATION.csv"
+    ],
+    "Table_5_Missing_Rate_0_to_80": [
+      "audits/phase245/PHASE245_MISSING_RATE_RESULTS.csv"
+    ],
+    "Table_6_Query_Perm_and_Motion_Strat": [
+      "audits/phase245/PHASE245_QUERY_PERMUTATION_RESULTS.csv",
+      "audits/phase245/PHASE245_MOTION_STRATIFICATION.csv"
+    ],
+    "Table_7_Efficiency_and_Natural_Streams": [
+      "audits/phase233/PHASE233_EFFICIENCY_BENCHMARK.csv",
+      "audits/phase245/PHASE245_RESOURCES.csv",
+      "audits/phase240/PHASE240_NATURAL_STREAM_RESULTS.csv"
+    ],
+    "Figures_1_to_9": "audits/phase245/PHASE245_VISUALIZATION_INDEX.json"
+  }
+}

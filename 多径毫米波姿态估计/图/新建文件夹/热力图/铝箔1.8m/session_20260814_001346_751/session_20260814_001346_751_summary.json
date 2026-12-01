@@ -1,0 +1,53 @@
+{
+  "session": "session_20260814_001346_751",
+  "outdir": "/home/pi/radar/heatmap_sessions",
+  "writer_paths": [
+    "/home/pi/radar/heatmap_sessions/session_20260814_001346_751_MMWAVE_RPI_001_horizontal_manifest.json",
+    "/home/pi/radar/heatmap_sessions/session_20260814_001346_751_MMWAVE_RPI_002_vertical_manifest.json"
+  ],
+  "cli_transcripts": [
+    "/home/pi/radar/heatmap_sessions/session_20260814_001346_751_MMWAVE_RPI_001_horizontal_cli_transcript.json",
+    "/home/pi/radar/heatmap_sessions/session_20260814_001346_751_MMWAVE_RPI_002_vertical_cli_transcript.json"
+  ],
+  "stats": {
+    "MMWAVE_RPI_001": {
+      "frames": 659,
+      "heatmap_frames": 659,
+      "dropped": 0,
+      "queueDropped": 0,
+      "written": 659,
+      "discardedInitial": 5
+    },
+    "MMWAVE_RPI_002": {
+      "frames": 659,
+      "heatmap_frames": 659,
+      "dropped": 0,
+      "queueDropped": 0,
+      "written": 659,
+      "discardedInitial": 5
+    }
+  },
+  "sensorStartResults": {
+    "MMWAVE_RPI_001": {
+      "ok": true,
+      "offsetMs": 0,
+      "targetMonotonicNs": 210553140799708,
+      "sendMonotonicNs": 210553140970091,
+      "sendWallTimeMs": 1786637633499,
+      "doneMonotonicNs": 210553209524474,
+      "doneDelayMs": 68.554
+    },
+    "MMWAVE_RPI_002": {
+      "ok": true,
+      "offsetMs": 0,
+      "targetMonotonicNs": 210553140799708,
+      "sendMonotonicNs": 210553140896516,
+      "sendWallTimeMs": 1786637633499,
+      "doneMonotonicNs": 210553209710701,
+      "doneDelayMs": 68.814
+    }
+  },
+  "discardInitialFrames": 5,
+  "startDelaySec": 2.0,
+  "h5py": false
+}

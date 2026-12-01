@@ -1,0 +1,813 @@
+\documentclass{IEEEtaes}
+\usepackage{color,array}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage[caption=false,font=normalsize,labelfont=sf,textfont=sf]{subfig}
+\usepackage{textcomp}
+\usepackage{stfloats}
+\usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{cite}
+\usepackage{booktabs}
+\usepackage{multirow}
+
+\jvol{XX}
+\jnum{XX}
+\jmonth{XXXXX}
+\paper{1234567}
+\pubyear{2026}
+\doiinfo{TAES.2026.XXXXXXX}
+
+\setcounter{page}{1}
+\setlength{\textfloatsep}{3.2pt plus 1pt minus 1pt}
+\setlength{\floatsep}{3.2pt plus 1pt minus 1pt}
+\setlength{\intextsep}{3.2pt plus 1pt minus 1pt}
+\setlength{\dbltextfloatsep}{3.2pt plus 1pt minus 1pt}
+\setlength{\dblfloatsep}{3.2pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{2.5pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{2.5pt plus 1pt minus 1pt}
+\renewcommand{\arraystretch}{0.92}
+\renewcommand{\baselinestretch}{0.938}
+\hyphenation{op-tical net-works semi-conduc-tor IEEE-Xplore mm-Wave multi-path}
+
+\begin{document}
+
+\title{MES-Pose: Multipath-Resilient Energy-Structure-Aware 3-D Human Pose Estimation Using Millimeter-Wave Radar}
+
+\author{FIRST A. AUTHOR}
+\affil{University Name, City Postcode, China}
+
+\author{SECOND B. AUTHOR}
+\affil{University Name, City Postcode, China}
+
+\author{THIRD C. AUTHOR}
+\member{Member, IEEE}
+\affil{University Name, City Postcode, China}
+
+\receiveddate{Manuscript received Month Day, 2026; revised Month Day, 2026; accepted Month Day, 2026.}
+
+\corresp{{\itshape (Corresponding author: First A. Author.)}}
+
+\authoraddress{The authors are with the School of Information and Communication Engineering, University Name, City Postcode, China (e-mail: \href{mailto:author1@university.edu.cn}{author1@university.edu.cn}; \href{mailto:author2@university.edu.cn}{author2@university.edu.cn}; \href{mailto:author3@university.edu.cn}{author3@university.edu.cn}).}
+
+\markboth{AUTHOR ET AL.}{MES-POSE: ENERGY-STRUCTURE-AWARE 3-D HUMAN POSE ESTIMATION USING MMWAVE RADAR}
+
+\maketitle
+
+\begin{abstract}Three-dimensional (3-D) human pose estimation using millimeter-wave (mmWave) radar in complex multipath environments faces several challenges, including difficulties in assessing the reliability of local radar responses, persistent multipath interference affecting temporal feature extraction, and unreliable predictions interfering with consistency constraints during weakly supervised training. To address these challenges, this article proposes MES-Pose, a multipath-resilient energy-structure-aware 3-D human pose estimation method using mmWave radar. First, a Dynamic Radar Signal Energy-Structure Confidence (DRS) module is designed to evaluate radar observation support by analyzing the local response contrast around candidate joints and dual-view range consistency, thereby guiding attention weight modulation. Second, a long-term temporal multipath aggregation module is introduced to fuse radar features across different time steps and expand the temporal receptive field, enhancing the utilization of historical motion information. Finally, GhostMix structured multipath augmentation and exponential moving average (EMA) teacher consistency training are employed to construct structured range-delay perturbations and selectively impose consistency constraints according to prediction reliability, reducing the influence of low-confidence predictions on training. Experiments are conducted on the public HIBER MULTI and MMVR datasets, with supplementary validation on the self-collected mmWave radar dataset. Experimental results demonstrate that MES-Pose achieves improved performance in 3-D joint estimation and human spatial localization while maintaining low estimation errors under simulated multipath interference of varying intensities, indicating improved robustness to perturbations.
+\end{abstract}
+
+\begin{IEEEkeywords}3-D human pose estimation, consistency training, energy-structure confidence, long-term temporal features, millimeter-wave (mmWave) radar, multipath robustness.
+\end{IEEEkeywords}
+
+\section{INTRODUCTION}
+T{\scshape hree-dimensional} (3-D) human pose estimation aims to recover the spatial coordinates and structural relationships of human joints from visual, radar, or other wireless observations. It provides a basic representation for action recognition, human state monitoring, and human--computer interaction. Vision-based methods have achieved high accuracy using high-resolution images and large-scale annotations \cite{ionescu2014human36m,cao2021openpose,cheng2020higherhrnet}, but their performance can be affected by illumination changes, occlusions, and smoke. Continuous image capture also raises privacy concerns. Millimeter-wave (mmWave) radar measures range, azimuth, elevation, and velocity without recording identifiable visual textures, making it a suitable alternative for non-contact human sensing in indoor environments \cite{sengupta2020mmpose,hu2024mmposefk}.
+
+In practical indoor applications, mmWave radar-based 3-D human pose estimation faces challenges including cluttered reflections, multipath ghosts, and unreliable weak supervision signals. First, multipath propagation causes radar echoes to undergo multiple reflections, forming delayed, attenuated, and spatially shifted ghost targets outside the true human body. Meanwhile, echoes from distal extremities such as wrists and ankles are inherently weak. As a result, high-energy locations do not necessarily correspond to true human joints, whereas hard filtering of low-energy responses easily removes joints with weak radar responses, making it difficult for a network to determine joint locations solely from local response magnitude. Second, multipath ghosts persist as the human body moves across consecutive frames. This implies that temporally stable features do not necessarily originate from the human body. If historical frames are accumulated directly, genuine human motion and persistent multipath ghosts may be learned simultaneously, making it difficult for the network to distinguish useful temporal information. Third, weakly supervised training lacks direct 3-D ground-truth labels, making it difficult for the model to self-assess prediction validity. If a teacher network produces biased predictions due to multipath interference, enforcing uniform consistency constraints across all joints may propagate errors to the student network. These observations motivate three challenges: assessing local radar response reliability, identifying useful temporal information in the presence of persistent multipath interference, and preventing unreliable predictions from corrupting consistency learning.
+
+To address the local radar observation problem, existing studies primarily enrich radar observation cues and utilize signal characteristics to improve pose estimation. HuPR \cite{lee2023hupr} combines horizontal and vertical heatmaps with visual keypoints to learn human pose; RT-Pose \cite{ho2024rtpose} utilizes radar tensors encompassing range, azimuth, elevation, and Doppler information to enrich observational representations; RAPTR \cite{kato2025raptr} integrates dual-view information and performs 3-D decoding via person and joint queries; and SCRP-Radar \cite{zhou2024scrp} incorporates statistical characteristics of signal and clutter to assist feature learning. Nevertheless, richer radar observations do not guarantee that candidate joints are supported by reliable radar responses. Existing methods still lack a joint evaluation of local response contrast and dual-view range consistency, leaving the reliability of radar responses at candidate joints difficult to determine when weak joint responses coexist with strong reflective interference.
+
+To identify useful temporal information, prior works mainly employ cross-view attention, state-space models, or explicit motion estimation to enhance temporal features. TransHuPR \cite{kini2024transhupr} leverages a cross-view Transformer to fuse dual-view observations with temporal cues; milliMamba \cite{kini2026millimamba} expands the temporal receptive field via state-space modeling; milliFlow \cite{ding2024milliflow} characterizes continuous motion through mmWave point-cloud scene flow; and RFMamba \cite{zhang2025rfmamba} enhances radio-frequency (RF) sequence modeling from the frequency domain. Although these approaches expand the temporal observation range, a larger receptive field alone cannot remove persistent multipath ghosts. When earlier historical frames contain multipath-induced ghosts or become misaligned with the current pose due to human motion, direct feature aggregation introduces historical interference into current predictions. Hence, effectively suppressing persistent multipath interference and outdated historical cues while utilizing long-term temporal context remains an important challenge in cross-frame aggregation.
+
+Regarding consistency targets in weakly supervised training, existing works resort to multimodal supervision, self-supervised learning, and uncertainty estimation. For instance, mmBody \cite{chen2022mmbody} provides human structural supervision by synchronously capturing mmWave point clouds and human body meshes, whereas MAEPose \cite{wei2026maepose} performs feature reconstruction on unlabeled data. Kendall and Gal \cite{kendall2017uncertainties} utilize dropout to approximate Bayesian inference, providing a way to evaluate model prediction uncertainty. However, structural supervision or feature reconstruction does not directly guarantee the reliability of consistency constraints. Particularly under strong multipath interference, both teacher and student networks may produce consistent yet inaccurate results. In such cases, relying solely on prediction consistency can amplify incorrect supervision signals. Therefore, effectively identifying unreliable predictions under perturbed conditions and preventing them from dominating the consistency loss is a critical difficulty in weakly supervised training.
+
+To address these problems in multipath environments, this article proposes MES-Pose, a multipath-resilient energy-structure-aware 3-D human pose estimation method using mmWave radar that introduces improvements across spatial reliability estimation, temporal modeling, and weakly supervised training. First, we design a Dynamic Radar Signal Energy-Structure Confidence (DRS) module that computes the local response contrast within candidate joint neighborhoods together with dual-view range consistency to evaluate support from radar observations and modulate attention weights. Second, we design a long-term temporal multipath aggregation module that takes recent frame features as the primary baseline representation and fuses historical information via bounded residuals, expanding the temporal receptive field while limiting the influence of historical observations on current predictions. Finally, we introduce GhostMix structured multipath augmentation and an EMA teacher consistency training strategy \cite{tarvainen2017meanteacher}, constructing dual-view structured perturbations with shared range delays and selectively adjusting consistency loss weights according to prediction reliability to reduce the interference of low-confidence predictions on weakly supervised training.
+
+The main contributions of this article are summarized as follows:
+\begin{enumerate}
+    \item We propose MES-Pose, an energy-structure-aware 3-D human pose estimation method using mmWave radar for multipath environments, jointly introducing energy-structure confidence, long-term temporal multipath aggregation, and reliability-weighted consistency learning to improve pose estimation accuracy and robustness under simulated perturbations without using 3-D joint ground truth during training.
+    \item We design the Dynamic Radar Signal Energy-Structure Confidence (DRS) module, which fuses local signal-to-clutter contrast with dual-view range consistency to construct joint-level and query-level energy-structure confidence scores, and modulates deformable attention weights via a bounded gating mechanism to enhance the awareness of radar response reliability during feature extraction.
+    \item We design a long-term temporal multipath aggregation module that uses recent frame representations as a baseline and incorporates historical features via $L_1$-normalized residuals, leveraging the temporal continuity of human motion to strengthen current frame representations and improve the stability of 3-D pose estimation.
+    \item We propose a weakly supervised training strategy combining GhostMix structured multipath augmentation, an EMA teacher, and soft consistency abstention. By constructing training samples with structured range-delayed perturbations and adjusting consistency constraints according to radar observation support and teacher prediction confidence, it reduces the impact of low-confidence pseudo-targets.
+    \item We conduct comparative and ablation experiments on the public HIBER MULTI and MMVR datasets, supplemented by simulated range-delay perturbations and real-world evaluations on self-collected TI IWR1443BOOST radar data, evaluating the pose accuracy, spatial localization performance, and perturbation robustness of our approach.
+\end{enumerate}
+
+The remainder of this article is organized as follows. Section~\ref{sec:related_work} reviews related work on mmWave radar pose estimation, observation reliability modeling, temporal modeling, and weakly supervised consistency learning. Section~\ref{sec:method} presents the overall framework and its core modules. Section~\ref{sec:experiments} reports experiments on public datasets, ablation studies, and validation using self-collected radar data. Section~\ref{sec:discussion} discusses computational overhead, hyperparameter sensitivity, and visualization results. Finally, Section~\ref{sec:conclusion} concludes this article.
+
+\section{RELATED WORK}
+\label{sec:related_work}
+
+\subsection{mmWave Radar Pose Estimation and Observation Reliability Modeling}
+HuPR \cite{lee2023hupr} takes horizontal and vertical mmWave radar heatmaps as input and uses visual keypoints for cross-modal supervision, preserving weak responses in continuous heatmaps while relying on visual supervision without explicitly distinguishing true joint echoes from multipath replicas. RT-Pose \cite{ho2024rtpose} organizes range, azimuth, elevation, and Doppler cues into a 4-D radar tensor and introduces the single-stage high-resolution network HRRadarPose to expand the observational dimensions available for pose estimation. Although this representation supplements information missing from single-frame heatmaps, the high-dimensional features may still mix human reflections, background clutter, and multipath replicas without verifying their spatiotemporal consistency in final predictions. RAPTR \cite{kato2025raptr} exploits dual-view radar geometry for two-stage 3-D pose decoding via person and joint queries; since its query features are learned primarily from deep representations, the observational consistency between query classification scores and raw radar heatmaps is not explicitly constrained.
+
+Furthermore, mmHPE \cite{wu2025mmhpe} estimates multi-person 3-D poses from single-radar multiscale heatmaps and improves response modeling across varying human scales, though local responses are learned without an explicit neighborhood clutter baseline. SCRP-Radar \cite{zhou2024scrp} incorporates signal-and-clutter statistics into radar representation learning to enhance the separability between human echoes and background responses; its fixed statistical rules, however, may struggle to adapt simultaneously to weakly scattering joints and strong multipath reflections. Radar PoseLifter \cite{zhou2024microdoppler} maps sparse radar cues into pose-relevant representations to alleviate missing joints, leaving cross-view and cross-frame support at the query level unverified. MAEPose \cite{wei2026maepose} exploits large-scale unlabeled mmWave sequences through spatiotemporal masked pretraining to learn continuous representations, whereas the reconstruction objective itself does not separate stable human responses from equally stable multipath replicas.
+
+Despite these advances in radar feature learning, the reliability of radar responses at predicted joint locations remains insufficiently explored \cite{rohling1983radar,richards2014fundamentals}. We therefore combine local signal-to-clutter contrast with dual-view range consistency to assess the radar observation support for candidate joints.
+
+\subsection{Temporal Modeling and Multipath-Robust Aggregation}
+Because mmWave radar human echoes are sparse and time-varying, single-frame observations are vulnerable to self-occlusion, missing echoes, and environmental reflections. Existing methods typically fuse multi-frame features, model human motion, and enforce skeletal temporal continuity to compensate for weak current-frame responses using historical observations. Adaptive multi-view and temporal fusing Transformers \cite{shuai2023adaptive} build joint representations across spatial views and increase cross-view and cross-frame interaction to improve pose continuity, without explicitly separating valid human echoes from multipath-contaminated responses across historical frames. TransHuPR \cite{kini2024transhupr} introduces a cross-view Transformer that exchanges complementary horizontal and vertical cues during querying. This architecture improves the temporal fusion of dual-view features, while the contribution of historical frames is determined implicitly by network weights rather than frame-level pose consistency.
+
+To handle specular reflections across multi-frame sequences, milliMamba \cite{kini2026millimamba} adopts state-space modeling for dual-radar fusion over a long receptive field, which aids in recovering occluded joints even though stable specular replicas may also propagate along the state transition path. milliFlow \cite{ding2024milliflow} estimates scene flow from mmWave point clouds to describe continuous human motion; such explicit motion estimation supplements inter-frame pose constraints, yet multipath replicas with stable geometry may be misinterpreted as true motion. RFMamba \cite{zhang2025rfmamba} models temporal variations in RF signals using a frequency-aware state-space architecture. Although frequency-domain cues help characterize human motion, they may not distinguish multipath replicas from direct human responses when their spectral characteristics overlap. mmChainPose \cite{lu2026mmchainpose} links poses across adjacent timestamps via geometric constraints to suppress discontinuous predictions, at the risk of propagating multipath errors across frames or over-smoothing rapid limb movements. Chen \textit{et al.} proposed RF-PoseR \cite{chen2026rfposer}, which identifies and removes unreliable joints via spatial structural constraints before applying temporal continuity for pose rectification, thereby mitigating the impact of local joint errors on the overall skeleton. Luo \textit{et al.} proposed STAR-Pose \cite{luo2025starpose}, combining PointNet++, bidirectional long short-term memory (BiLSTM) networks, and attention pooling to jointly model the spatial structure and temporal dependencies of mmWave point clouds, improving 3-D skeleton estimation stability under complex observation conditions.
+
+Although historical observations help supplement current-frame cues, persistent reflection replicas can also accumulate over time into the pose representation. Especially during rapid human motion or when historical observations are disturbed, overly strong historical feature fusion may introduce outdated pose cues. Consequently, temporal modeling must not only expand the temporal receptive field, but also limit the interference of historical information on current predictions, striking a balance between compensating for transient dropouts and preserving the dominance of current observations.
+
+\subsection{Reliability Constraints for Consistency Targets in Weakly Supervised Training}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.78\textwidth]{figures/fig1_framework.pdf}
+\caption{Overall architecture of the proposed MES-Pose framework for energy-structure-aware 3-D human pose estimation using mmWave radar. It consists of long-term temporal multipath aggregation, a shared feature extraction backbone, a Dynamic Radar Signal Energy-Structure Confidence (DRS) module for deformable attention modulation, and a weakly supervised training branch with GhostMix structured multipath augmentation and reliability-weighted EMA teacher consistency learning.}
+\label{fig:framework}
+\end{figure*}
+
+Acquiring 3-D joint annotations for mmWave pose estimation is expensive; thus, existing works typically rely on 2-D keypoints, visual cameras, or human meshes to provide cross-modal supervision \cite{zhao2018throughwall,an2022mri}. While cross-modal supervision alleviates the scarcity of 3-D radar annotations, 2-D targets constrain predicted positions without indicating whether the underlying local radar responses are reliable. For example, mmBody \cite{chen2022mmbody} synchronously captures mmWave point clouds and human meshes to provide multimodal references for 3-D skeletons and body surfaces. This work expands the forms of 3-D supervision available for training, although human mesh labels do not indicate the confidence of local responses within range--angle heatmaps. MM-Fi \cite{yang2023mmfi} provides synchronized mmWave and visual datasets that enable radar pose models to leverage visual modalities for weakly supervised learning, expanding the available training scale while leaving undefined which predictions should participate in consistency constraints under structured multipath perturbations.
+
+From the perspective of uncertainty estimation, Kendall and Gal \cite{kendall2017uncertainties} incorporate observation noise and model uncertainty into visual prediction frameworks so that uncertainty is estimated alongside spatial coordinates; since this uncertainty is derived from the network output distribution, it does not directly reflect the actual radar observation support around a joint in dual views. Gal and Ghahramani \cite{gal2016dropout} use dropout to approximate posterior uncertainty by observing prediction variations under random perturbations, which identifies regions sensitive to random noise but may treat temporally stable range-delayed replicas as reliable. PoseGraphNet \cite{su2026posegraphnet} models mmWave skeletons using pose priors and graph structures to compensate for missing local observations through joint relationships. Such structural priors improve skeletal continuity, whereas erroneous multipath responses entering the graph propagation process may diffuse along the human topology. Peng \textit{et al.} proposed EMDUL \cite{peng2026expanding}, which expands mmWave radar pose training data through pseudo-label estimation and LiDAR point-cloud conversion to alleviate 3-D annotation scarcity and improve cross-domain generalization.
+
+In summary, existing auxiliary supervision and uncertainty estimation methods mainly focus on prediction outputs and their stability, lacking explicit constraints on the signal reliability of local radar observations. Because multipath replicas may exhibit strong spatiotemporal continuity, relying solely on teacher prediction confidence or skeletal priors remains insufficient to distinguish true joint responses from structured interference. Therefore, combining dual-view radar observation support with teacher prediction confidence to enforce selective consistency constraints on low-confidence results is an important problem in weakly supervised mmWave pose estimation.
+
+\section{METHODOLOGY}
+\label{sec:method}
+
+\subsection{Problem Definition and Overall Framework}
+Given a synchronized dual-view single-channel radar heatmap sequence of temporal window length $T$, denoted as $X^{h} \in \mathbb{R}^{N \times T \times H \times W}$ and $X^{v} \in \mathbb{R}^{N \times T \times H \times W}$, where $N$, $T$, $H$, and $W$ represent the batch size, temporal length, range height, and lateral angular width, respectively. The horizontal view corresponds to the azimuth--range plane $(x, z)$, whereas the vertical view corresponds to the elevation--range plane $(y, z)$, with both inputs strictly aligned along the temporal dimension. After temporal aggregation from $T$ frames into $C$ temporal channels ($O = C$, where $C = 4$ is the number of input channels required by the shared feature extraction backbone), the aggregated dual-view representations are denoted as $\tilde{X}^{h}, \tilde{X}^{v} \in \mathbb{R}^{N \times C \times H \times W}$ (with each sample frame block written as $H_{t}^{m} \in \mathbb{R}^{C \times H \times W}$ for view $m \in \{h, v\}$). The model outputs $Q$ human queries, where each query $q$ comprises a human classification score, a query feature, and the normalized 3-D coordinates of $J$ joints, denoted as $\hat{X}_{q} \in \mathbb{R}^{J \times 3}$.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.74\textwidth]{figures/fig2_temporal_aggregation.pdf}
+\caption{Pipeline of the long-term temporal multipath aggregation module. A fixed baseline matrix $P$ retains the most recent $C$ frames, while a zero-initialized trainable residual matrix $R$ integrates earlier historical frames under row-wise $L_1$ normalization.}
+\label{fig:temporal_aggregation}
+\end{figure*}
+
+As shown in Fig.~\ref{fig:framework}, the proposed MES-Pose network consists of a long-term temporal multipath aggregation module, a shared feature extraction backbone incorporating a multiscale feature pyramid and a Transformer encoder, a Dynamic Radar Signal Energy-Structure Confidence (DRS) module, and a query decoder. Long-term temporal multipath aggregation fuses historical radar observations prior to feature extraction; the DRS module generates energy-structure confidence scores based on local radar responses and dual-view range consistency to modulate the deformable attention of the query decoder. During training, we adopt GhostMix structured multipath augmentation and an EMA teacher consistency learning strategy. The EMA teacher receives clean dual-view radar heatmaps, whereas the student network receives heatmaps processed by GhostMix structured multipath augmentation, which constructs simulated multipath interference with spatial offset relationships while preserving original human radar responses. Subsequently, the Hungarian algorithm establishes a correspondence between teacher and student predicted queries, and reliability-weighted consistency learning with soft consistency abstention adaptively adjusts the relative consistency contributions across joints to reduce the impact of unreliable pseudo-targets on student network training.
+
+\subsection{Long-Term Temporal Multipath Aggregation}
+The long-term temporal multipath aggregation module is placed ahead of the dual-view shared feature extraction backbone, corresponding to the temporal aggregation front-end in Fig.~\ref{fig:framework}. Let the number of input channels required by the shared backbone be $C$, and let the temporal window length be $T$ ($T \ge C$). This module expands the receptive field along the temporal dimension while keeping the number of backbone input channels unchanged ($O = C$). Specifically, the most recent $C$ frames form the baseline pathway, while the trainable residual pathway allows historical frames across the $T$-frame window to compensate for transient signal dropouts and fine-tune baseline weights. The residual parameters are zero-initialized so that the module preserves the original short-term input at the early stage of training, avoiding random initial residuals that could disrupt the existing channel semantics of the backbone. The overall workflow of long-term temporal multipath aggregation is shown in Fig.~\ref{fig:temporal_aggregation}.
+
+\subsubsection{Temporal Window and Baseline Selection}
+For either view $s \in \{h, v\}$, let the input sequence be denoted as $X^{s} \in \mathbb{R}^{N \times T \times H \times W}$, where $N$, $T$, $H$, and $W$ represent the batch size, temporal length, heatmap height, and heatmap width, respectively, with frames ordered chronologically from earliest to latest. To select the most recent $C$ frames from the input sequence of length $T$, we construct a fixed, non-trainable baseline selection matrix $P \in \mathbb{R}^{O \times T}$ (with $O = C$):
+\begin{equation}
+\label{eq:1}
+P_{o,t} = \delta_{t,\, o + T - C}, \quad o = 1, \dots, O, \quad t = 1, \dots, T
+\end{equation}
+where $P_{o,t}$ is the element at row $o$ and column $t$ of the baseline selection matrix $P$, $o$ is the output channel index ($O = C$), $t$ is the time index, and $\delta_{t,\, o+T-C}$ is the Kronecker delta function, which takes $1$ when $t = o + T - C$ and $0$ otherwise. Equation~\eqref{eq:1} selects the most recent $C$ frames as the baseline pathway.
+
+\subsubsection{Residual Weights}
+To allow earlier historical frames to compensate for transient dropouts in recent frames while permitting bounded fine-tuning across the temporal window, we introduce a trainable residual matrix $R \in \mathbb{R}^{O \times T}$ (with $O = C$) across all $T$ time steps and apply zero initialization. The unnormalized temporal mixing weights are defined as:
+\begin{equation}
+\label{eq:2}
+W_{o,t} = P_{o,t} + \alpha \tanh(R_{o,t})
+\end{equation}
+where $W_{o,t}$ denotes the unnormalized temporal mixing weight, $R_{o,t}$ is the trainable residual parameter, $\alpha > 0$ controls the maximum residual amplitude (set to $\alpha = 0.25$), and $\tanh(\cdot)$ bounds the residual within $(-1, 1)$. For the earlier historical frames ($t \le T - C$, where $P_{o,t} = 0$), $\alpha \tanh(R_{o,t})$ introduces bounded historical compensation; for the recent baseline frames ($t > T - C$), it allows bounded fine-tuning around the identity baseline $P_{o,t}$ (in Fig.~\ref{fig:temporal_aggregation}, one non-zero historical residual entry per row is shown for visual clarity).
+
+To prevent accumulation across multiple time steps from forming an unbounded channel gain, we enforce a row-wise $L_1$-norm constraint on each output channel:
+\begin{equation}
+\label{eq:3}
+\bar{W}_{o,t} = \frac{W_{o,t}}{\max\left(1, \|W_{o,:}\|_{1}\right)}
+\end{equation}
+where $\bar{W}_{o,t}$ is the normalized temporal mixing weight and $\|W_{o,:}\|_{1}$ is the $L_1$-norm of the $o$-th row of weights. When the sum of absolute values in row $o$ does not exceed $1$, the weights remain unchanged; when it exceeds $1$, the entire row is scaled down proportionally. The normalized weights satisfy $\sum_{t=1}^{T} |\bar{W}_{o,t}| \le 1$, ensuring that historical information cannot dominate the recent-frame baseline pathway through unbounded gain. Under zero initialization, the weights reduce exactly to the baseline selection matrix.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.74\textwidth]{figures/fig3_drs_module.pdf}
+\caption{Computational workflow of the Dynamic Radar Signal Energy-Structure Confidence (DRS) module, comprising dual-view continuous sampling and local contrast evaluation, dual-view consistency and energy-structure confidence estimation, and bounded attention modulation.}
+\label{fig:drs_module}
+\end{figure*}
+
+\subsubsection{Dual-View Shared Output}
+The same mixing weights act simultaneously on both the horizontal and vertical views. For batch index $n$, output channel $o$, and spatial location $(r, c)$, the aggregated output is given by:
+\begin{equation}
+\label{eq:4}
+\tilde{X}_{n,o,r,c}^{s} = \sum_{t=1}^{T} \bar{W}_{o,t} X_{n,t,r,c}^{s}, \quad s \in \{h, v\}
+\end{equation}
+where $\tilde{X}_{n,o,r,c}^{s}$ is the aggregated output for view $s$; $n$, $o$, $r$, and $c$ denote the batch index, output channel, range position, and lateral position, respectively; $\bar{W}_{o,t}$ is the normalized temporal mixing weight; and $X_{n,t,r,c}^{s}$ is the input heatmap. Sharing weights across views ensures that both radar projection planes apply consistent retention or suppression strength to the same temporal offset. The outputs $\tilde{X}^{h}$ and $\tilde{X}^{v}$ both have the shape $\mathbb{R}^{N \times O \times H \times W}$ and can be directly fed into the shared feature extraction backbone, the DRS module, and the query decoder.
+
+\subsection{Dynamic Radar Signal Energy-Structure Confidence (DRS)}
+The DRS module is located in the attention calibration pathway of the query decoder, receiving the raw dual-view heatmaps, the 3-D joint coordinates corresponding to each query, and the sampling locations of the current decoder layer. DRS constructs energy-structure confidence scores according to the local radar responses around candidate joints and dual-view range consistency. The computational pipeline of DRS is shown in Fig.~\ref{fig:drs_module}.
+
+\subsubsection{Dual-View Continuous Sampling and Local Contrast}
+Let the heatmap of view $m \in \{h, v\}$ at frame $t$ be $H_{t}^{m} \in \mathbb{R}^{C \times H \times W}$. To reduce channel redundancy while preserving radar response intensity, we average across the channel dimension to obtain a single-channel response map:
+\begin{equation}
+\label{eq:5}
+\bar{H}_{t}^{m} = \frac{1}{C} \sum_{c=1}^{C} H_{t,c}^{m}, \quad m \in \{h, v\}
+\end{equation}
+where $H_{t,c}^{m}$ represents the $c$-th channel response of view $m$ at frame $t$, $C$ is the total number of channels, and $\bar{H}_{t}^{m}$ is the channel-averaged single-channel response.
+
+Let the $j$-th normalized 3-D joint position of query $q$ be denoted as $X_{qj} = (x_{qj}, y_{qj}, z_{qj}) \in [0, 1]^{3}$, where $x_{qj}$, $y_{qj}$, and $z_{qj}$ denote the normalized horizontal (azimuth-plane), vertical (elevation-plane), and depth (range) coordinates, respectively. Since the dual-view radar heatmaps are pre-aligned onto normalized spatial grids over $[0, 1]^{2}$ along the lateral and range axes, orthographic coordinate projection directly maps $X_{qj}$ onto the continuous 2-D sampling coordinates of the horizontal and vertical heatmaps. The sampling location in the horizontal view is:
+\begin{equation}
+\label{eq:6}
+u_{qj}^{h} = (x_{qj}, z_{qj})
+\end{equation}
+and the sampling location in the vertical view is:
+\begin{equation}
+\label{eq:7}
+u_{qj}^{v} = (y_{qj}, z_{qj})
+\end{equation}
+where $u_{qj}^{h}$ and $u_{qj}^{v}$ are the normalized continuous 2-D sampling coordinates in the horizontal and vertical heatmaps, respectively. Equations~\eqref{eq:6} and \eqref{eq:7} apply forward projection from normalized 3-D space onto the dual-view heatmaps, followed by bilinear sampling on each view:
+\begin{equation}
+\label{eq:8}
+E_{qj}^{m} = \mathrm{BiSample}\left(\bar{H}_{t}^{m}, u_{qj}^{m}\right), \quad m \in \{h, v\}
+\end{equation}
+where $E_{qj}^{m}$ represents the bilinearly sampled response of the joint in view $m$, and $\mathrm{BiSample}(\cdot)$ denotes the 2-D bilinear interpolation operator that maps normalized coordinates $u_{qj}^{m} \in [0, 1]^{2}$ to the discrete heatmap grid of size $H \times W$.
+
+Centered at the projected grid location of $u_{qj}^{m}$, we define a local core region and an outer annular ring to compare the joint response against the local background at the same scale. The core region is defined as:
+\begin{equation}
+\label{eq:9}
+\mathcal{C}_{qj}^{m} = \left\{ \bar{H}_{t}^{m}(p) \,\middle|\, \|p - u_{qj}^{m}\|_{\infty} \le r_{c} \right\}
+\end{equation}
+and the outer annular ring is defined as:
+\begin{equation}
+\label{eq:10}
+\mathcal{R}_{qj}^{m} = \left\{ \bar{H}_{t}^{m}(p) \,\middle|\, r_{c} < \|p - u_{qj}^{m}\|_{\infty} \le r_{r} \right\}
+\end{equation}
+where $\mathcal{C}_{qj}^{m}$ and $\mathcal{R}_{qj}^{m}$ denote the core region and outer annular ring centered at $u_{qj}^{m}$, respectively; $p$ is a spatial position in the local 2-D plane; $r_{c}$ and $r_{r}$ ($0 < r_{c} < r_{r}$, set to $r_{c} = 1$ and $r_{r} = 3$ grid cells) are the core radius and outer ring radius, respectively; and $\|\cdot\|_{\infty}$ is the Chebyshev norm. The core region captures the concentrated response around the joint, while the annular ring estimates the local clutter level within the same neighborhood. To prevent isolated strong peaks and outlier noise from distorting the clutter estimate, the local signal-to-clutter ratio is defined as:
+\begin{equation}
+\label{eq:11}
+\mathrm{SCR}_{qj}^{m} = \frac{\mathrm{mean}\left(\mathcal{C}_{qj}^{m}\right) - \mathrm{med}\left(\mathcal{R}_{qj}^{m}\right)}{\kappa\,\mathrm{MAD}\left(\mathcal{R}_{qj}^{m}\right) + \varepsilon_{s}}
+\end{equation}
+where $\mathrm{SCR}_{qj}^{m}$ is the local signal-to-clutter ratio; $\mathcal{C}_{qj}^{m}$ and $\mathcal{R}_{qj}^{m}$ are the core region and outer annular ring centered at the sampling location $u_{qj}^{m}$, respectively; $\mathrm{mean}(\cdot)$, $\mathrm{med}(\cdot)$, and $\mathrm{MAD}(\cdot)$ denote the sample mean, median, and median absolute deviation operators, respectively; $\kappa = 1.4826$ is the MAD scale correction factor under a normal distribution assumption \cite{rousseeuw1993alternatives}; and $\varepsilon_{s} = 10^{-6}$ is a positive stabilization constant preventing division by zero. Equation~\eqref{eq:11} measures the prominence of the core region relative to neighborhood clutter.
+
+\subsubsection{Dual-View Consistency and Energy-Structure Confidence}
+Because the local signal-to-clutter ratio may take negative values, it cannot be used directly as a confidence score. DRS first maps it into a local joint support score:
+\begin{equation}
+\label{eq:12}
+s_{qj}^{m} = \sigma\left(\alpha_{s}\,\mathrm{SCR}_{qj}^{m}\right), \quad \alpha_{s} > 0
+\end{equation}
+where $s_{qj}^{m}$ is the local joint support of joint $j$ of query $q$ in view $m$, $\sigma(\cdot)$ is the sigmoid function, and $\alpha_{s} > 0$ is the support scaling parameter (set to $\alpha_{s} = 1.0$), mapping the local contrast into $(0, 1)$.
+
+For the same joint, local radar responses in the two orthogonal views should exhibit consistent range peak locations. To avoid directly reusing the shared predicted range coordinate $z_{qj}$ in \eqref{eq:6} and \eqref{eq:7}, we independently extract a 1-D local range profile within a search radius $r_{z}$ (set to $r_{z} = 3$ range bins) around $z_{qj}$ at fixed lateral coordinate $x_{qj}$ in the horizontal view $\bar{H}_{t}^{h}$ and at fixed lateral coordinate $y_{qj}$ in the vertical view $\bar{H}_{t}^{v}$. The view-specific local range peak locations $z_{qj}^{h}$ and $z_{qj}^{v}$ are estimated via local maximum search ($\arg\max$) along the respective 1-D range search windows and normalized to $[0, 1]$. Based on these two independently estimated local range peaks, the dual-view range consistency $a_{qj}$ is defined as:
+\begin{equation}
+\label{eq:13}
+a_{qj} = \exp\left(-\frac{|z_{qj}^{h} - z_{qj}^{v}|}{\tau_{d}}\right), \quad \tau_{d} > 0
+\end{equation}
+where $\tau_{d} > 0$ is the DRS range peak consistency temperature parameter (set to $\tau_{d} = 0.10$). Combining the local joint support and dual-view range consistency yields the joint-level energy-structure confidence $S_{qj}^{\mathrm{phys}}$:
+\begin{equation}
+\label{eq:14}
+S_{qj}^{\mathrm{phys}} = \mathrm{clip}\left(\frac{s_{qj}^{h} + s_{qj}^{v}}{2} \cdot a_{qj},\, 0,\, 1\right)
+\end{equation}
+where $\mathrm{clip}(\cdot, 0, 1)$ restricts the result to $[0, 1]$.
+
+To characterize the overall reliability of query $q$, we aggregate the joint support and view consistency across all $J$ joints to obtain the query-level support $S_{q}^{\mathrm{support}}$ and query-level view consistency $A_{q}^{\mathrm{view}}$:
+\begin{equation}
+\label{eq:15}
+S_{q}^{\mathrm{support}} = \frac{1}{2J} \sum_{j=1}^{J} \left(s_{qj}^{h} + s_{qj}^{v}\right)
+\end{equation}
+\begin{equation}
+\label{eq:16}
+A_{q}^{\mathrm{view}} = \frac{1}{J} \sum_{j=1}^{J} a_{qj}.
+\end{equation}
+The query-level energy-structure confidence $S_{q}^{\mathrm{phys}}$ is jointly determined by the query-level support and query-level view consistency:
+\begin{equation}
+\label{eq:17}
+S_{q}^{\mathrm{phys}} = \mathrm{clip}\left(S_{q}^{\mathrm{support}} \cdot A_{q}^{\mathrm{view}},\, 0,\, 1\right).
+\end{equation}
+Equation~\eqref{eq:17} adopts a multiplicative form so that $S_{q}^{\mathrm{phys}}$ decreases whenever either local support or dual-view range consistency is insufficient.
+
+\subsubsection{Bounded Attention Modulation}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.74\textwidth]{figures/fig4_ghostmix_ema.pdf}
+\caption{Workflow of GhostMix structured multipath augmentation and reliability-weighted EMA teacher consistency training. The student branch processes GhostMix-perturbed dual-view sequences while the EMA teacher processes clean sequences; Hungarian matching aligns predicted queries, and reliability gating applies soft consistency abstention to weight the root and root-relative consistency losses.}
+\label{fig:ghostmix_ema}
+\end{figure*}
+
+Let $A_{q,l,k}$ denote the raw attention weight of query $q$ at the $k$-th sampling location in decoder layer $l$, which corresponds to joint $j(k)$. DRS uses the query-level energy-structure confidence $S_{q}^{\mathrm{phys}}$ and the joint-level energy-structure confidence $S_{q,j(k)}^{\mathrm{phys}}$ to construct a bounded modulation factor:
+\begin{equation}
+\label{eq:18}
+M_{q,l,k} = g_{\min} + \left(g_{\max} - g_{\min}\right) S_{q}^{\mathrm{phys}} S_{q,j(k)}^{\mathrm{phys}}
+\end{equation}
+where $M_{q,l,k}$ is the modulation factor for query $q$ at sampling location $k$ in layer $l$, $j(k)$ maps sampling index $k$ to its associated joint index, and $0 < g_{\min} < g_{\max} \le 1$ are the minimum and maximum modulation coefficients (set to $g_{\min} = 0.50$ and $g_{\max} = 1.00$ in our experiments), respectively. This factor modulates the raw attention weight:
+\begin{equation}
+\label{eq:19}
+\tilde{A}_{q,l,k} = A_{q,l,k} M_{q,l,k}
+\end{equation}
+and the modulated attention weights are subsequently renormalized within the same attention normalization group $\mathcal{K}_{q,l}$:
+\begin{equation}
+\label{eq:20}
+A'_{q,l,k} = \frac{\tilde{A}_{q,l,k}}{\sum_{k' \in \mathcal{K}_{q,l}} \tilde{A}_{q,l,k'} + \varepsilon_{a}}
+\end{equation}
+where $A'_{q,l,k}$ is the renormalized attention weight and $\varepsilon_{a} > 0$ is the attention renormalization stabilization constant avoiding division by zero.
+
+\subsection{GhostMix Structured Multipath Augmentation and Reliability-Weighted EMA Teacher Consistency Training}
+This module operates during the training phase by establishing a perturbed input pathway within the training branch of the overall framework, while only the student network is retained during deployment. GhostMix structured multipath augmentation constructs structured range-delayed replicas along the range axis, the EMA teacher \cite{tarvainen2017meanteacher} provides smoothly evolving targets as parameters update, and soft consistency abstention adjusts joint-wise consistency weights according to radar support, temporal stability, and view consistency. The complete workflow of GhostMix structured multipath augmentation, dual-branch teacher--student prediction, Hungarian matching, and reliability-weighted consistency learning is illustrated in Fig.~\ref{fig:ghostmix_ema}.
+
+\subsubsection{GhostMix Structured Multipath Augmentation}
+Let the raw dual-view radar heatmap sequences be $X^{s} \in \mathbb{R}^{N \times T \times H \times W}$, where $N$, $T$, $H$, and $W$ denote the batch size, temporal window length, heatmap range height, and lateral angular width, respectively, and $s \in \{h, v\}$ denotes the horizontal and vertical views.
+
+Multipath propagation in mmWave radar exhibits three physical characteristics distinct from ordinary random noise. First, human echoes reflected off walls, floors, or furniture travel along extra paths before reaching the receiver array, producing a consistent delay along the range axis. Second, multipath replicas undergo additional propagation attenuation, so their intensity is typically weaker than the main human scattering echo. Third, because the lateral spatial directions of the horizontal and vertical projection planes differ, a dual-view correlated perturbation induces different lateral offsets in the two views. To actively cover such structured perturbations during training, we design GhostMix structured multipath augmentation, which injects range-delayed replicas into the dual-view heatmaps while preserving the true human responses. When triggered, both views share the same range delay $d$ and attenuation coefficient $\eta$, but apply independent lateral shifts $\Delta_{h}$ and $\Delta_{v}$. The three constituent operations---shared range delay, attenuated replica superposition, and view-specific lateral shift---are detailed below:
+\begin{enumerate}
+    \item \textit{Shared Range Delay:} The shared range delay simulates a correlated range offset across both radar projection planes. For either view $s$, responses are shifted along the range axis by $d$ bins from the raw heatmap $X_{r}^{s}$ to form the delayed candidate $X_{r-d}^{s}$. To approximate correlated multipath responses across the two radar views, a shared range delay $d$ is applied to both horizontal and vertical heatmaps. This shared delay represents a simplified, physics-inspired augmentation assumption rather than an exact equivalence of the physical propagation paths of the two radars.
+    \item \textit{Attenuated Replica Superposition:} Multipath echoes may undergo additional propagation and reflection losses, although their relative intensity depends on the propagation geometry, reflecting materials, and target scattering characteristics. To approximate attenuated multipath replicas, an attenuation factor $\eta \in (0, 1)$ is introduced to control the strength of the injected response, and the attenuated replica is superimposed onto the original heatmap:
+    \begin{equation}
+    \label{eq:21}
+    \tilde{X}_{n,t,r,c}^{s} = X_{n,t,r,c}^{s} + \eta G_{n,t,r,c}^{s}
+    \end{equation}
+    where $\tilde{X}_{n,t,r,c}^{s}$ is the perturbed heatmap after attenuated replica superposition, $\eta \in (0, 1)$ is the replica attenuation coefficient, $X_{n,t,r,c}^{s}$ is the clean heatmap, and $G_{n,t,r,c}^{s}$ is the structured range-delayed replica. Unlike simple additive noise, \eqref{eq:21} preserves the original human scattering region while injecting an attenuated replica with stable spatial structure and range offset relationships.
+    \item \textit{View-Specific Lateral Shift:} Since the lateral axis of the horizontal view corresponds to azimuth and that of the vertical view corresponds to elevation, a multipath reflector induces different lateral offsets across the two projection planes. To reflect this difference, we introduce a view-specific lateral shift $\Delta_{s}$:
+    \begin{equation}
+    \label{eq:22}
+    \Delta_{s} = \begin{cases}
+    \Delta_{h}, & s = h \\
+    \Delta_{v}, & s = v
+    \end{cases}
+    \end{equation}
+    where $\Delta_{h}$ and $\Delta_{v}$ denote the lateral shifts in the horizontal and vertical views, respectively. Together, the shared range delay $d$ and the view-specific lateral shift $\Delta_{s}$ determine the sampling coordinates of the structured range-delayed replica via a piecewise boundary condition:
+    \begin{equation}
+    \label{eq:23}
+    G_{n,t,r,c}^{s} = \begin{cases}
+    X_{n,t,r-d,c-\Delta_{s}}^{s}, & \begin{aligned}[t]
+    &0 \le r\!-\!d < H, \\[-3pt]
+    &0 \le c\!-\!\Delta_{s} < W
+    \end{aligned} \\
+    0, & \text{otherwise}
+    \end{cases}
+    \end{equation}
+    which assigns zero when the shifted indices $(r - d, c - \Delta_{s})$ fall outside $[0, H) \times [0, W)$, preventing out-of-bounds responses from wrapping around to the opposite side of the heatmap.
+\end{enumerate}
+
+\subsubsection{Clean EMA Teacher and Perturbed Student}
+In each training batch, the student network $f_{\theta}$ receives the GhostMix-augmented sequences $(\tilde{X}^{h}, \tilde{X}^{v})$, while the EMA teacher network $f_{\bar{\theta}}$ receives the clean sequences $(X^{h}, X^{v})$ under the same network topology:
+\begin{equation}
+\label{eq:24}
+\left(\hat{p}_{\mathrm{stu}}, \hat{X}_{\mathrm{stu}}\right) = f_{\theta}\left(\tilde{X}^{h}, \tilde{X}^{v}\right)
+\end{equation}
+\begin{equation}
+\label{eq:25}
+\left(\hat{p}_{\mathrm{tea}}, \hat{X}_{\mathrm{tea}}\right) = f_{\bar{\theta}}\left(X^{h}, X^{v}\right)
+\end{equation}
+where $f_{\theta}$ is the gradient-updated student network, $f_{\bar{\theta}}$ is the EMA teacher network that is not updated through backpropagation, and $\hat{p}$ and $\hat{X}$ denote the 2-D query predictions and normalized 3-D joint predictions, respectively.
+
+To ensure query correspondence between the teacher and student branches, we apply the Hungarian algorithm to match the predicted queries of each branch against the ground-truth 2-D human targets. Specifically, matching cost matrices between predicted queries and 2-D annotated targets are computed separately for the teacher and student branches to obtain one-to-one matching results, and queries matched to the same 2-D target instance identity are paired for subsequent consistency computation.
+
+After the student completes an optimizer step, the teacher parameters are updated via exponential moving average \cite{tarvainen2017meanteacher}:
+\begin{equation}
+\label{eq:26}
+\bar{\theta} \leftarrow \mu \bar{\theta} + (1 - \mu)\theta
+\end{equation}
+where $\mu \in (0, 1)$ is the EMA decay rate.
+
+For each matched query $q$ and joint $j$, the normalized reprojection error $e_{qj}$ between the teacher 2-D prediction $\hat{p}_{qj}^{\mathrm{tea}}$ and the 2-D target $y_{qj}^{\mathrm{2D}}$ is defined as:
+\begin{equation}
+\label{eq:27}
+e_{qj} = \left\|\hat{p}_{qj}^{\mathrm{tea}} - y_{qj}^{\mathrm{2D}}\right\|_{1}
+\end{equation}
+from which the teacher prediction confidence $c_{qj}$ is constructed:
+\begin{equation}
+\label{eq:28}
+c_{qj} = m_{qj} \exp\left(-\frac{e_{qj}}{\tau_{r}}\right)
+\end{equation}
+where $m_{qj} \in \{0, 1\}$ indicates whether the 2-D target is valid and $\tau_{r} > 0$ is the reprojection temperature. Converting the normalized 3-D coordinates into metric space and letting $j_{0}$ denote the root joint index, we obtain the root positions and root-relative joint coordinates:
+\begin{equation}
+\label{eq:29}
+r_{q}^{\mathrm{stu}} = X_{q j_{0}}^{\mathrm{stu}}, \quad r_{q}^{\mathrm{tea}} = X_{q j_{0}}^{\mathrm{tea}}
+\end{equation}
+\begin{equation}
+\label{eq:30}
+X_{qj}^{\mathrm{stu,rel}} = X_{qj}^{\mathrm{stu}} - r_{q}^{\mathrm{stu}}
+\end{equation}
+\begin{equation}
+\label{eq:31}
+X_{qj}^{\mathrm{tea,rel}} = X_{qj}^{\mathrm{tea}} - r_{q}^{\mathrm{tea}}
+\end{equation}
+where $r_{q}^{\mathrm{stu}}$ and $r_{q}^{\mathrm{tea}}$ are the student and teacher root positions, and $X_{qj}^{\mathrm{stu,rel}}$ and $X_{qj}^{\mathrm{tea,rel}}$ are the root-relative joint coordinates.
+
+\subsubsection{Reliability Gating and Soft Consistency Abstention}
+Soft consistency abstention weights are computed from the clean radar sequences and the teacher joint positions. First, the horizontal and vertical sequences undergo logarithmic compression to compress the dynamic range of echo amplitudes, followed by frame-wise standardization to remove global inter-frame intensity variations. Let the cross-frame means of the standardized sampled responses in the two views be $\bar{z}_{qj}^{h}$ and $\bar{z}_{qj}^{v}$, and let their cross-frame standard deviations be $\sigma_{qj}^{h}$ and $\sigma_{qj}^{v}$. Note that $\bar{z}_{qj}^{m}$ here denotes the cross-frame mean response, which differs from the range peak positions $z_{qj}^{m}$ in \eqref{eq:13}.
+
+The dual-view support $S_{qj}$ is defined as:
+\begin{equation}
+\label{eq:32}
+S_{qj} = 1 - \left(1 - \sigma(\bar{z}_{qj}^{h})\right)\left(1 - \sigma(\bar{z}_{qj}^{v})\right)
+\end{equation}
+where $\sigma(\cdot)$ is the sigmoid function. Whenever a positive response exists in either view, \eqref{eq:32} yields a high support value; when both views are simultaneously weak, $S_{qj}$ approaches zero.
+
+The temporal stability $T_{qj}$ across consecutive frames is jointly determined by the cross-frame response fluctuations in both views:
+\begin{equation}
+\label{eq:33}
+T_{qj} = \exp\left(-\frac{\sigma_{qj}^{h} + \sigma_{qj}^{v}}{\tau_{t}}\right), \quad \tau_{t} > 0
+\end{equation}
+where $\tau_{t} > 0$ is the temporal stability temperature parameter.
+
+The view consistency $A_{qj}$ compares the mean standardized responses of the two radar planes at the same joint location:
+\begin{equation}
+\label{eq:34}
+A_{qj} = \exp\left(-\frac{|\bar{z}_{qj}^{h} - \bar{z}_{qj}^{v}|}{\tau_{v}}\right), \quad \tau_{v} > 0
+\end{equation}
+where $\tau_{v} > 0$ is the view response consistency temperature parameter for reliability gating.
+
+Multiplying the three reliability factors and detaching gradients yields the joint-level soft consistency abstention weight $g_{qj}$:
+\begin{equation}
+\label{eq:35}
+g_{qj} = \mathrm{detach}\left(S_{qj} T_{qj} A_{qj}\right)
+\end{equation}
+where $\mathrm{detach}(\cdot)$ denotes the stop-gradient operator. Note that $g_{qj}$ participates exclusively in consistency loss weighting and does not enter the classification loss, 2-D supervision loss, or coordinate regression pathways. Combining $g_{qj}$ with the teacher prediction confidence $c_{qj}$ defines the composite reliability weight $\omega_{qj}$ for each matched joint:
+\begin{equation}
+\label{eq:36}
+\omega_{qj} = \mathrm{detach}\left(c_{qj} g_{qj}\right).
+\end{equation}
+
+The root position consistency term $\mathcal{L}_{\mathrm{root}}(q)$ and the root-relative pose consistency term $\mathcal{L}_{\mathrm{rel}}(q, j)$ are defined using the Smooth $L_1$ loss with threshold parameter $\beta$:
+\begin{equation}
+\label{eq:37}
+\mathcal{L}_{\mathrm{root}}(q) = \mathrm{SmoothL1}_{\beta}\left(r_{q}^{\mathrm{stu}}, r_{q}^{\mathrm{tea}}\right)
+\end{equation}
+\begin{equation}
+\label{eq:38}
+\mathcal{L}_{\mathrm{rel}}(q, j) = \mathrm{SmoothL1}_{\beta}\left(X_{qj}^{\mathrm{stu,rel}}, X_{qj}^{\mathrm{tea,rel}}\right).
+\end{equation}
+The reliability-weighted consistency loss $\mathcal{L}_{\mathrm{cons}}$ and the total training objective $\mathcal{L}_{\mathrm{total}}$ are formulated as:
+\begin{equation}
+\label{eq:39}
+\begin{aligned}
+\mathcal{L}_{\mathrm{cons}} &= \frac{\lambda_{r} \sum_{q \in \mathcal{Q}} \left(\sum_{j:(q,j) \in \mathcal{M}} \omega_{qj}\right) \mathcal{L}_{\mathrm{root}}(q)}{\sum_{(q,j) \in \mathcal{M}} \omega_{qj} + \varepsilon_{c}} \\
+&\quad + \frac{\lambda_{p} \sum_{(q,j) \in \mathcal{M}} \omega_{qj} \mathcal{L}_{\mathrm{rel}}(q, j)}{\sum_{(q,j) \in \mathcal{M}} \omega_{qj} + \varepsilon_{c}}
+\end{aligned}
+\end{equation}
+\begin{equation}
+\label{eq:40}
+\mathcal{L}_{\mathrm{total}} = \mathcal{L}_{\mathrm{weak}} + \lambda_{\mathrm{cons}} \mathcal{L}_{\mathrm{cons}}
+\end{equation}
+where $\mathcal{Q}$ is the set of valid matched queries, $\mathcal{M}$ is the set of valid matched query--joint pairs with valid 2-D targets, $\omega_{qj}$ is the composite weight, $\lambda_{r} > 0$ and $\lambda_{p} > 0$ are the weighting coefficients for the root position consistency term and the root-relative pose consistency term (both set to $\lambda_{r} = 1.0$ and $\lambda_{p} = 1.0$), respectively, $\varepsilon_{c} = 10^{-6}$ is the consistency loss normalization constant, and $\lambda_{\mathrm{cons}}$ is the overall consistency loss weight (set to $\lambda_{\mathrm{cons}} = 0.10$). Following the weakly supervised baseline RAPTR \cite{kato2025raptr}, the base weak supervision loss $\mathcal{L}_{\mathrm{weak}} = \mathcal{L}_{\mathrm{cls}} + \mathcal{L}_{\mathrm{2D}} + \mathcal{L}_{\mathrm{box}} + \mathcal{L}_{\mathrm{grav}}$ combines the query classification loss $\mathcal{L}_{\mathrm{cls}}$, the 2-D keypoint projection loss $\mathcal{L}_{\mathrm{2D}}$, the 3-D human bounding-box loss $\mathcal{L}_{\mathrm{box}}$, and the gravity-aligned skeletal template prior $\mathcal{L}_{\mathrm{grav}}$, without using 3-D joint ground truth during training. In \eqref{eq:39}, the root position consistency term is weighted by the sum of joint reliability weights within each matched query $q$, whereas the root-relative pose consistency term is weighted per valid matched query--joint pair $(q, j)$, with both terms normalized by the total reliability weight across $\mathcal{M}$. Because \eqref{eq:39} normalizes by the sum of weights across $\mathcal{M}$, soft consistency abstention functions by reducing the relative contribution of low-confidence joints and queries compared with high-confidence ones, preventing unreliable multipath-corrupted pseudo-targets from dominating consistency gradient updates.
+
+\section{EXPERIMENTS}
+\label{sec:experiments}
+
+\subsection{Experimental Datasets}
+To evaluate the effectiveness of the proposed MES-Pose method for 3-D human pose estimation using mmWave radar in multipath environments, we conduct experiments on the public HIBER MULTI and MMVR datasets as well as our self-collected TLV4 dataset.
+
+\textbf{HIBER MULTI} \cite{wu2023rfmask} is an indoor human perception mmWave radar dataset containing radar observations and corresponding human pose annotations under multi-person activity conditions. We adopt the MULTI subset, utilizing horizontal and vertical radar heatmaps to characterize echo distributions across orthogonal spatial directions. Compared with single-view radar observations, dual-view data provide complementary spatial cues for 3-D human pose estimation.
+
+\textbf{MMVR} \cite{rahman2024mmvr} is a public multi-view mmWave radar benchmark for indoor human perception across different subjects and room environments. We select four standard data splits---P1S1, P1S2, P2S1, and P2S2---representing different subject and scene combinations to examine spatial perception performance under variations in subjects and environments. Unlike the 3-D joint evaluation on HIBER MULTI, we utilize the 3-D human bounding box annotations provided by MMVR to analyze human spatial localization capability by comparing center position errors between predicted and reference 3-D human bounding boxes.
+
+\textbf{TLV4} is a dual-view mmWave radar human pose dataset constructed in this study to verify model applicability in real indoor reflective environments. The synchronized acquisition system consists of two TI IWR1443BOOST mmWave radars and a stereo camera system, capturing synchronized horizontal and vertical radar heatmaps alongside stereo video streams. The self-collected dataset includes $5$ subjects, $4$ action categories (stand-to-sit, forward-and-backward walking, random stop-and-go walking, and boxing), and $4$ physical scenes (open environment without additional reflectors, $1.8$~m and $3.0$~m aluminum-foil reflectors, and $3.0$~m foam reflector), where each reflector surface is tilted by $30^{\circ}$ relative to the radar boresight. Each subject repeats each of the $4$ actions $3$ times in every scene, yielding $240$ motion sequences lasting $30$--$50$~s each. Reference 3-D joints are reconstructed via stereo camera calibration and keypoint triangulation, followed by reprojection error and data integrity checks.
+
+\begin{table}[!t]
+\caption{Primary Hyperparameter Settings\label{tab:hyperparams}}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lc}
+\toprule
+\textbf{Hyperparameter} & \textbf{Value} \\
+\midrule
+Batch size & $32$ \\
+Maximum training epochs & $50$ \\
+Early stopping patience & $5$ \\
+Optimizer & AdamW \\
+Initial learning rate & $2 \times 10^{-4}$ \\
+Weight decay & $1 \times 10^{-4}$ \\
+Learning rate schedule & CosineAnnealingLR \\
+Model selection metric & HIBER: MPJPE / MMVR: 2-D KP \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Experimental Setup and Hyperparameters}
+All experiments are implemented in PyTorch on Ubuntu 22.04.5 and executed on servers equipped with NVIDIA RTX 5090 D v2 and NVIDIA RTX 3090 GPUs. HIBER MULTI follows a weakly supervised training protocol: 3-D joint ground truth is not used during training; instead, the training loss is constructed from 2-D keypoints, 3-D human bounding boxes, gravity templates, and consistency constraints, while 3-D joint annotations are used solely during validation for Mean Per Joint Position Error (MPJPE) evaluation and model selection. MMVR follows its official data split protocol, using 2-D keypoint error as the model selection metric and evaluating spatial localization performance via 3-D human bounding box metrics. The primary training hyperparameters are listed in Table~\ref{tab:hyperparams}.
+
+\begin{table}[!t]
+\caption{Comparison of 3-D Pose Accuracy and Simulated Multipath Robustness on HIBER MULTI (MPJPE, Unit: cm)\label{tab:hiber_comp}}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Method} & \textbf{Clean} & \textbf{Weak} & \textbf{Medium} & \textbf{Strong} \\
+ & & \textbf{(0.25)} & \textbf{(0.50)} & \textbf{(0.75)} \\
+\midrule
+Person-in-WiFi 3D \cite{yan2024person} & 85.25 & 88.30 & 93.30 & 98.30 \\
+QRFPose \cite{wan2024qrfpose} & 46.11 & 48.60 & 53.10 & 60.10 \\
+HRRadarPose \cite{ho2024rtpose} & 33.19 & 35.20 & 39.20 & 45.20 \\
+RAPTR \cite{kato2025raptr} & 19.93 & 21.35 & 26.67 & 35.98 \\
+Person-in-WiFi 3D (adapted) & 25.88 & 28.22 & 32.17 & 35.24 \\
+HRRadarPose (adapted) & 24.47 & 24.64 & 25.42 & 26.57 \\
+\textbf{Ours (MES-Pose)} & \textbf{18.13} & \textbf{18.16} & \textbf{18.13} & \textbf{18.28} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Comparative Experiments}
+
+\subsubsection{3-D Pose Accuracy and Simulated Multipath Robustness on HIBER MULTI}
+On the HIBER MULTI dataset, we compare the 3-D pose estimation results of Person-in-WiFi 3D \cite{yan2024person}, QRFPose \cite{wan2024qrfpose}, HRRadarPose \cite{ho2024rtpose}, RAPTR \cite{kato2025raptr} (evaluated under the unified baseline configuration M0), and our proposed MES-Pose method. To examine the performance of different architectures under identical dual-view radar input conditions, we further adapt and retrain Person-in-WiFi 3D and HRRadarPose using synchronized horizontal and vertical radar inputs with unified joint definitions and coordinate alignment, denoted as \textit{Person-in-WiFi 3D (adapted)} and \textit{HRRadarPose (adapted)}, respectively. MPJPE measures the average 3-D Euclidean distance between predicted and reference joints, reported in centimeters (cm).
+
+To compare sensitivity to range-delay perturbations, we select a fixed diagnostic subset of $256$ frames ($512$ matched person instances) from the HIBER MULTI validation set and superimpose attenuated replicas shifted along the range axis onto both horizontal and vertical radar heatmaps to simulate delayed responses caused by additional reflection paths. Both views use a shared range delay of $12$ range bins, with attenuation coefficients set to $0.25$, $0.50$, and $0.75$ corresponding to weak, medium, and strong perturbation levels, respectively. The results are summarized in Table~\ref{tab:hiber_comp}.
+
+As shown in Table~\ref{tab:hiber_comp}, MES-Pose achieves a clean MPJPE of $18.13$~cm on the HIBER MULTI validation set, which is lower than all competing methods. Compared with the RAPTR baseline, MPJPE decreases from $19.93$~cm to $18.13$~cm (a reduction of $1.80$~cm, or $9.03\%$ relative improvement). Compared with Person-in-WiFi 3D (adapted) and HRRadarPose (adapted), our method lowers MPJPE by $7.75$~cm and $6.34$~cm, respectively, demonstrating lower 3-D joint estimation error under normal radar input conditions.
+
+Under simulated multipath conditions, competing methods exhibit distinct error increases as perturbation intensity grows. As the attenuation coefficient increases from $0.25$ to $0.75$, the MPJPE of RAPTR rises from $21.35$~cm to $35.98$~cm, Person-in-WiFi 3D (adapted) increases from $28.22$~cm to $35.24$~cm, and HRRadarPose (adapted) increases from $24.64$~cm to $26.57$~cm. By comparison, our method maintains low MPJPE values of $18.16$~cm, $18.13$~cm, and $18.28$~cm across the three perturbation levels, corresponding to relative reductions of $14.94\%$, $32.02\%$, and $49.19\%$ over RAPTR under weak, medium, and strong perturbations, respectively. Under strong perturbation ($0.75$), our method achieves an absolute reduction of $17.70$~cm compared with RAPTR, and reductions of $16.96$~cm and $8.29$~cm compared with Person-in-WiFi 3D (adapted) and HRRadarPose (adapted), respectively. These results indicate that our method exhibits reduced sensitivity to perturbations from range-delayed replicas, improving estimation stability under simulated multipath conditions while preserving pose accuracy on clean inputs.
+
+\begin{table}[!t]
+\caption{Comparison of 3-D Human Bounding Box Center Localization Error ($\mathrm{CenterDist}$) Across Four Protocols on MMVR (Unit: cm)\label{tab:mmvr_comp}}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Method} & \textbf{P1S1} & \textbf{P1S2} & \textbf{P2S1} & \textbf{P2S2} \\
+\midrule
+Person-in-WiFi 3D \cite{yan2024person} & 136.14 & --- & 103.43 & --- \\
+QRFPose \cite{wan2024qrfpose} & 210.75 & --- & 200.03 & --- \\
+HRRadarPose \cite{ho2024rtpose} & 164.46 & --- & 96.43 & --- \\
+Person-in-WiFi 3D (adapted) & 44.25 & 33.15 & 41.20 & 43.88 \\
+HRRadarPose (adapted) & 75.42 & 71.08 & 60.41 & 67.59 \\
+RAPTR \cite{kato2025raptr} & 31.41 & 28.22 & 37.29 & 46.82 \\
+\textbf{Ours (MES-Pose)} & \textbf{12.17} & \textbf{12.56} & \textbf{19.01} & \textbf{43.09} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Spatial Localization Comparison on MMVR}
+MMVR uses 3-D human bounding boxes to evaluate indoor spatial localization, where $\mathrm{CenterDist}$ measures the 3-D bounding-box center localization error in centimeters (cm). P1S1 and P1S2 correspond to different subject or scene splits in single-person open scenarios, whereas P2S1 and P2S2 further include multiple persons, occlusions, and complex office backgrounds. The experimental results are listed in Table~\ref{tab:mmvr_comp}.
+
+On the single-person P1S1 and P1S2 protocols, our method achieves $\mathrm{CenterDist}$ errors of $12.17$~cm and $12.56$~cm, representing reductions of $19.24$~cm ($61.25\%$) and $15.66$~cm ($55.49\%$) compared with RAPTR ($31.41$~cm and $28.22$~cm), and reductions of $32.08$~cm and $20.59$~cm compared with Person-in-WiFi 3D (adapted) ($44.25$~cm and $33.15$~cm). Compared with HRRadarPose (adapted) ($75.42$~cm and $71.08$~cm), our method lowers $\mathrm{CenterDist}$ by $63.25$~cm and $58.52$~cm, respectively, demonstrating improved 3-D human bounding box center localization across different subjects and open scenes.
+
+On the multi-person P2S1 and P2S2 protocols, our method also achieves the lowest center localization errors among all evaluated methods. On P2S1, $\mathrm{CenterDist}$ decreases from $37.29$~cm (RAPTR) to $19.01$~cm (a reduction of $18.28$~cm, or $49.02\%$), while outperforming Person-in-WiFi 3D (adapted) ($41.20$~cm) and HRRadarPose (adapted) ($60.41$~cm) by $22.19$~cm and $41.40$~cm, respectively. On P2S2, $\mathrm{CenterDist}$ decreases from $46.82$~cm (RAPTR) to $43.09$~cm (a reduction of $3.73$~cm, or $7.97\%$), and is also lower than Person-in-WiFi 3D (adapted) ($43.88$~cm) and HRRadarPose (adapted) ($67.59$~cm). Although the center localization error on P2S2 remains relatively large compared with P1S1, P1S2, and P2S1 due to multi-person occlusions and complex office clutter, our method consistently outperforms the evaluated baselines across all four MMVR protocols.
+
+\subsection{Ablation Studies}
+
+\subsubsection{Module Ablation on HIBER MULTI}
+To examine the individual effects of DRS, long-term temporal multipath aggregation, GhostMix structured multipath augmentation with EMA teacher consistency training, and soft consistency abstention, we conduct a progressive ablation study from M0 to M4 on HIBER MULTI, as shown in Table~\ref{tab:hiber_ablation}. Here, M0 is the RAPTR baseline; M1 adds DRS to M0 while keeping a 4-frame short temporal input; M2 further introduces 8-frame long-term temporal multipath aggregation; M3 adds GhostMix structured multipath augmentation and the EMA teacher; and M4 is the full model incorporating soft consistency abstention on top of M3.
+
+\begin{table}[!ht]
+\caption{Progressive Module Ablation Results on HIBER MULTI (MPJPE, Unit: cm)\label{tab:hiber_ablation}}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Stage} & \textbf{Configuration} & \textbf{Clean} & \textbf{Weak} & \textbf{Med.} & \textbf{Strong} \\
+ & & & \textbf{(0.25)} & \textbf{(0.50)} & \textbf{(0.75)} \\
+\midrule
+M0 & RAPTR baseline & 19.93 & 21.35 & 26.67 & 35.98 \\
+M1 & + DRS & 18.55 & 19.52 & 23.88 & 32.21 \\
+M2 & + 8-frame Long Temp. & 18.81 & 19.61 & 21.98 & 26.58 \\
+M3 & + GhostMix \& EMA Teacher & 18.50 & 19.18 & 19.05 & 19.05 \\
+M4 & + Soft Consist. Abstention & \textbf{18.13} & \textbf{18.16} & \textbf{18.13} & \textbf{18.28} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As shown in Table~\ref{tab:hiber_ablation}, after adding DRS, the clean MPJPE of M1 drops from $19.93$~cm to $18.55$~cm. When 8-frame long-term temporal multipath aggregation is introduced in M2, the clean error rises slightly to $18.81$~cm, but under medium ($0.50$) and strong ($0.75$) perturbations, MPJPE decreases from $23.88$~cm to $21.98$~cm (by $1.90$~cm) and from $32.21$~cm to $26.58$~cm (by $5.63$~cm), respectively. This indicates that long-term temporal multipath aggregation is beneficial for improving pose estimation performance under moderate-to-strong multipath perturbations.
+
+After adding GhostMix structured multipath augmentation and the EMA teacher, the clean error of M3 decreases from $18.81$~cm to $18.50$~cm (by $0.31$~cm), while MPJPE values under weak, medium, and strong perturbations drop from $19.61$~cm, $21.98$~cm, and $26.58$~cm to $19.18$~cm, $19.05$~cm, and $19.05$~cm (reductions of $0.43$~cm, $2.93$~cm, and $7.53$~cm), respectively. Further introducing soft consistency abstention in M4 reduces the clean MPJPE to $18.13$~cm and keeps errors across all three perturbation levels within $18.13$--$18.28$~cm. Overall, the results indicate that the individual modules contribute differently to pose estimation accuracy under clean conditions and robustness against simulated multipath interference. In particular, GhostMix structured multipath augmentation combined with EMA teacher consistency training yields more pronounced improvements under moderate-to-strong perturbations.
+
+\subsubsection{Module Ablation on MMVR}
+\begin{table}[!t]
+\caption{Progressive Module Ablation Results on MMVR ($\mathrm{CenterDist}$, Unit: cm)\label{tab:mmvr_ablation}}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Stage} & \textbf{Configuration} & \textbf{P1S1} & \textbf{P1S2} & \textbf{P2S1} & \textbf{P2S2} \\
+\midrule
+M0 & RAPTR baseline & 31.41 & 28.22 & 37.29 & 46.82 \\
+M1 & + DRS & 21.82 & 20.22 & 26.68 & 45.25 \\
+M2 & + 8-frame Long Temp. & 18.31 & 17.63 & 23.89 & 44.62 \\
+M3 & + GhostMix \& EMA Teacher & 15.01 & 14.95 & 21.91 & 43.96 \\
+M4 & + Soft Consist. Abstention & \textbf{12.17} & \textbf{12.56} & \textbf{19.01} & \textbf{43.09} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Since MMVR does not provide 3-D joint ground truth, we adopt $\mathrm{CenterDist}$ of the 3-D human bounding box as a spatial proxy metric across protocols P1S1, P1S2, P2S1, and P2S2, as reported in Table~\ref{tab:mmvr_ablation}.
+
+As observed in Table~\ref{tab:mmvr_ablation}, $\mathrm{CenterDist}$ decreases progressively across all four MMVR protocols as each module is introduced. In the single-person protocols P1S1 and P1S2, $\mathrm{CenterDist}$ drops from $31.41$~cm and $28.22$~cm (M0) to $12.17$~cm and $12.56$~cm (M4), with cumulative reductions of $19.24$~cm ($61.25\%$) and $15.66$~cm ($55.49\%$), respectively. Specifically, introducing DRS reduces $\mathrm{CenterDist}$ by $9.59$~cm on P1S1 and $8.00$~cm on P1S2; adopting 8-frame long-term temporal multipath aggregation further lowers the errors by $3.51$~cm and $2.59$~cm; and adding GhostMix structured multipath augmentation, the EMA teacher, and soft consistency abstention continues to reduce the center localization error. In the multi-person protocols, P2S1 $\mathrm{CenterDist}$ drops from $37.29$~cm (M0) to $19.01$~cm (M4), a cumulative reduction of $18.28$~cm ($49.02\%$), with stage-wise reductions of $10.61$~cm, $2.79$~cm, $1.98$~cm, and $2.90$~cm from M1 to M4. By comparison, P2S2 $\mathrm{CenterDist}$ decreases from $46.82$~cm to $43.09$~cm, a cumulative reduction of $3.73$~cm ($7.97\%$).
+
+Adding DRS reduces localization errors substantially on P1S1, P1S2, and P2S1, whereas the improvement on P2S2 is smaller. The introduction of eight-frame temporal aggregation further reduces $\mathrm{CenterDist}$ across all four protocols. GhostMix, EMA teacher consistency training, and soft consistency abstention provide additional improvements. These results also show that the benefits of the proposed modules vary across the MMVR protocols.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig5_collection_setup.png}
+\caption{Synchronized dual-view mmWave radar and stereo camera system for data collection: (a) left camera, (b) dual IWR1443BOOST mmWave radars, (c) right camera, and (d) overall experimental data collection setup.}
+\label{fig:collection_setup}
+\end{figure}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.78\textwidth]{figures/fig6_reflection_scenes.png}
+\caption{Experimental scenes under four different reflection conditions in the TLV4 dataset: (a) open environment without additional reflectors, (b) $1.8$~m aluminum-foil reflector, (c) $3.0$~m aluminum-foil reflector, and (d) $3.0$~m foam reflector.}
+\label{fig:reflection_scenes}
+\end{figure*}
+
+\subsection{Real-World Multipath Experiments}
+To verify the pose estimation performance of MES-Pose in real reflective environments, we built a synchronized data collection system consisting of two TI IWR1443BOOST mmWave radars and a stereo camera system, as shown in Fig.~\ref{fig:collection_setup}. A total of $5$ subjects were recruited to perform $4$ action categories (stand-to-sit, forward-and-backward walking, random stop-and-go walking, and boxing) repeated $3$ times across $4$ reflection scenes, yielding $240$ motion sequences. Figs.~\ref{fig:collection_setup}(a) and \ref{fig:collection_setup}(c) show the left and right cameras, Fig.~\ref{fig:collection_setup}(b) illustrates the dual mmWave radar installation, and Fig.~\ref{fig:collection_setup}(d) shows the overall layout of the experimental site. The stereo camera system synchronously records human motion to provide visual observations for 3-D human keypoint reconstruction, while the two mmWave radars synchronously capture horizontal and vertical radar heatmaps.
+
+To construct varying levels of reflective perturbation, four experimental scenes were configured, as illustrated in Fig.~\ref{fig:reflection_scenes}. Fig.~\ref{fig:reflection_scenes}(a) is the open environment without additional reflectors, serving as the control condition. Figs.~\ref{fig:reflection_scenes}(b) and \ref{fig:reflection_scenes}(c) place aluminum-foil reflectors at $1.8$~m and $3.0$~m from the collection zone to form strong reflective interference at different distances, where the $1.8$~m scene has a shorter reflection path and stronger interference. Fig.~\ref{fig:reflection_scenes}(d) places a foam reflector at $3.0$~m to compare the influence of different reflective materials at the same distance as Fig.~\ref{fig:reflection_scenes}(c). Each reflector is tilted $30^{\circ}$ to the left relative to the radar boresight. Temporal synchronization, reprojection error, and data integrity were verified, and unified coordinate transformations and evaluation protocols were applied across all methods, as reported in Table~\ref{tab:tlv4_comp}.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.76\textwidth]{figures/fig7_hyperparameter_sensitivity.pdf}
+\caption{Single-factor sensitivity analysis of three key hyperparameters on HIBER MULTI: (a) temporal residual scale $\alpha$, (b) GhostMix trigger probability, and (c) consistency loss weight $\lambda_{\mathrm{cons}}$. Both validation Clean MPJPE and diagnostic Robustness AUC are reported in centimeters.}
+\label{fig:hyperparam_sensitivity}
+\end{figure*}
+
+\begin{table}[!t]
+\caption{Comparison of MPJPE Across Four Physical Reflection Environments on TLV4 (Unit: cm)\label{tab:tlv4_comp}}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{1pt}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Method} & \textbf{Clean} & \textbf{Foil 1.8m} & \textbf{Foil 3.0m} & \textbf{Foam 3.0m} \\
+\midrule
+Person-in-WiFi 3D (adapt.) & 25.82 & 30.37 & 29.14 & 27.31 \\
+HRRadarPose (adapt.) & 23.08 & 27.04 & 25.76 & 24.43 \\
+RAPTR \cite{kato2025raptr} & 20.63 & 24.91 & 23.47 & 21.92 \\
+\textbf{Ours (MES-Pose)} & \textbf{19.31} & \textbf{20.59} & \textbf{20.18} & \textbf{19.72} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:tlv4_comp} presents the pose estimation results across the four physical environments. Our method achieves the lowest MPJPE in all four testing environments: $19.31$~cm in the clean environment (reducing error by $1.32$~cm compared with RAPTR's $20.63$~cm), $20.59$~cm and $20.18$~cm with the aluminum-foil reflector at $1.8$~m and $3.0$~m (reductions of $4.32$~cm and $3.29$~cm over RAPTR), and $19.72$~cm with the foam reflector at $3.0$~m.
+
+Comparing error increases relative to the clean environment shows that adding reflective surfaces increases pose estimation error across all methods, with the $1.8$~m aluminum-foil scene having the most pronounced effect. In this scene, the MPJPE values of Person-in-WiFi 3D (adapted), HRRadarPose (adapted), and RAPTR increase by $4.55$~cm, $3.96$~cm, and $4.28$~cm, respectively, whereas our method increases by only $1.28$~cm (a relative increase of $6.63\%$). In the $3.0$~m aluminum-foil and $3.0$~m foam scenes, our error increases by $0.87$~cm ($4.51\%$) and $0.41$~cm ($2.12\%$), respectively, compared with RAPTR's relative increases of $20.75\%$, $13.77\%$, and $6.25\%$ across the three reflective scenes. Across the four physical environments, the proposed method achieves the lowest MPJPE among the evaluated methods. In particular, adding the aluminum-foil reflector at $1.8$~m increases the MPJPE of RAPTR by $4.28$~cm, compared with $1.28$~cm for our method. This smaller error increase is consistent with the results obtained under simulated range-delay perturbations.
+
+\section{DISCUSSION}
+\label{sec:discussion}
+
+\begin{table}[!t]
+\caption{Comparison of Model Parameters, FLOPs, and Inference Latency\label{tab:complexity}}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Method} & \textbf{Params} & \textbf{FLOPs} & \textbf{Mean} & \textbf{P95} \\
+ & & & \textbf{(ms)} & \textbf{(ms)} \\
+\midrule
+Person-in-WiFi 3D \cite{yan2024person} & 42.276\,M & 3.904\,G & 5.00 & 5.02 \\
+QRFPose \cite{wan2024qrfpose} & 30.136\,M$^*$ & 6.760\,G$^*$ & --- & --- \\
+HRRadarPose (adapt.) \cite{ho2024rtpose} & 2.217\,M & 185.250\,G & 9.17 & 9.18 \\
+RAPTR \cite{kato2025raptr} & 7.168\,M & 15.250\,G & 10.12 & 10.16 \\
+\textbf{Ours (MES-Pose)} & \textbf{7.173\,M} & \textbf{15.254\,G} & \textbf{16.71} & \textbf{16.76} \\
+\bottomrule
+\multicolumn{5}{l}{\scriptsize $^*$Reported in literature.}
+\end{tabular}
+\end{table}
+
+\subsection{Computational Overhead}
+To evaluate computational overhead, Table~\ref{tab:complexity} compares the parameter count (Params), floating-point operations (FLOPs), mean inference latency, and 95th-percentile latency (P95) across methods. The parameter count and FLOPs of QRFPose are cited from the literature, while all other models are profiled locally under the same server GPU environment.
+
+In terms of model scale, MES-Pose has $7.173$~M parameters, increasing by only $0.005$~M compared with RAPTR ($7.168$~M). The FLOPs of our method and RAPTR are $15.254$~G and $15.250$~G, respectively. With a mean inference latency of $16.71$~ms (approximately $59.84$~FPS), our method achieves real-time inference on the evaluated GPU while improving 3-D pose estimation accuracy and stability under simulated multipath perturbations, with an additional inference latency of $6.59$~ms compared with RAPTR. Evaluating and optimizing deployment performance on resource-constrained edge hardware remains an important direction for future work.
+
+\subsection{Hyperparameter Sensitivity and Loss Weights}
+To analyze the influence of key hyperparameters on model performance, we conduct single-factor sensitivity experiments on the temporal residual scale $\alpha$, the GhostMix trigger probability, and the consistency loss weight $\lambda_{\mathrm{cons}}$. Experiments are performed under both clean conditions and three simulated multipath levels (range delay $d = 12$ and replica attenuation coefficients $\eta \in \{0.25, 0.50, 0.75\}$), using Clean MPJPE and the normalized area under the MPJPE perturbation curve (Robustness AUC, in cm) for evaluation:
+\begin{equation}
+\label{eq:41}
+\mathrm{Robustness\ AUC} = \frac{1}{0.75}\int_{0}^{0.75} E(\eta)\,\mathrm{d}\eta
+\end{equation}
+where $E(\eta)$ denotes the MPJPE at perturbation intensity $\eta$, evaluated via trapezoidal integration across $\eta \in \{0, 0.25, 0.50, 0.75\}$. Specifically, Fig.~\ref{fig:hyperparam_sensitivity} reports the validation Clean MPJPE and diagnostic Robustness AUC across independent single-seed hyperparameter sweep runs ($\mathrm{seed}=12345$), whereas Table~\ref{tab:hiber_comp} reports the final best-validation-checkpoint evaluation and Table~\ref{tab:query_agreement} reports the paired query-selection diagnostic evaluation on the $256$-frame subset (where subset MPJPEs across $\eta \in \{0, 0.25, 0.50, 0.75\}$ are $\{19.498, 20.913, 26.230, 35.543\}$~cm for RAPTR and $\{19.107, 18.954, 19.176, 19.410\}$~cm for Ours, yielding trapezoidal Robustness AUCs of $24.888$~cm and $19.129$~cm, respectively). Both metrics are derived from MPJPE and share the same vertical axis within each subplot, with values reported in centimeters. To facilitate the observation of subtle variations caused by different hyperparameter settings, each subplot uses an independent vertical-axis range.
+
+Fig.~\ref{fig:hyperparam_sensitivity} presents the sensitivity results for the three hyperparameters. Fig.~\ref{fig:hyperparam_sensitivity}(a) shows the effect of the temporal residual scale $\alpha$: across $\{0.10, 0.25, 0.40\}$, the Robustness AUC varies slightly within $18.68$--$18.77$~cm, while $\alpha = 0.25$ yields a lower Clean MPJPE and is therefore selected. Fig.~\ref{fig:hyperparam_sensitivity}(b) illustrates the impact of the GhostMix trigger probability: at $0.70$, both Robustness AUC and Clean MPJPE reach their lowest values among the tested settings ($18.77$~cm and $18.32$~cm), whereas increasing the probability to $0.90$ causes both metrics to rise slightly. Fig.~\ref{fig:hyperparam_sensitivity}(c) shows the effect of the consistency loss weight $\lambda_{\mathrm{cons}}$: both Robustness AUC and Clean MPJPE reach their lowest values at $\lambda_{\mathrm{cons}} = 0.10$, while increasing the weight to $0.20$ leads to higher errors. Based on both validation accuracy and simulated perturbation results, the temporal residual scale, GhostMix trigger probability, and consistency loss weight are set to $0.25$, $0.70$, and $0.10$, respectively. The results show that the model maintains good stability across the tested parameter ranges, while the choices of GhostMix trigger probability and consistency loss weight have a noticeable influence on perturbation robustness.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.74\textwidth]{figures/fig8_tsne_features.pdf}
+\caption{t-SNE visualization of top-scoring human query features on $256$ diagnostic frames under clean and strong multipath ($d = 12, \eta = 0.75$) conditions: (a) RAPTR under clean environment, (b) Ours under clean environment, (c) paired clean-to-multipath feature shifts for RAPTR, and (d) paired clean-to-multipath feature shifts for Ours.}
+\label{fig:tsne_features}
+\end{figure*}
+
+\subsection{Feature Space Visualization}
+To analyze the impact of simulated multipath perturbation on feature representations, we compare the highest-scoring human query features of RAPTR and our method across $256$ fixed diagnostic frames under clean conditions and strong perturbation ($d = 12, \eta = 0.75$). Features from both conditions are jointly reduced to $50$ dimensions via Principal Component Analysis (PCA) and then mapped into a 2-D space via t-SNE, as shown in Fig.~\ref{fig:tsne_features}.
+
+Figs.~\ref{fig:tsne_features}(a) and \ref{fig:tsne_features}(b) show the clean query feature distributions of RAPTR and our method, respectively, while Figs.~\ref{fig:tsne_features}(c) and \ref{fig:tsne_features}(d) illustrate the paired displacements of the same samples before and after strong multipath perturbation (gray hollow circles denote clean original features, red triangles denote perturbed features, and gray lines connect paired samples). In Fig.~\ref{fig:tsne_features}(c), RAPTR exhibits noticeable feature shifts with relatively long connecting lines, indicating that its query representations are sensitive to structured multipath perturbations. In Fig.~\ref{fig:tsne_features}(d), the perturbed features of our method remain more closely aligned with their original clean features within local neighborhoods, exhibiting smaller visual displacements.
+
+\begin{table}[!t]
+\caption{Perturbation Robustness and Query Selection Agreement Rate on the HIBER MULTI Diagnostic Subset\label{tab:query_agreement}}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Method} & \textbf{Robustness AUC} & \textbf{Initial-Stage} & \textbf{Refinement-Stage} \\
+ & \textbf{(cm)} & \textbf{Agreement} & \textbf{Agreement} \\
+\midrule
+RAPTR \cite{kato2025raptr} & 24.888 & 0.3477 & 0.4375 \\
+\textbf{Ours (MES-Pose)} & \textbf{19.129} & \textbf{0.7734} & \textbf{0.5664} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+To further analyze the reliability of query selection, Table~\ref{tab:query_agreement} reports the Robustness AUC and the agreement rate between the top-scoring query and the best-matching human pose query on the diagnostic subset. Our method achieves a lower Robustness AUC than RAPTR ($19.129$~cm versus $24.888$~cm) and increases the query agreement rates in the initial and refinement stages from $0.3477$ and $0.4375$ to $0.7734$ and $0.5664$, respectively, which is consistent with the reduced 2-D feature drift and lower pose estimation error observed above.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.72\textwidth]{figures/fig9_pose_visualization.pdf}
+\caption{Qualitative 3-D human skeleton comparison of four methods on representative TLV4 samples under the open environment without additional reflectors (top row) and the $1.8$~m aluminum-foil reflection environment (bottom row). From left to right: horizontal (XZ) and vertical (YZ) radar heatmaps, 3-D ground-truth pose, Person-in-WiFi 3D, HRRadarPose, RAPTR, and Ours (MES-Pose).}
+\label{fig:pose_visualization}
+\end{figure*}
+
+\subsection{Qualitative Pose Estimation Visualization}
+To visually compare pose estimation results on real-world radar data, representative samples from the open environment without additional reflectors (top row) and the $1.8$~m aluminum-foil reflection environment (bottom row) of TLV4 are shown in Fig.~\ref{fig:pose_visualization}. For each sample, the horizontal and vertical TLV4 radar heatmaps are shown on the left, followed by the 3-D reference pose and the 3-D predictions of Person-in-WiFi 3D (adapted), HRRadarPose (adapted), RAPTR, and our method, with the sample MPJPE annotated above each skeleton.
+
+As shown in Fig.~\ref{fig:pose_visualization}, under the open environment without additional reflectors, all methods recover the basic human skeletal structure, although positional deviations remain in some joints. The proposed method achieves a sample MPJPE of $19.22$~cm, lower than those of Person-in-WiFi 3D ($26.41$~cm), HRRadarPose ($23.56$~cm), and RAPTR ($20.43$~cm). In the $1.8$~m aluminum-foil reflection environment, the estimation errors of all methods increase, while the competing methods exhibit more pronounced joint deviations and limb deformation. The proposed method better preserves the overall skeletal structure, achieving an MPJPE of $20.80$~cm compared with $25.42$~cm for RAPTR. These qualitative results are consistent with the overall experimental trends reported in Table~\ref{tab:tlv4_comp}.
+
+\section{CONCLUSION}
+\label{sec:conclusion}
+This article presented MES-Pose, an energy-structure-aware method for 3-D human pose estimation using mmWave radar in multipath environments. The DRS module combines local signal-to-clutter contrast with dual-view range consistency to guide attention modulation. Long-term temporal multipath aggregation incorporates historical observations through bounded residual weights, while GhostMix and reliability-weighted EMA teacher consistency training reduce the influence of structured multipath perturbations and unreliable pseudo-targets.
+
+Experiments on HIBER MULTI and MMVR, together with validation on the self-collected TLV4 dataset, show that MES-Pose improves 3-D joint estimation and human spatial localization over the evaluated baselines. The method also exhibits reduced sensitivity to simulated range-delay perturbations and smaller error increases in the evaluated physical reflection environments. Future work will focus on reducing computational overhead and evaluating deployment on resource-constrained edge devices.
+
+\begin{thebibliography}{[36]}
+
+\bibitem{ionescu2014human36m}
+C.~Ionescu, D.~Papava, V.~Olaru, and C.~Sminchisescu, ``Human3.6M: Large scale datasets and predictive methods for 3D human sensing in natural environments,'' \textit{IEEE Trans. Pattern Anal. Mach. Intell.}, vol.~36, no.~7, pp.~1325--1339, Jul. 2014.
+
+\bibitem{cao2021openpose}
+Z.~Cao, G.~Hidalgo, T.~Simon, S.-E.~Wei, and Y.~Sheikh, ``OpenPose: Realtime multi-person 2D pose estimation using part affinity fields,'' \textit{IEEE Trans. Pattern Anal. Mach. Intell.}, vol.~43, no.~1, pp.~172--186, Jan. 2021.
+
+\bibitem{cheng2020higherhrnet}
+B.~Cheng, B.~Xiao, J.~Wang, H.~Shi, T.~S.~Huang, and L.~Zhang, ``Bottom-up higher-resolution networks for multi-person pose estimation,'' in \textit{Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR)}, Jun. 2020, pp.~12086--12095.
+
+\bibitem{sengupta2020mmpose}
+A.~Sengupta, F.~Jin, R.~Zhang, and S.~Cao, ``mm-Pose: Real-time human skeletal posture estimation using mmWave radars and CNNs,'' \textit{IEEE Sensors J.}, vol.~20, no.~17, pp.~10032--10044, Sep. 2020, doi: 10.1109/JSEN.2020.2991741.
+
+\bibitem{hu2024mmposefk}
+S.~Hu, S.~Cao, N.~Toosizadeh, J.~Barton, M.~G.~Hector, and M.~J.~Fain, ``mmPose-FK: A forward kinematics approach to dynamic skeletal pose estimation using mmWave radars,'' \textit{IEEE Sensors J.}, vol.~24, no.~5, pp.~6469--6481, Mar. 2024, doi: 10.1109/JSEN.2023.3348199.
+
+\bibitem{lee2023hupr}
+S.-P.~Lee, N.~P.~Kini, W.-H.~Peng, C.-W.~Ma, and J.-N.~Hwang, ``HuPR: A benchmark for human pose estimation using millimeter wave radar,'' in \textit{Proc. IEEE/CVF Winter Conf. Appl. Comput. Vis. (WACV)}, Jan. 2023, pp.~5715--5724.
+
+\bibitem{ho2024rtpose}
+Y.-H.~Ho, J.-H.~Cheng, S.~Y.~Kuan, Z.~Jiang, W.~Chai, H.-W.~Huang, C.-L.~Lin, and J.-N.~Hwang, ``RT-Pose: A 4D radar tensor-based 3D human pose estimation and localization benchmark (introducing HRRadarPose),'' in \textit{Proc. Eur. Conf. Comput. Vis. (ECCV)}, 2024, pp.~107--125.
+
+\bibitem{kato2025raptr}
+S.~Kato, R.~Yataka, P.~P.~Wang, \textit{et al.}, ``RAPTR: Radar-based 3D pose estimation using transformer,'' in \textit{Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)}, 2025.
+
+\bibitem{zhou2024scrp}
+X.~Zhou, T.~Jin, Y.~Dai, \textit{et al.}, ``SCRP-Radar: Space-aware coordinate representation for human pose estimation based on SISO UWB radar,'' \textit{Remote Sens.}, vol.~16, no.~9, p.~1572, 2024.
+
+\bibitem{kini2024transhupr}
+N.~P.~Kini, R.~H.~Shiue, R.~Chandra, \textit{et al.}, ``TransHuPR: Cross-view fusion transformer for human pose estimation using mmWave radar,'' in \textit{Proc. Brit. Mach. Vis. Conf. (BMVC)}, 2024.
+
+\bibitem{kini2026millimamba}
+N.~P.~Kini, S.~R.~Tsai, G.~H.~Lin, \textit{et al.}, ``milliMamba: Specular-aware human pose estimation via dual mmWave radar with multi-frame Mamba fusion,'' in \textit{Proc. IEEE/CVF Winter Conf. Appl. Comput. Vis. (WACV)}, 2026, pp.~1481--1490.
+
+\bibitem{ding2024milliflow}
+F.~Ding, Z.~Luo, P.~Zhao, \textit{et al.}, ``milliFlow: Scene flow estimation on mmWave radar point cloud for human motion sensing,'' in \textit{Proc. Eur. Conf. Comput. Vis. (ECCV)}, 2024, pp.~202--221.
+
+\bibitem{zhang2025rfmamba}
+R.~Zhang, R.~Geng, Y.~Li, \textit{et al.}, ``RFMamba: Frequency-aware state space model for RF-based human-centric perception,'' in \textit{Proc. Int. Conf. Learn. Represent. (ICLR)}, 2025.
+
+\bibitem{chen2022mmbody}
+A.~Chen, X.~Wang, S.~Zhu, \textit{et al.}, ``mmBody benchmark: 3D body reconstruction dataset and analysis for millimeter wave radar,'' in \textit{Proc. 30th ACM Int. Conf. Multimedia (ACM MM)}, 2022, pp.~3501--3510.
+
+\bibitem{wei2026maepose}
+X.~Wei, Y.~Fang, K.~Chetty, \textit{et al.}, ``MAEPose: Self-supervised spatiotemporal learning for human pose estimation on mmWave video,'' \textit{arXiv preprint arXiv:2605.00242}, 2026.
+
+\bibitem{kendall2017uncertainties}
+A.~Kendall and Y.~Gal, ``What uncertainties do we need in Bayesian deep learning for computer vision?'' in \textit{Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)}, 2017, pp.~5574--5584.
+
+\bibitem{gal2016dropout}
+Y.~Gal and Z.~Ghahramani, ``Dropout as a Bayesian approximation: Representing model uncertainty in deep learning,'' in \textit{Proc. 33rd Int. Conf. Mach. Learn. (ICML)}, 2016, pp.~1050--1059.
+
+\bibitem{tarvainen2017meanteacher}
+A.~Tarvainen and H.~Valpola, ``Mean teachers are better role models: Weight-averaged consistency targets improve semi-supervised deep learning results,'' in \textit{Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)}, 2017, pp.~1195--1204.
+
+\bibitem{wu2025mmhpe}
+Y.~Wu, Z.~Jiang, H.~Ni, \textit{et al.}, ``mmHPE: Robust multiscale 3-D human pose estimation using a single mmWave radar,'' \textit{IEEE Internet Things J.}, vol.~12, no.~1, pp.~1032--1046, Jan. 2025.
+
+\bibitem{zhou2024microdoppler}
+X.~Zhou, T.~Jin, Y.~Dai, \textit{et al.}, ``Three-dimensional human pose estimation from micro-Doppler signature based on SISO UWB radar (introducing Radar PoseLifter),'' \textit{Remote Sens.}, vol.~16, no.~7, p.~1295, 2024.
+
+\bibitem{rohling1983radar}
+H.~Rohling, ``Radar CFAR thresholding in clutter and multiple target situations,'' \textit{IEEE Trans. Aerosp. Electron. Syst.}, vol.~AES-19, no.~4, pp.~608--621, Jul. 1983.
+
+\bibitem{richards2014fundamentals}
+M.~A.~Richards, \textit{Fundamentals of Radar Signal Processing}, 2nd~ed. New York, NY, USA: McGraw-Hill, 2014.
+
+\bibitem{shuai2023adaptive}
+H.~Shuai, L.~Wu, and Q.~Liu, ``Adaptive multi-view and temporal fusing transformer for 3D human pose estimation,'' \textit{IEEE Trans. Pattern Anal. Mach. Intell.}, vol.~45, no.~4, pp.~4090--4103, Apr. 2023.
+
+\bibitem{lu2026mmchainpose}
+W.~Lu, Y.~Chen, and X.~Huang, ``mmChainPose: Geometry-aware temporal chaining for robust human pose estimation from mmWave point clouds,'' \textit{Neurocomputing}, vol.~663, p.~132019, 2026.
+
+\bibitem{chen2026rfposer}
+Q.~Chen, D.~Zhang, J.~Li, \textit{et al.}, ``RF-PoseR: A human pose rectifier for mmWave radar-based pose estimation,'' \textit{IEEE Internet Things J.}, vol.~13, no.~7, pp.~15020--15034, Apr. 2026, doi: 10.1109/JIOT.2026.3651437.
+
+\bibitem{luo2025starpose}
+Y.~Luo, X.~Li, Y.~Li, S.~Liang, C.~Yuan, and J.~Wang, ``A spatiotemporal attention network for mmWave-based 3-D human skeleton estimation,'' \textit{IEEE Sensors J.}, vol.~25, no.~24, pp.~44363--44377, Dec. 2025, doi: 10.1109/JSEN.2025.3625172.
+
+\bibitem{zhao2018throughwall}
+M.~Zhao, Y.~Tian, H.~Zhao, \textit{et al.}, ``Through-wall human pose estimation using radio signals,'' in \textit{Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR)}, Jun. 2018, pp.~7356--7365.
+
+\bibitem{an2022mri}
+S.~An, Y.~Li, and U.~Ogras, ``mRI: Multi-modal 3D human pose estimation dataset using mmWave, RGB-D, and inertial sensors,'' in \textit{Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)}, vol.~35, 2022, pp.~27414--27426.
+
+\bibitem{yang2023mmfi}
+J.~Yang, H.~Huang, Y.~Zhou, \textit{et al.}, ``MM-Fi: Multi-modal non-intrusive 4D human dataset for versatile wireless sensing,'' in \textit{Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)}, 2023, pp.~2365--2378.
+
+\bibitem{su2026posegraphnet}
+Y.~Su, H.~C.~Hou, C.~Zhao, \textit{et al.}, ``PoseGraphNet: Pose prior and graph structure for 3D human pose estimation using mmWave radar,'' \textit{Measurement}, vol.~257, p.~118851, 2026.
+
+\bibitem{peng2026expanding}
+Z.~Peng, B.~Zhu, X.~Zhang, W.~Li, and S.~H.~G.~Chan, ``Expanding mmWave datasets for human pose estimation with unlabeled data and LiDAR datasets,'' in \textit{Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR)}, 2026, pp.~21221--21230.
+
+\bibitem{rousseeuw1993alternatives}
+P.~J.~Rousseeuw and C.~Croux, ``Alternatives to the median absolute deviation,'' \textit{J. Amer. Stat. Assoc.}, vol.~88, no.~424, pp.~1273--1283, Dec. 1993.
+
+\bibitem{wu2023rfmask}
+Z.~Wu, D.~Zhang, C.~Xie, C.~Yu, J.~Chen, Y.~Hu, and Y.~Chen, ``RFMask: A simple baseline for human silhouette segmentation with radio signals,'' \textit{IEEE Trans. Multimedia}, vol.~25, pp.~4730--4741, 2023.
+
+\bibitem{rahman2024mmvr}
+M.~M.~Rahman, R.~Yataka, S.~Kato, \textit{et al.}, ``MMVR: Millimeter-wave multi-view radar dataset and benchmark for indoor perception,'' in \textit{Proc. Eur. Conf. Comput. Vis. (ECCV)}, 2024, pp.~306--322.
+
+\bibitem{yan2024person}
+K.~Yan, F.~Wang, B.~Qian, \textit{et al.}, ``Person-in-WiFi 3D: End-to-end multi-person 3D pose estimation with Wi-Fi,'' in \textit{Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR)}, Jun. 2024, pp.~969--978.
+
+\bibitem{wan2024qrfpose}
+H.~Wan, R.~Song, C.~Xie, \textit{et al.}, ``QRFPose: Query-based 3D pose estimation using radio signals,'' in \textit{Proc. 16th Int. Conf. Wireless Commun. Signal Process. (WCSP)}, 2024, pp.~1--6.
+
+\end{thebibliography}
+
+\end{document}

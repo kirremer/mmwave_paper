@@ -1,0 +1,225 @@
+{
+  "seed": 12345,
+  "hidden_dim": 128,
+  "k_train": [
+    0,
+    1,
+    2,
+    4,
+    6,
+    8
+  ],
+  "epochs": 20,
+  "episodes_per_epoch": 8192,
+  "batch_size": 64,
+  "updates_per_epoch": 128,
+  "total_updates": 2560,
+  "plan_matches_p224_ep1_5": true,
+  "cum_supervised_missing_frames": 573787,
+  "matches_p225_t2_seed12345_missing_frames": true,
+  "t2_seed12345_ref_wall_s": 1279.206093817018,
+  "t2_seed12345_ref_vram_mib": 88,
+  "cpu_checks": [
+    {
+      "name": "C0_T2_FreeRollout (ref M2RR)",
+      "total_params": 202666,
+      "trainable_params": 202666,
+      "head_zero_init_ok": true,
+      "out_shape": [
+        16,
+        17,
+        2,
+        14,
+        3
+      ],
+      "loss": {
+        "base_loss": 0.21891336143016815,
+        "pose_loss": 0.21891336143016815,
+        "total_loss": 0.21891336143016815
+      },
+      "grad_norm": 0.046237,
+      "grad_finite": true,
+      "nonzero_grad_tensors": 2,
+      "step2_grad_finite": true,
+      "step2_nonzero_grad_tensors": 12,
+      "step2_grad_norm": 0.027883,
+      "total_param_tensors": 12
+    },
+    {
+      "name": "C1_T2_TeacherForcing (tf=1.0)",
+      "total_params": 202666,
+      "trainable_params": 202666,
+      "head_zero_init_ok": true,
+      "out_shape": [
+        16,
+        17,
+        2,
+        14,
+        3
+      ],
+      "loss": {
+        "base_loss": 0.17259980738162994,
+        "pose_loss": 0.17259980738162994,
+        "total_loss": 0.17259980738162994
+      },
+      "grad_norm": 0.016631,
+      "grad_finite": true,
+      "nonzero_grad_tensors": 2,
+      "step2_grad_finite": true,
+      "step2_nonzero_grad_tensors": 12,
+      "step2_grad_norm": 0.017127,
+      "total_param_tensors": 12
+    },
+    {
+      "name": "C2_T2_SchedSamp (tf=0.5 mid)",
+      "total_params": 202666,
+      "trainable_params": 202666,
+      "head_zero_init_ok": true,
+      "out_shape": [
+        16,
+        17,
+        2,
+        14,
+        3
+      ],
+      "loss": {
+        "base_loss": 0.17675387859344482,
+        "pose_loss": 0.17675387859344482,
+        "total_loss": 0.17675387859344482
+      },
+      "grad_norm": 0.022863,
+      "grad_finite": true,
+      "nonzero_grad_tensors": 2,
+      "step2_grad_finite": true,
+      "step2_nonzero_grad_tensors": 12,
+      "step2_grad_norm": 0.028372,
+      "total_param_tensors": 12
+    },
+    {
+      "name": "D0_M2_T2 (world pose GRU)",
+      "total_params": 184234,
+      "trainable_params": 184234,
+      "head_zero_init_ok": true,
+      "out_shape": [
+        16,
+        17,
+        2,
+        14,
+        3
+      ],
+      "loss": {
+        "base_loss": 0.21891336143016815,
+        "pose_loss": 0.21891336143016815,
+        "total_loss": 0.21891336143016815
+      },
+      "grad_norm": 0.081649,
+      "grad_finite": true,
+      "nonzero_grad_tensors": 2,
+      "step2_grad_finite": true,
+      "step2_nonzero_grad_tensors": 12,
+      "step2_grad_norm": 0.072092,
+      "total_param_tensors": 12
+    },
+    {
+      "name": "D1_M2R_T2 (root+rel no vel)",
+      "total_params": 185386,
+      "trainable_params": 185386,
+      "head_zero_init_ok": true,
+      "out_shape": [
+        16,
+        17,
+        2,
+        14,
+        3
+      ],
+      "loss": {
+        "base_loss": 0.21891336143016815,
+        "pose_loss": 0.21891336143016815,
+        "total_loss": 0.21891336143016815
+      },
+      "grad_norm": 0.043737,
+      "grad_finite": true,
+      "nonzero_grad_tensors": 2,
+      "step2_grad_finite": true,
+      "step2_nonzero_grad_tensors": 12,
+      "step2_grad_norm": 0.025844,
+      "total_param_tensors": 12
+    },
+    {
+      "name": "D2_M2RR_T2 (ref M2RR)",
+      "total_params": 202666,
+      "trainable_params": 202666,
+      "head_zero_init_ok": true,
+      "out_shape": [
+        16,
+        17,
+        2,
+        14,
+        3
+      ],
+      "loss": {
+        "base_loss": 0.21891336143016815,
+        "pose_loss": 0.21891336143016815,
+        "total_loss": 0.21891336143016815
+      },
+      "grad_norm": 0.046237,
+      "grad_finite": true,
+      "nonzero_grad_tensors": 2,
+      "step2_grad_finite": true,
+      "step2_nonzero_grad_tensors": 12,
+      "step2_grad_norm": 0.027883,
+      "total_param_tensors": 12
+    },
+    {
+      "name": "D3_M2RR_NoAlign_T2",
+      "total_params": 202666,
+      "trainable_params": 202666,
+      "head_zero_init_ok": true,
+      "out_shape": [
+        16,
+        17,
+        2,
+        14,
+        3
+      ],
+      "loss": {
+        "base_loss": 0.21891336143016815,
+        "pose_loss": 0.21891336143016815,
+        "total_loss": 0.21891336143016815
+      },
+      "grad_norm": 0.046351,
+      "grad_finite": true,
+      "nonzero_grad_tensors": 2,
+      "step2_grad_finite": true,
+      "step2_nonzero_grad_tensors": 12,
+      "step2_grad_norm": 0.028086,
+      "total_param_tensors": 12
+    },
+    {
+      "name": "E1_MinStabLoss_Vel (lam=0.25)",
+      "total_params": 202666,
+      "trainable_params": 202666,
+      "head_zero_init_ok": true,
+      "out_shape": [
+        16,
+        17,
+        2,
+        14,
+        3
+      ],
+      "loss": {
+        "base_loss": 0.21891336143016815,
+        "vel_loss": 0.25425004959106445,
+        "total_loss": 0.28247588872909546
+      },
+      "grad_norm": 0.067503,
+      "grad_finite": true,
+      "nonzero_grad_tensors": 2,
+      "step2_grad_finite": true,
+      "step2_nonzero_grad_tensors": 12,
+      "step2_grad_norm": 0.051153,
+      "total_param_tensors": 12
+    }
+  ],
+  "preflight_elapsed_s": 1.69
+}

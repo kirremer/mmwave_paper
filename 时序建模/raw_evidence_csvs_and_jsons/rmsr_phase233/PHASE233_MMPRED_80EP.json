@@ -1,0 +1,35 @@
+{
+  "gst_params": 25773827,
+  "s1_params": 8006017,
+  "total_params": 33779844,
+  "epochs": 80,
+  "total_updates": 22720,
+  "train_wall_s": 889.25,
+  "peak_vram_mb": 801.44,
+  "best_epoch": 71,
+  "best_dev_k1_h14_ade10_cm": 9.3109,
+  "dev_common4starts_864win_K10": {
+    "rel16_k1_ade10_cm": 8.7453,
+    "rel16_k1_fde10_cm": 9.7955,
+    "rel16_mean10_ade10_cm": 7.6276,
+    "rel16_best10_ade10_cm": 7.3201,
+    "rel16_best10_fde10_cm": 7.1663,
+    "hiber14_rel_k1_ade10_cm": 9.3735,
+    "hiber14_rel_k1_fde10_cm": 10.5847,
+    "hiber14_rel_mean10_ade10_cm": 8.1417,
+    "hiber14_rel_best10_ade10_cm": 7.839,
+    "hiber14_rel_best10_fde10_cm": 7.6317
+  },
+  "dev_step10_6048win_K10": {
+    "rel16_k1_ade10_cm": 8.7986,
+    "rel16_k1_fde10_cm": 9.8066,
+    "rel16_mean10_ade10_cm": 7.7002,
+    "rel16_best10_ade10_cm": 7.3817,
+    "rel16_best10_fde10_cm": 7.1619,
+    "hiber14_rel_k1_ade10_cm": 9.4272,
+    "hiber14_rel_k1_fde10_cm": 10.5082,
+    "hiber14_rel_mean10_ade10_cm": 8.2142,
+    "hiber14_rel_best10_ade10_cm": 7.8954,
+    "hiber14_rel_best10_fde10_cm": 7.5956
+  }
+}

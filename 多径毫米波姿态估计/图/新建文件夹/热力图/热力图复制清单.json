@@ -1,0 +1,978 @@
+{
+  "source_archive": "F:\\desktop\\mmwave3d\\mutimmpose\\raptp\\output\\real_heatmap_20260814_v1_audit",
+  "copied_at": "2026-11-12T01:58:01",
+  "selection_rule": "included=true; open OR aluminum_foil at 1.8 m",
+  "groups": [
+    {
+      "name": "空旷",
+      "session_count": 6,
+      "sessions": [
+        {
+          "session_id": "session_20260814_000429_726",
+          "condition": "open",
+          "distance_m": "",
+          "action": "随机停走",
+          "files": [
+            {
+              "name": "selection_meta.json",
+              "bytes": 110
+            },
+            {
+              "name": "session_20260814_000429_726_horizontal_manifest.json",
+              "bytes": 0
+            },
+            {
+              "name": "session_20260814_000429_726_horizontal_packet_index.jsonl",
+              "bytes": 188241
+            },
+            {
+              "name": "session_20260814_000429_726_MMWAVE_RPI_001_horizontal_heatmap_part0000.npz",
+              "bytes": 88867
+            },
+            {
+              "name": "session_20260814_000429_726_MMWAVE_RPI_001_horizontal_heatmap_part0001.npz",
+              "bytes": 66871
+            },
+            {
+              "name": "session_20260814_000429_726_MMWAVE_RPI_001_horizontal_manifest.json",
+              "bytes": 3224
+            },
+            {
+              "name": "session_20260814_000429_726_MMWAVE_RPI_002_vertical_heatmap_part0000.npz",
+              "bytes": 87683
+            },
+            {
+              "name": "session_20260814_000429_726_MMWAVE_RPI_002_vertical_heatmap_part0001.npz",
+              "bytes": 68814
+            },
+            {
+              "name": "session_20260814_000429_726_MMWAVE_RPI_002_vertical_manifest.json",
+              "bytes": 3198
+            },
+            {
+              "name": "session_20260814_000429_726_summary.json",
+              "bytes": 1579
+            },
+            {
+              "name": "session_20260814_000429_726_vertical_packet_index.jsonl",
+              "bytes": 187443
+            }
+          ]
+        },
+        {
+          "session_id": "session_20260814_000537_257",
+          "condition": "open",
+          "distance_m": "",
+          "action": "打拳",
+          "files": [
+            {
+              "name": "session_20260814_000537_257_horizontal_packet_index.jsonl",
+              "bytes": 151048
+            },
+            {
+              "name": "session_20260814_000537_257_MMWAVE_RPI_001_horizontal_heatmap_part0000.npz",
+              "bytes": 117445
+            },
+            {
+              "name": "session_20260814_000537_257_MMWAVE_RPI_001_horizontal_heatmap_part0001.npz",
+              "bytes": 46686
+            },
+            {
+              "name": "session_20260814_000537_257_MMWAVE_RPI_001_horizontal_manifest.json",
+              "bytes": 3224
+            },
+            {
+              "name": "session_20260814_000537_257_MMWAVE_RPI_002_vertical_heatmap_part0000.npz",
+              "bytes": 113412
+            },
+            {
+              "name": "session_20260814_000537_257_MMWAVE_RPI_002_vertical_heatmap_part0001.npz",
+              "bytes": 45903
+            },
+            {
+              "name": "session_20260814_000537_257_MMWAVE_RPI_002_vertical_manifest.json",
+              "bytes": 3198
+            },
+            {
+              "name": "session_20260814_000537_257_summary.json",
+              "bytes": 1579
+            },
+            {
+              "name": "session_20260814_000537_257_vertical_packet_index.jsonl",
+              "bytes": 148777
+            }
+          ]
+        },
+        {
+          "session_id": "session_20260814_000622_076",
+          "condition": "open",
+          "distance_m": "",
+          "action": "打拳",
+          "files": [
+            {
+              "name": "session_20260814_000622_076_horizontal_packet_index.jsonl",
+              "bytes": 144827
+            },
+            {
+              "name": "session_20260814_000622_076_MMWAVE_RPI_001_horizontal_heatmap_part0000.npz",
+              "bytes": 117011
+            },
+            {
+              "name": "session_20260814_000622_076_MMWAVE_RPI_001_horizontal_heatmap_part0001.npz",
+              "bytes": 41492
+            },
+            {
+              "name": "session_20260814_000622_076_MMWAVE_RPI_001_horizontal_manifest.json",
+              "bytes": 3224
+            },
+            {
+              "name": "session_20260814_000622_076_MMWAVE_RPI_002_vertical_heatmap_part0000.npz",
+              "bytes": 115914
+            },
+            {
+              "name": "session_20260814_000622_076_MMWAVE_RPI_002_vertical_heatmap_part0001.npz",
+              "bytes": 40657
+            },
+            {
+              "name": "session_20260814_000622_076_MMWAVE_RPI_002_vertical_manifest.json",
+              "bytes": 3198
+            },
+            {
+              "name": "session_20260814_000622_076_summary.json",
+              "bytes": 1578
+            },
+            {
+              "name": "session_20260814_000622_076_vertical_packet_index.jsonl",
+              "bytes": 144639
+            }
+          ]
+        },
+        {
+          "session_id": "session_20260814_000704_766",
+          "condition": "open",
+          "distance_m": "",
+          "action": "打拳",
+          "files": [
+            {
+              "name": "session_20260814_000704_766_horizontal_packet_index.jsonl",
+              "bytes": 145940
+            },
+            {
+              "name": "session_20260814_000704_766_MMWAVE_RPI_001_horizontal_heatmap_part0000.npz",
+              "bytes": 118674
+            },
+            {
+              "name": "session_20260814_000704_766_MMWAVE_RPI_001_horizontal_heatmap_part0001.npz",
+              "bytes": 41537
+            },
+            {
+              "name": "session_20260814_000704_766_MMWAVE_RPI_001_horizontal_manifest.json",
+              "bytes": 3224
+            },
+            {
+              "name": "session_20260814_000704_766_MMWAVE_RPI_002_vertical_heatmap_part0000.npz",
+              "bytes": 118923
+            },
+            {
+              "name": "session_20260814_000704_766_MMWAVE_RPI_002_vertical_heatmap_part0001.npz",
+              "bytes": 42063
+            },
+            {
+              "name": "session_20260814_000704_766_MMWAVE_RPI_002_vertical_manifest.json",
+              "bytes": 3198
+            },
+            {
+              "name": "session_20260814_000704_766_summary.json",
+              "bytes": 1579
+            },
+            {
+              "name": "session_20260814_000704_766_vertical_packet_index.jsonl",
+              "bytes": 142471
+            }
+          ]
+        },
+        {
+          "session_id": "session_20260814_000748_544",
+          "condition": "open",
+          "distance_m": "",
+          "action": "打拳",
+          "files": [
+            {
+              "name": "session_20260814_000748_544_horizontal_packet_index.jsonl",
+              "bytes": 151239
+            },
+            {
+              "name": "session_20260814_000748_544_MMWAVE_RPI_001_horizontal_heatmap_part0000.npz",
+              "bytes": 116902
+            },
+            {
+              "name": "session_20260814_000748_544_MMWAVE_RPI_001_horizontal_heatmap_part0001.npz",
+              "bytes": 47917
+            },
+            {
+              "name": "session_20260814_000748_544_MMWAVE_RPI_001_horizontal_manifest.json",
+              "bytes": 3224
+            },
+            {
+              "name": "session_20260814_000748_544_MMWAVE_RPI_002_vertical_heatmap_part0000.npz",
+              "bytes": 117492
+            },
+            {
+              "name": "session_20260814_000748_544_MMWAVE_RPI_002_vertical_heatmap_part0001.npz",
+              "bytes": 47484
+            },
+            {
+              "name": "session_20260814_000748_544_MMWAVE_RPI_002_vertical_manifest.json",
+              "bytes": 3198
+            },
+            {
+              "name": "session_20260814_000748_544_summary.json",
+              "bytes": 1578
+            },
+            {
+              "name": "session_20260814_000748_544_vertical_packet_index.jsonl",
+              "bytes": 149541
+            }
+          ]
+        },
+        {
+          "session_id": "session_20260814_000832_810",
+          "condition": "open",
+          "distance_m": "",
+          "action": "打拳",
+          "files": [
+            {
+              "name": "session_20260814_000832_810_horizontal_packet_index.jsonl",
+              "bytes": 145004
+            },
+            {
+              "name": "session_20260814_000832_810_MMWAVE_RPI_001_horizontal_heatmap_part0000.npz",
+              "bytes": 116742
+            },
+            {
+              "name": "session_20260814_000832_810_MMWAVE_RPI_001_horizontal_heatmap_part0001.npz",
+              "bytes": 41993
+            },
+            {
+              "name": "session_20260814_000832_810_MMWAVE_RPI_001_horizontal_manifest.json",
+              "bytes": 3224
+            },
+            {
+              "name": "session_20260814_000832_810_MMWAVE_RPI_002_vertical_heatmap_part0000.npz",
+              "bytes": 116871
+            },
+            {
+              "name": "session_20260814_000832_810_MMWAVE_RPI_002_vertical_heatmap_part0001.npz",
+              "bytes": 42739
+            },
+            {
+              "name": "session_20260814_000832_810_MMWAVE_RPI_002_vertical_manifest.json",
+              "bytes": 3198
+            },
+            {
+              "name": "session_20260814_000832_810_summary.json",
+              "bytes": 1579
+            },
+            {
+              "name": "session_20260814_000832_810_vertical_packet_index.jsonl",
+              "bytes": 142397
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "铝箔1.8m",
+      "session_count": 15,
+      "sessions": [
+        {
+          "session_id": "session_20260814_001109_547",
+          "condition": "aluminum_foil",
+          "distance_m": "1.8",
+          "action": "站到坐",
+          "files": [
+            {
+              "name": "session_20260814_001109_547_horizontal_packet_index.jsonl",
+              "bytes": 154312
+            },
+            {
+              "name": "session_20260814_001109_547_MMWAVE_RPI_001_horizontal_heatmap_part0000.npz",
+              "bytes": 140630
+            },
+            {
+              "name": "session_20260814_001109_547_MMWAVE_RPI_001_horizontal_heatmap_part0001.npz",
+              "bytes": 61963
+            },
+            {
+              "name": "session_20260814_001109_547_MMWAVE_RPI_001_horizontal_manifest.json",
+              "bytes": 3224
+            },
+            {
+              "name": "session_20260814_001109_547_MMWAVE_RPI_002_vertical_heatmap_part0000.npz",
+              "bytes": 149964
+            },
+            {
+              "name": "session_20260814_001109_547_MMWAVE_RPI_002_vertical_heatmap_part0001.npz",
+              "bytes": 68428
+            },
+            {
+              "name": "session_20260814_001109_547_MMWAVE_RPI_002_vertical_manifest.json",
+              "bytes": 3198
+            },
+            {
+              "name": "session_20260814_001109_547_summary.json",
+              "bytes": 1579
+            },
+            {
+              "name": "session_20260814_001109_547_vertical_packet_index.jsonl",
+              "bytes": 154496
+            }
+          ]
+        },
+        {
+          "session_id": "session_20260814_001155_760",
+          "condition": "aluminum_foil",
+          "distance_m": "1.8",
+          "action": "站到坐",
+          "files": [
+            {
+              "name": "session_20260814_001155_760_horizontal_packet_index.jsonl",
+              "bytes": 149643
+            },
+            {
+              "name": "session_20260814_001155_760_MMWAVE_RPI_001_horizontal_heatmap_part0000.npz",
+              "bytes": 150673
+            },
+            {
+              "name": "session_20260814_001155_760_MMWAVE_RPI_001_horizontal_heatmap_part0001.npz",
+              "bytes": 53943
+            },
+            {
+              "name": "session_20260814_001155_760_MMWAVE_RPI_001_horizontal_manifest.json",
+              "bytes": 3224
+            },
+            {
+              "name": "session_20260814_001155_760_MMWAVE_RPI_002_vertical_heatmap_part0000.npz",
+              "bytes": 163363
+            },
+            {
+              "name": "session_20260814_001155_760_MMWAVE_RPI_002_vertical_heatmap_part0001.npz",
+              "bytes": 58925
+            },
+            {
+              "name": "session_20260814_001155_760_MMWAVE_RPI_002_vertical_manifest.json",
+              "bytes": 3198
+            },
+            {
+              "name": "session_20260814_001155_760_summary.json",
+              "bytes": 1579
+            },
+            {
+              "name": "session_20260814_001155_760_vertical_packet_index.jsonl",
+              "bytes": 148646
+            }
+          ]
+        },
+        {
+          "session_id": "session_20260814_001239_329",
+          "condition": "aluminum_foil",
+          "distance_m": "1.8",
+          "action": "站到坐",
+          "files": [
+            {
+              "name": "session_20260814_001239_329_horizontal_packet_index.jsonl",
+              "bytes": 145069
+            },
+            {
+              "name": "session_20260814_001239_329_MMWAVE_RPI_001_horizontal_heatmap_part0000.npz",
+              "bytes": 141939
+            },
+            {
+              "name": "session_20260814_001239_329_MMWAVE_RPI_001_horizontal_heatmap_part0001.npz",
+              "bytes": 49708
+            },
+            {
+              "name": "session_20260814_001239_329_MMWAVE_RPI_001_horizontal_manifest.json",
+              "bytes": 3224
+            },
+            {
+              "name": "session_20260814_001239_329_MMWAVE_RPI_002_vertical_heatmap_part0000.npz",
+              "bytes": 157426
+            },
+            {
+              "name": "session_20260814_001239_329_MMWAVE_RPI_002_vertical_heatmap_part0001.npz",
+              "bytes": 53596
+            },
+            {
+              "name": "session_20260814_001239_329_MMWAVE_RPI_002_vertical_manifest.json",
+              "bytes": 3198
+            },
+            {
+              "name": "session_20260814_001239_329_summary.json",
+              "bytes": 1579
+            },
+            {
+              "name": "session_20260814_001239_329_vertical_packet_index.jsonl",
+              "bytes": 144380
+            }
+          ]
+        },
+        {
+          "session_id": "session_20260814_001346_751",
+          "condition": "aluminum_foil",
+          "distance_m": "1.8",
+          "action": "前后走",
+          "files": [
+            {
+              "name": "session_20260814_001346_751_horizontal_packet_index.jsonl",
+              "bytes": 279195
+            },
+            {
+              "name": "session_20260814_001346_751_MMWAVE_RPI_001_horizontal_heatmap_part0000.npz",
+              "bytes": 159717
+            },
+            {
+              "name": "session_20260814_001346_751_MMWAVE_RPI_001_horizontal_heatmap_part0001.npz",
+              "bytes": 160000
+            },
+            {
+              "name": "session_20260814_001346_751_MMWAVE_RPI_001_horizontal_heatmap_part0002.npz",
+              "bytes": 82299
+            },
+            {
+              "name": "session_20260814_001346_751_MMWAVE_RPI_001_horizontal_manifest.json",
+              "bytes": 3679
+            },
+            {
+              "name": "session_20260814_001346_751_MMWAVE_RPI_002_vertical_heatmap_part0000.npz",
+              "bytes": 167473
+            },
+            {
+              "name": "session_20260814_001346_751_MMWAVE_RPI_002_vertical_heatmap_part0001.npz",
+              "bytes": 169613
+            },
+            {
+              "name": "session_20260814_001346_751_MMWAVE_RPI_002_vertical_heatmap_part0002.npz",
+              "bytes": 86496
+            },
+            {
+              "name": "session_20260814_001346_751_MMWAVE_RPI_002_vertical_manifest.json",
+              "bytes": 3645
+            },
+            {
+              "name": "session_20260814_001346_751_summary.json",
+              "bytes": 1579
+            },
+            {
+              "name": "session_20260814_001346_751_vertical_packet_index.jsonl",
+              "bytes": 277594
+            }
+          ]
+        },
+        {
+          "session_id": "session_20260814_001614_311",
+          "condition": "aluminum_foil",
+          "distance_m": "1.8",
+          "action": "前后走",
+          "files": [
+            {
+              "name": "session_20260814_001614_311_horizontal_packet_index.jsonl",
+              "bytes": 146232
+            },
+            {
+              "name": "session_20260814_001614_311_MMWAVE_RPI_001_horizontal_heatmap_part0000.npz",
+              "bytes": 161203
+            },
+            {
+              "name": "session_20260814_001614_311_MMWAVE_RPI_001_horizontal_heatmap_part0001.npz",
+              "bytes": 58285
+            },
+            {
+              "name": "session_20260814_001614_311_MMWAVE_RPI_001_horizontal_manifest.json",
+              "bytes": 3224
+            },
+            {
+              "name": "session_20260814_001614_311_MMWAVE_RPI_002_vertical_heatmap_part0000.npz",
+              "bytes": 174173
+            },
+            {
+              "name": "session_20260814_001614_311_MMWAVE_RPI_002_vertical_heatmap_part0001.npz",
+              "bytes": 62666
+            },
+            {
+              "name": "session_20260814_001614_311_MMWAVE_RPI_002_vertical_manifest.json",
+              "bytes": 3198
+            },
+            {
+              "name": "session_20260814_001614_311_summary.json",
+              "bytes": 1579
+            },
+            {
+              "name": "session_20260814_001614_311_vertical_packet_index.jsonl",
+              "bytes": 144749
+            }
+          ]
+        },
+        {
+          "session_id": "session_20260814_001657_229",
+          "condition": "aluminum_foil",
+          "distance_m": "1.8",
+          "action": "前后走",
+          "files": [
+            {
+              "name": "session_20260814_001657_229_horizontal_packet_index.jsonl",
+              "bytes": 147876
+            },
+            {
+              "name": "session_20260814_001657_229_MMWAVE_RPI_001_horizontal_heatmap_part0000.npz",
+              "bytes": 161658
+            },
+            {
+              "name": "session_20260814_001657_229_MMWAVE_RPI_001_horizontal_heatmap_part0001.npz",
+              "bytes": 60576
+            },
+            {
+              "name": "session_20260814_001657_229_MMWAVE_RPI_001_horizontal_manifest.json",
+              "bytes": 3224
+            },
+            {
+              "name": "session_20260814_001657_229_MMWAVE_RPI_002_vertical_heatmap_part0000.npz",
+              "bytes": 173824
+            },
+            {
+              "name": "session_20260814_001657_229_MMWAVE_RPI_002_vertical_heatmap_part0001.npz",
+              "bytes": 63703
+            },
+            {
+              "name": "session_20260814_001657_229_MMWAVE_RPI_002_vertical_manifest.json",
+              "bytes": 3198
+            },
+            {
+              "name": "session_20260814_001657_229_summary.json",
+              "bytes": 1579
+            },
+            {
+              "name": "session_20260814_001657_229_vertical_packet_index.jsonl",
+              "bytes": 146891
+            }
+          ]
+        },
+        {
+          "session_id": "session_20260814_001740_419",
+          "condition": "aluminum_foil",
+          "distance_m": "1.8",
+          "action": "前后走",
+          "files": [
+            {
+              "name": "session_20260814_001740_419_horizontal_packet_index.jsonl",
+              "bytes": 143921
+            },
+            {
+              "name": "session_20260814_001740_419_MMWAVE_RPI_001_horizontal_heatmap_part0000.npz",
+              "bytes": 161720
+            },
+            {
+              "name": "session_20260814_001740_419_MMWAVE_RPI_001_horizontal_heatmap_part0001.npz",
+              "bytes": 50999
+            },
+            {
+              "name": "session_20260814_001740_419_MMWAVE_RPI_001_horizontal_manifest.json",
+              "bytes": 3224
+            },
+            {
+              "name": "session_20260814_001740_419_MMWAVE_RPI_002_vertical_heatmap_part0000.npz",
+              "bytes": 171219
+            },
+            {
+              "name": "session_20260814_001740_419_MMWAVE_RPI_002_vertical_heatmap_part0001.npz",
+              "bytes": 55931
+            },
+            {
+              "name": "session_20260814_001740_419_MMWAVE_RPI_002_vertical_manifest.json",
+              "bytes": 3198
+            },
+            {
+              "name": "session_20260814_001740_419_summary.json",
+              "bytes": 1579
+            },
+            {
+              "name": "session_20260814_001740_419_vertical_packet_index.jsonl",
+              "bytes": 143753
+            }
+          ]
+        },
+        {
+          "session_id": "session_20260814_001833_371",
+          "condition": "aluminum_foil",
+          "distance_m": "1.8",
+          "action": "随机停走",
+          "files": [
+            {
+              "name": "session_20260814_001833_371_horizontal_packet_index.jsonl",
+              "bytes": 151835
+            },
+            {
+              "name": "session_20260814_001833_371_MMWAVE_RPI_001_horizontal_heatmap_part0000.npz",
+              "bytes": 159237
+            },
+            {
+              "name": "session_20260814_001833_371_MMWAVE_RPI_001_horizontal_heatmap_part0001.npz",
+              "bytes": 67032
+            },
+            {
+              "name": "session_20260814_001833_371_MMWAVE_RPI_001_horizontal_manifest.json",
+              "bytes": 3224
+            },
+            {
+              "name": "session_20260814_001833_371_MMWAVE_RPI_002_vertical_heatmap_part0000.npz",
+              "bytes": 162906
+            },
+            {
+              "name": "session_20260814_001833_371_MMWAVE_RPI_002_vertical_heatmap_part0001.npz",
+              "bytes": 70861
+            },
+            {
+              "name": "session_20260814_001833_371_MMWAVE_RPI_002_vertical_manifest.json",
+              "bytes": 3198
+            },
+            {
+              "name": "session_20260814_001833_371_summary.json",
+              "bytes": 1579
+            },
+            {
+              "name": "session_20260814_001833_371_vertical_packet_index.jsonl",
+              "bytes": 150995
+            }
+          ]
+        },
+        {
+          "session_id": "session_20260814_001917_904",
+          "condition": "aluminum_foil",
+          "distance_m": "1.8",
+          "action": "随机停走",
+          "files": [
+            {
+              "name": "session_20260814_001917_904_horizontal_packet_index.jsonl",
+              "bytes": 142249
+            },
+            {
+              "name": "session_20260814_001917_904_MMWAVE_RPI_001_horizontal_heatmap_part0000.npz",
+              "bytes": 158097
+            },
+            {
+              "name": "session_20260814_001917_904_MMWAVE_RPI_001_horizontal_heatmap_part0001.npz",
+              "bytes": 48257
+            },
+            {
+              "name": "session_20260814_001917_904_MMWAVE_RPI_001_horizontal_manifest.json",
+              "bytes": 3224
+            },
+            {
+              "name": "session_20260814_001917_904_MMWAVE_RPI_002_vertical_heatmap_part0000.npz",
+              "bytes": 163447
+            },
+            {
+              "name": "session_20260814_001917_904_MMWAVE_RPI_002_vertical_heatmap_part0001.npz",
+              "bytes": 50999
+            },
+            {
+              "name": "session_20260814_001917_904_MMWAVE_RPI_002_vertical_manifest.json",
+              "bytes": 3198
+            },
+            {
+              "name": "session_20260814_001917_904_summary.json",
+              "bytes": 1579
+            },
+            {
+              "name": "session_20260814_001917_904_vertical_packet_index.jsonl",
+              "bytes": 140715
+            }
+          ]
+        },
+        {
+          "session_id": "session_20260814_002002_635",
+          "condition": "aluminum_foil",
+          "distance_m": "1.8",
+          "action": "随机停走",
+          "files": [
+            {
+              "name": "session_20260814_002002_635_horizontal_packet_index.jsonl",
+              "bytes": 143205
+            },
+            {
+              "name": "session_20260814_002002_635_MMWAVE_RPI_001_horizontal_heatmap_part0000.npz",
+              "bytes": 158013
+            },
+            {
+              "name": "session_20260814_002002_635_MMWAVE_RPI_001_horizontal_heatmap_part0001.npz",
+              "bytes": 55383
+            },
+            {
+              "name": "session_20260814_002002_635_MMWAVE_RPI_001_horizontal_manifest.json",
+              "bytes": 3224
+            },
+            {
+              "name": "session_20260814_002002_635_MMWAVE_RPI_002_vertical_heatmap_part0000.npz",
+              "bytes": 157727
+            },
+            {
+              "name": "session_20260814_002002_635_MMWAVE_RPI_002_vertical_heatmap_part0001.npz",
+              "bytes": 53102
+            },
+            {
+              "name": "session_20260814_002002_635_MMWAVE_RPI_002_vertical_manifest.json",
+              "bytes": 3198
+            },
+            {
+              "name": "session_20260814_002002_635_summary.json",
+              "bytes": 1579
+            },
+            {
+              "name": "session_20260814_002002_635_vertical_packet_index.jsonl",
+              "bytes": 142806
+            }
+          ]
+        },
+        {
+          "session_id": "session_20260814_002045_278",
+          "condition": "aluminum_foil",
+          "distance_m": "1.8",
+          "action": "随机停走",
+          "files": [
+            {
+              "name": "session_20260814_002045_278_horizontal_packet_index.jsonl",
+              "bytes": 227885
+            },
+            {
+              "name": "session_20260814_002045_278_MMWAVE_RPI_001_horizontal_heatmap_part0000.npz",
+              "bytes": 137750
+            },
+            {
+              "name": "session_20260814_002045_278_MMWAVE_RPI_001_horizontal_heatmap_part0001.npz",
+              "bytes": 155958
+            },
+            {
+              "name": "session_20260814_002045_278_MMWAVE_RPI_001_horizontal_heatmap_part0002.npz",
+              "bytes": 18756
+            },
+            {
+              "name": "session_20260814_002045_278_MMWAVE_RPI_001_horizontal_manifest.json",
+              "bytes": 3679
+            },
+            {
+              "name": "session_20260814_002045_278_MMWAVE_RPI_002_vertical_heatmap_part0000.npz",
+              "bytes": 139458
+            },
+            {
+              "name": "session_20260814_002045_278_MMWAVE_RPI_002_vertical_heatmap_part0001.npz",
+              "bytes": 158723
+            },
+            {
+              "name": "session_20260814_002045_278_MMWAVE_RPI_002_vertical_heatmap_part0002.npz",
+              "bytes": 19999
+            },
+            {
+              "name": "session_20260814_002045_278_MMWAVE_RPI_002_vertical_manifest.json",
+              "bytes": 3645
+            },
+            {
+              "name": "session_20260814_002045_278_summary.json",
+              "bytes": 1579
+            },
+            {
+              "name": "session_20260814_002045_278_vertical_packet_index.jsonl",
+              "bytes": 225068
+            }
+          ]
+        },
+        {
+          "session_id": "session_20260814_002147_570",
+          "condition": "aluminum_foil",
+          "distance_m": "1.8",
+          "action": "随机停走",
+          "files": [
+            {
+              "name": "session_20260814_002147_570_horizontal_packet_index.jsonl",
+              "bytes": 188591
+            },
+            {
+              "name": "session_20260814_002147_570_MMWAVE_RPI_001_horizontal_heatmap_part0000.npz",
+              "bytes": 163144
+            },
+            {
+              "name": "session_20260814_002147_570_MMWAVE_RPI_001_horizontal_heatmap_part0001.npz",
+              "bytes": 114855
+            },
+            {
+              "name": "session_20260814_002147_570_MMWAVE_RPI_001_horizontal_manifest.json",
+              "bytes": 3224
+            },
+            {
+              "name": "session_20260814_002147_570_MMWAVE_RPI_002_vertical_heatmap_part0000.npz",
+              "bytes": 165281
+            },
+            {
+              "name": "session_20260814_002147_570_MMWAVE_RPI_002_vertical_heatmap_part0001.npz",
+              "bytes": 128371
+            },
+            {
+              "name": "session_20260814_002147_570_MMWAVE_RPI_002_vertical_manifest.json",
+              "bytes": 3198
+            },
+            {
+              "name": "session_20260814_002147_570_summary.json",
+              "bytes": 1579
+            },
+            {
+              "name": "session_20260814_002147_570_vertical_packet_index.jsonl",
+              "bytes": 186600
+            }
+          ]
+        },
+        {
+          "session_id": "session_20260814_002256_965",
+          "condition": "aluminum_foil",
+          "distance_m": "1.8",
+          "action": "随机停走",
+          "files": [
+            {
+              "name": "session_20260814_002256_965_horizontal_packet_index.jsonl",
+              "bytes": 141979
+            },
+            {
+              "name": "session_20260814_002256_965_MMWAVE_RPI_001_horizontal_heatmap_part0000.npz",
+              "bytes": 145281
+            },
+            {
+              "name": "session_20260814_002256_965_MMWAVE_RPI_001_horizontal_heatmap_part0001.npz",
+              "bytes": 45550
+            },
+            {
+              "name": "session_20260814_002256_965_MMWAVE_RPI_001_horizontal_manifest.json",
+              "bytes": 3224
+            },
+            {
+              "name": "session_20260814_002256_965_MMWAVE_RPI_002_vertical_heatmap_part0000.npz",
+              "bytes": 139759
+            },
+            {
+              "name": "session_20260814_002256_965_MMWAVE_RPI_002_vertical_heatmap_part0001.npz",
+              "bytes": 44648
+            },
+            {
+              "name": "session_20260814_002256_965_MMWAVE_RPI_002_vertical_manifest.json",
+              "bytes": 3198
+            },
+            {
+              "name": "session_20260814_002256_965_summary.json",
+              "bytes": 1579
+            },
+            {
+              "name": "session_20260814_002256_965_vertical_packet_index.jsonl",
+              "bytes": 140855
+            }
+          ]
+        },
+        {
+          "session_id": "session_20260814_002338_806",
+          "condition": "aluminum_foil",
+          "distance_m": "1.8",
+          "action": "随机停走",
+          "files": [
+            {
+              "name": "session_20260814_002338_806_horizontal_packet_index.jsonl",
+              "bytes": 188201
+            },
+            {
+              "name": "session_20260814_002338_806_MMWAVE_RPI_001_horizontal_heatmap_part0000.npz",
+              "bytes": 145932
+            },
+            {
+              "name": "session_20260814_002338_806_MMWAVE_RPI_001_horizontal_heatmap_part0001.npz",
+              "bytes": 104858
+            },
+            {
+              "name": "session_20260814_002338_806_MMWAVE_RPI_001_horizontal_manifest.json",
+              "bytes": 3224
+            },
+            {
+              "name": "session_20260814_002338_806_MMWAVE_RPI_002_vertical_heatmap_part0000.npz",
+              "bytes": 144016
+            },
+            {
+              "name": "session_20260814_002338_806_MMWAVE_RPI_002_vertical_heatmap_part0001.npz",
+              "bytes": 104816
+            },
+            {
+              "name": "session_20260814_002338_806_MMWAVE_RPI_002_vertical_manifest.json",
+              "bytes": 3198
+            },
+            {
+              "name": "session_20260814_002338_806_summary.json",
+              "bytes": 1579
+            },
+            {
+              "name": "session_20260814_002338_806_vertical_packet_index.jsonl",
+              "bytes": 186826
+            }
+          ]
+        },
+        {
+          "session_id": "session_20260814_002431_365",
+          "condition": "aluminum_foil",
+          "distance_m": "1.8",
+          "action": "随机停走",
+          "files": [
+            {
+              "name": "session_20260814_002431_365_horizontal_packet_index.jsonl",
+              "bytes": 218377
+            },
+            {
+              "name": "session_20260814_002431_365_MMWAVE_RPI_001_horizontal_heatmap_part0000.npz",
+              "bytes": 141475
+            },
+            {
+              "name": "session_20260814_002431_365_MMWAVE_RPI_001_horizontal_heatmap_part0001.npz",
+              "bytes": 141882
+            },
+            {
+              "name": "session_20260814_002431_365_MMWAVE_RPI_001_horizontal_heatmap_part0002.npz",
+              "bytes": 2555
+            },
+            {
+              "name": "session_20260814_002431_365_MMWAVE_RPI_001_horizontal_manifest.json",
+              "bytes": 3679
+            },
+            {
+              "name": "session_20260814_002431_365_MMWAVE_RPI_002_vertical_heatmap_part0000.npz",
+              "bytes": 138700
+            },
+            {
+              "name": "session_20260814_002431_365_MMWAVE_RPI_002_vertical_heatmap_part0001.npz",
+              "bytes": 139136
+            },
+            {
+              "name": "session_20260814_002431_365_MMWAVE_RPI_002_vertical_heatmap_part0002.npz",
+              "bytes": 2484
+            },
+            {
+              "name": "session_20260814_002431_365_MMWAVE_RPI_002_vertical_manifest.json",
+              "bytes": 3645
+            },
+            {
+              "name": "session_20260814_002431_365_summary.json",
+              "bytes": 1579
+            },
+            {
+              "name": "session_20260814_002431_365_vertical_packet_index.jsonl",
+              "bytes": 216725
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "total_files": 197,
+  "total_bytes": 16432724,
+  "total_mib": 15.67
+}

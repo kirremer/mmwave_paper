@@ -1,0 +1,35 @@
+{
+  "format": "uart_raw_plus_chunked_npz_heatmap_points_v2",
+  "note": "UART raw packets are stored once in *_uart_packets.bin; *_packet_index.jsonl maps frames to byte offsets. NPZ files are parsed TLV4 I/Q and TLV1 points.",
+  "session": "session_20260814_002045_278",
+  "deviceSn": "MMWAVE_RPI_001",
+  "view": "horizontal",
+  "configFile": "/home/pi/radar/radarconfig/1443config_heatmap_tlv4only_10hz.cfg",
+  "config_sha256": "c0ec4bce91e7a00fb3d64728c4bbeeedce9a35a8ff060698a9ec5b4cc00ec3be",
+  "config_text": "% ***************************************************************\n% Created for SDK ver:01.02\n% Created using Visualizer ver:2.0.0.2\n% Frequency:77\n% Platform:xWR14xx\n% Scene Classifier:best_range_res\n% Azimuth Resolution(deg):15 + Elevation\n% Range Resolution(m):0.047\n% Maximum unambiguous Range(m):2.41\n% Maximum Radial Velocity(m/s):1\n% Radial velocity resolution(m/s):0.13\n% Frame Duration(msec):50\n% Range Detection Threshold (dB):15\n% Range Peak Grouping:disabled\n% Doppler Peak Grouping:disabled\n% Static clutter removal:enabled\n% ***************************************************************\nsensorStop\nflushCfg\ndfeDataOutputMode 1\nchannelCfg 15 7 0\nadcCfg 2 1\nadcbufCfg 0 1 0 1\nprofileCfg 0 77 284 7 40 0 0 100 1 64 2000 0 0 30\nchirpCfg 0 0 0 0 0 0 0 1\nchirpCfg 1 1 0 0 0 0 0 4\nchirpCfg 2 2 0 0 0 0 0 2\nframeCfg 0 2 16 0 100 1 0\nlowPower 0 0\nguiMonitor 0 0 0 1 0 1\ncfarCfg 0 2 8 4 3 0 1195\npeakGrouping 1 0 0 1 56\nmultiObjBeamForming 1 0.5\nclutterRemoval 1\ncalibDcRangeSig 0 -5 8 256\ncompRangeBiasAndRxChanPhase 0.0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0\nmeasureRangeBiasAndRxChanPhase 0 1.5 0.2\nCQRxSatMonitor 0 3 4 99 0\nCQSigImgMonitor 0 31 4\nanalogMonitor 1 1\nsensorStart\n",
+  "uart_packets_bin": "/home/pi/radar/heatmap_sessions/session_20260814_002045_278_horizontal_uart_packets.bin",
+  "packet_index_jsonl": "/home/pi/radar/heatmap_sessions/session_20260814_002045_278_horizontal_packet_index.jsonl",
+  "heatmap_files": [
+    "/home/pi/radar/heatmap_sessions/session_20260814_002045_278_MMWAVE_RPI_001_horizontal_heatmap_part0000.npz",
+    "/home/pi/radar/heatmap_sessions/session_20260814_002045_278_MMWAVE_RPI_001_horizontal_heatmap_part0001.npz",
+    "/home/pi/radar/heatmap_sessions/session_20260814_002045_278_MMWAVE_RPI_001_horizontal_heatmap_part0002.npz"
+  ],
+  "points_files": [
+    "/home/pi/radar/heatmap_sessions/session_20260814_002045_278_MMWAVE_RPI_001_horizontal_points_part0000.npz",
+    "/home/pi/radar/heatmap_sessions/session_20260814_002045_278_MMWAVE_RPI_001_horizontal_points_part0001.npz",
+    "/home/pi/radar/heatmap_sessions/session_20260814_002045_278_MMWAVE_RPI_001_horizontal_points_part0002.npz"
+  ],
+  "files": [
+    "/home/pi/radar/heatmap_sessions/session_20260814_002045_278_MMWAVE_RPI_001_horizontal_heatmap_part0000.npz",
+    "/home/pi/radar/heatmap_sessions/session_20260814_002045_278_MMWAVE_RPI_001_horizontal_heatmap_part0001.npz",
+    "/home/pi/radar/heatmap_sessions/session_20260814_002045_278_MMWAVE_RPI_001_horizontal_heatmap_part0002.npz",
+    "/home/pi/radar/heatmap_sessions/session_20260814_002045_278_MMWAVE_RPI_001_horizontal_points_part0000.npz",
+    "/home/pi/radar/heatmap_sessions/session_20260814_002045_278_MMWAVE_RPI_001_horizontal_points_part0001.npz",
+    "/home/pi/radar/heatmap_sessions/session_20260814_002045_278_MMWAVE_RPI_001_horizontal_points_part0002.npz",
+    "/home/pi/radar/heatmap_sessions/session_20260814_002045_278_horizontal_uart_packets.bin",
+    "/home/pi/radar/heatmap_sessions/session_20260814_002045_278_horizontal_packet_index.jsonl"
+  ],
+  "frames_written": 539,
+  "raw_bytes_written": 1155616,
+  "final": true
+}

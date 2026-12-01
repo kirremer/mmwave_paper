@@ -1,0 +1,131 @@
+{
+  "n_figures": 9,
+  "tsne_meta": {
+    "n_samples": 3838,
+    "input_dim": 128,
+    "pca_dim": 50,
+    "perplexity": 30.0,
+    "n_iter": 1000,
+    "final_kl_divergence": 1.16179,
+    "wall_s": 7.74
+  },
+  "hiber_success_info": [
+    13,
+    40,
+    46,
+    6,
+    7.5363993644714355,
+    61.388427734375,
+    141.2311248779297,
+    219.0721435546875,
+    79.84269714355469
+  ],
+  "hiber_failure_info": [
+    1,
+    491,
+    501,
+    10,
+    6.475533545017242,
+    167.00311279296875,
+    163.41360473632812,
+    216.8491973876953,
+    -3.589508056640625
+  ],
+  "mmfi_success_info": [
+    126,
+    "E03_S24_A19",
+    65,
+    75,
+    15.26976490020752,
+    43.49030303955078,
+    28.22053813934326
+  ],
+  "figures": [
+    {
+      "figure_id": "fig1_overview",
+      "png": "audits/phase245/figures/fig1_overview.png",
+      "svg": "audits/phase245/figures/fig1_overview.svg",
+      "description": "Problem taxonomy and exact verified M2-RR single-head decoupled architecture.",
+      "data_sources": [
+        "rmsr/phase2/m2_rr.py",
+        "rmsr/phase2/motion_encoder.py"
+      ]
+    },
+    {
+      "figure_id": "fig2_query_alignment",
+      "png": "audits/phase245/figures/fig2_query_alignment.png",
+      "svg": "audits/phase245/figures/fig2_query_alignment.svg",
+      "description": "Query permutation sensitivity curves (p_swap 0%-50%) and real HIBER stream jump trace.",
+      "data_sources": [
+        "audits/phase245/PHASE245_QUERY_PERMUTATION_RESULTS.csv",
+        "audits/phase245/cache/viz_bundle.pt"
+      ]
+    },
+    {
+      "figure_id": "fig3_motion_stratification",
+      "png": "audits/phase245/figures/fig3_motion_stratification.png",
+      "svg": "audits/phase245/figures/fig3_motion_stratification.svg",
+      "description": "Offline GT Root Speed and GT Local Joint Speed tertile stratification across D0/D1/D2.",
+      "data_sources": [
+        "audits/phase245/PHASE245_MOTION_STRATIFICATION.csv"
+      ]
+    },
+    {
+      "figure_id": "fig4_long_horizon_drift",
+      "png": "audits/phase245/figures/fig4_long_horizon_drift.png",
+      "svg": "audits/phase245/figures/fig4_long_horizon_drift.svg",
+      "description": "Stepwise MPJPE curve across k=12 missing steps + recovery comparing Free Rollout vs TF/SS/Short-k.",
+      "data_sources": [
+        "audits/phase245/PHASE245_STEPWISE_CONSOLIDATION.csv"
+      ]
+    },
+    {
+      "figure_id": "fig5_missing_rate_curves",
+      "png": "audits/phase245/figures/fig5_missing_rate_curves.png",
+      "svg": "audits/phase245/figures/fig5_missing_rate_curves.svg",
+      "description": "0%-80% Missing-Rate degradation curves across HIBER Pose/Raw R1 and MM-Fi RawPointCloudDropout.",
+      "data_sources": [
+        "audits/phase245/PHASE245_MISSING_RATE_RESULTS.csv"
+      ]
+    },
+    {
+      "figure_id": "fig6_ablation_and_efficiency",
+      "png": "audits/phase245/figures/fig6_ablation_and_efficiency.png",
+      "svg": "audits/phase245/figures/fig6_ablation_and_efficiency.svg",
+      "description": "Unified ablation delta forest plot with 10k bootstrap 95% CIs and latency-accuracy Pareto.",
+      "data_sources": [
+        "audits/phase245/PHASE245_ABLATION_RESULTS.csv",
+        "audits/phase245/PHASE245_ABLATION_BOOTSTRAP.json",
+        "audits/phase233/PHASE233_EFFICIENCY_BENCHMARK.csv",
+        "audits/phase233/PHASE233_MMPRED_80EP.json"
+      ]
+    },
+    {
+      "figure_id": "fig7_3d_pose_and_trajectory",
+      "png": "audits/phase245/figures/fig7_3d_pose_and_trajectory.png",
+      "svg": "audits/phase245/figures/fig7_3d_pose_and_trajectory.svg",
+      "description": "Authentic 3D skeleton recoveries (HIBER success + challenging drift case + MM-Fi RawPC) and 200f continuous Root trajectory.",
+      "data_sources": [
+        "audits/phase245/cache/viz_bundle.pt"
+      ]
+    },
+    {
+      "figure_id": "fig8_hidden_state_tsne",
+      "png": "audits/phase245/figures/fig8_hidden_state_tsne.png",
+      "svg": "audits/phase245/figures/fig8_hidden_state_tsne.svg",
+      "description": "Exact PyTorch Van der Maaten t-SNE of n=3838 real 128-d M2-RR GRU hidden states.",
+      "data_sources": [
+        "audits/phase245/cache/viz_bundle.pt"
+      ]
+    },
+    {
+      "figure_id": "fig9_raw_sensor_diagnosis",
+      "png": "audits/phase245/figures/fig9_raw_sensor_diagnosis.png",
+      "svg": "audits/phase245/figures/fig9_raw_sensor_diagnosis.svg",
+      "description": "Diagnosis of real sensor coupling: Missing recovery vs corrupted Reappearance_1 spikes on HIBER R1 and MM-Fi PT.",
+      "data_sources": [
+        "audits/phase245/PHASE245_MISSING_RATE_RESULTS.csv"
+      ]
+    }
+  ]
+}

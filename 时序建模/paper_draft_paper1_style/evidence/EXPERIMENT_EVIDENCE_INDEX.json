@@ -1,0 +1,52 @@
+{
+  "paper_short_name": "RMSR",
+  "frozen_baseline_commit": "680f59e657d2847c7ebf5d84c48d9e9deaf79586",
+  "phase243_ablation_commit": "727cd8c",
+  "core_innovations": [
+    "1. Observation-Aware Causal Motion State Encoding (Q-B1 + causal Hungarian slot align + ObservationAwareMotionEncoder)",
+    "2. Global-Translation and Local-Skeleton Decoupled Causal Recursive Recovery (M2-RR: 95-d input decoupling + shared GRUCell(95,128) + single zero-init Linear(128,42) + 0.5*tanh + missing-step zero-vel sentinel)",
+    "3. Free Autoregressive Rollout Learning for Long-Horizon Observation Missing (TRAIN_K={0,1,2,4,6,8} + closed-loop Free Rollout + frame_set_permutation_loss)"
+  ],
+  "excluded_from_paper_scope": [
+    "M3 / U3 / R5 / EMA Teacher / GhostMix / AMASS / uncertainty-driven reliability head",
+    "E1 / E2 new model extensions",
+    "mRI 4 test subjects {11, 13, 15, 17} GT (STRICTLY SEALED)"
+  ],
+  "verified_sources": {
+    "architecture_audit": "output/rmsr_phase243/evidence/PHASE243_ARCHITECTURE_AUDIT.md",
+    "hiber_multi_val": "output/rmsr_phase234/PHASE234_HIBER_MULTI_FINAL.csv",
+    "hiber_multi_bootstrap": "output/rmsr_phase234/PHASE234_HIBER_VAL_MULTI_BOOTSTRAP.json",
+    "hiber_walk_val": "output/rmsr_phase234/PHASE234_HIBER_WALK_FINAL.csv",
+    "mmfi_test": "output/rmsr_phase234/PHASE234_MMFI_TEST_FINAL.csv",
+    "mmfi_test_json": "output/rmsr_phase234/PHASE234_MMFI_TEST_RESULTS.json",
+    "efficiency_mmfi": "output/rmsr_phase233/PHASE233_EFFICIENCY_BENCHMARK.csv",
+    "efficiency_and_resources_p243": "output/rmsr_phase243/evidence/PHASE243_RESOURCES.csv",
+    "ablation_c": "output/rmsr_phase243/evidence/PHASE243_C_FINAL_RESULTS.md",
+    "ablation_d": "output/rmsr_phase243/evidence/PHASE243_D_FINAL_RESULTS.md",
+    "stepwise_p243": "output/rmsr_phase243/evidence/PHASE243_STEPWISE_ERRORS.csv",
+    "stability_diag_p243": "output/rmsr_phase243/evidence/PHASE243_E_STABILITY_DIAGNOSIS.md",
+    "natural_streams_p240": "output/rmsr_phase240/evidence/PHASE240_NATURAL_STREAM_RESULTS.csv",
+    "final_report_p240": "output/rmsr_phase240/evidence/PHASE240_FINAL_REPORT.md",
+    "master_csv_p244": "output/rmsr_phase244/evidence/PAPER2_MASTER_RESULTS.csv",
+    "unified_ablation_p244": "output/rmsr_phase244/evidence/PAPER2_UNIFIED_ABLATION.csv"
+  },
+  "section_readiness": {
+    "00_Abstract_CN": "DRAFTED_WITH_TBD_SLOTS",
+    "01_Introduction_CN": "DRAFTED_FROZEN_3_INNOVATIONS",
+    "02_Related_Work_CN": "DRAFTED_VERIFIED_24_REFS",
+    "03_Method_CN": "DRAFTED_SOURCE_VERIFIED",
+    "04_1_Datasets_Setup": "AVAILABLE_EXCEPT_MISSING_RATE_PROTOCOL",
+    "04_2_Main_Comparison": "AVAILABLE (TBD: VanillaGRU_200k)",
+    "04_3_Ablation": "PARTIAL (TBD: A0_NoSource, A1_NoDeltaT)",
+    "04_4_1_Efficiency": "AVAILABLE",
+    "04_4_2_MissingRate": "NEED_EVALUATION (0-80% Random & Burst)",
+    "04_4_3_Duration_k": "AVAILABLE",
+    "04_4_4_Encoder_Align": "PARTIAL (D2 vs D3 available; TBD: perm stress + A0/A1)",
+    "04_4_5_Decoupling": "PARTIAL (D0/D1/D2 Root/Rel available; TBD: GT speed stratified)",
+    "04_4_6_LongHorizon_Stability": "AVAILABLE",
+    "04_4_7_Natural_Gaps": "AVAILABLE (MM-Fi dev/test + mRI val; mRI test sealed)",
+    "04_4_8_External_Optional": "OPTIONAL_TBD",
+    "04_5_Visualizations": "NEED_EVALUATION (Export hidden states/3D skeletons/Root traj)",
+    "05_Conclusion_CN": "DRAFTED_WITH_TBD_SLOTS"
+  }
+}

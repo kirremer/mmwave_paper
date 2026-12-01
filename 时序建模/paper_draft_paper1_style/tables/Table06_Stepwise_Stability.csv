@@ -1,0 +1,21 @@
+model_or_diag,step,is_missing,full_mpjpe_cm,root_mpjpe_cm,rel_mpjpe_cm,bone_err_cm,vel_err_cm,acc_err_cm,extra_diagnostics
+C0_D2_M2RR_s12345,1,1,15.5867,12.7749,10.2012,2.4487,16.7265,20.7541,Step1 active denoising jump
+C0_D2_M2RR_s12345,4,1,17.9681,15.0338,10.8155,2.3994,5.4010,4.2760,Stable rollout
+C0_D2_M2RR_s12345,8,1,26.3991,24.1132,12.5000,2.7495,5.6676,3.6579,End of seen length
+C0_D2_M2RR_s12345,12,1,38.5869,36.1986,16.1876,3.7843,6.8287,3.7896,Unseen k12 endpoint
+C0_D2_M2RR_s12345,13,0,22.2948,20.4733,15.3204,4.4447,43.9169,47.3467,Reappearance hard pass-through
+C1_TeacherForcing_s12345,1,1,22.6746,20.6920,15.1042,4.4106,5.9296,11.0842,Exposure bias weak Step1 correction
+C1_TeacherForcing_s12345,4,1,27.2886,25.0680,14.9533,4.4506,6.1448,4.3542,Offset preserved
+C1_TeacherForcing_s12345,8,1,37.8287,35.9465,15.7601,4.7012,6.2749,3.9178,Divergence accelerates
+C1_TeacherForcing_s12345,12,1,51.3106,49.6686,18.3043,4.6747,6.9382,3.8828,Severe drift vs C0 (+12.72cm)
+C2_SchedSampling_s12345,1,1,15.8554,13.3999,10.1515,2.4218,16.0030,20.1702,Partially recovered Step1
+C2_SchedSampling_s12345,12,1,39.0534,37.2067,14.3294,3.5425,6.2004,3.7866,Slightly trails C0 on Global/Full
+D0_M2_WorldGRU_s12345,1,1,16.5622,13.8225,11.1032,2.5709,15.5930,22.6256,World manifold sensitivity
+D0_M2_WorldGRU_s12345,12,1,41.8794,39.6269,17.0612,5.1167,6.8956,4.0605,Worst bone/Rel drift vs D2
+D1_M2R_NoVel_s12345,12,1,39.3178,36.6139,15.5837,3.6875,7.5675,3.8880,Lacks velocity fine-tuning vs D2
+D3_M2RR_NoAlign_s12345,12,1,41.0106,38.7961,15.3339,3.8450,7.2910,3.8280,Pre-gap swap contamination
+T2_M2RR_3seed_Diag,1,1,15.58,12.73,10.19,2.40,—,—,BoneRatio=0.981; Pred/GT Vel=16.23/9.10; VelCos=0.313; RMS=51.32/52.45
+T2_M2RR_3seed_Diag,4,1,17.94,14.99,10.79,2.38,—,—,BoneRatio=0.974; Pred/GT Vel=6.76/7.92; VelCos=0.731; RMS=50.99/52.45
+T2_M2RR_3seed_Diag,8,1,26.45,24.15,12.41,2.77,—,—,BoneRatio=0.966; Pred/GT Vel=6.19/7.86; VelCos=0.674; RMS=50.68/52.45
+T2_M2RR_3seed_Diag,12,1,38.66,36.89,15.32,3.73,—,—,BoneRatio=0.978; Pred/GT Vel=6.22/7.89; VelCos=0.526; RMS=51.53/52.45
+T2_M2RR_3seed_Diag,13,0,22.30,20.47,15.32,4.45,—,—,Obs Ratio=0.909; GT RMS=52.45 vs Obs 49.16

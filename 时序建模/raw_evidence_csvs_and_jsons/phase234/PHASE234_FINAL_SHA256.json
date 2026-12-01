@@ -1,0 +1,376 @@
+{
+  "git_head": "680f59e657d2847c7ebf5d84c48d9e9deaf79586",
+  "git_status": "clean",
+  "verified_assets_count": 50,
+  "hiber_config": {
+    "frontend": "checkpoints/raptr_multi_1.ckpt",
+    "query_selector": "audits/phase13/calibration/calibration.pt",
+    "m2_rr_3seed": [
+      "audits/phase225/training/checkpoints/T2_seed12345/best_seen.pt",
+      "audits/phase225/training/checkpoints/T2_seed2026/best_seen.pt",
+      "audits/phase225/training/checkpoints/T2_seed3407/best_seen.pt"
+    ],
+    "m3_3seed": [
+      "audits/phase227/stage_c_m3/m3_seed12345.pt",
+      "audits/phase227/stage_c_m3/m3_seed2026.pt",
+      "audits/phase227/stage_c_m3/m3_seed3407.pt"
+    ],
+    "m3_feature_dim": 14,
+    "m3_mode": "M3_StateUpdate",
+    "rule_calibration": "audits/phase227/stage_b_rules/FIT_TRAIN_RULE_CALIBRATION.json",
+    "radar_policy": "R1 (causal 2-frame alignment with self-pairing at reappearance_1)",
+    "episode_protocol": {
+      "T": 22,
+      "init_frames": 5,
+      "rollout_frames": 17,
+      "k_grid": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        12
+      ]
+    }
+  },
+  "mmfi_config": {
+    "timeline_hz": 10.0,
+    "raw_input_dir": "raw/mmwave",
+    "frontend_arch": "PointTransformerReg(n_p=17, nblocks=5)",
+    "frontend_ckpt": "audits/phase233/checkpoints/IndependentPT_fittrain_best_dev.pt",
+    "frontend_train_subjects_24": [
+      "S01",
+      "S02",
+      "S03",
+      "S06",
+      "S07",
+      "S08",
+      "S11",
+      "S12",
+      "S13",
+      "S16",
+      "S17",
+      "S18",
+      "S21",
+      "S22",
+      "S23",
+      "S26",
+      "S27",
+      "S28",
+      "S31",
+      "S32",
+      "S33",
+      "S36",
+      "S37",
+      "S38"
+    ],
+    "frontend_dev_subjects_8": [
+      "S04",
+      "S09",
+      "S14",
+      "S19",
+      "S24",
+      "S29",
+      "S34",
+      "S39"
+    ],
+    "official_test_subjects_8_sealed": [
+      "S05",
+      "S10",
+      "S15",
+      "S20",
+      "S25",
+      "S30",
+      "S35",
+      "S40"
+    ],
+    "m2_rr_3seed": [
+      "audits/phase233/checkpoints/IndepFE_M2RR_seed12345_best_seen.pt",
+      "audits/phase233/checkpoints/IndepFE_M2RR_seed2026_best_seen.pt",
+      "audits/phase233/checkpoints/IndepFE_M2RR_seed3407_best_seen.pt"
+    ],
+    "m3_3seed": [
+      "audits/phase233/checkpoints/IndepFE_M3_seed12345.pt",
+      "audits/phase233/checkpoints/IndepFE_M3_seed2026.pt",
+      "audits/phase233/checkpoints/IndepFE_M3_seed3407.pt"
+    ],
+    "m3_feature_dim": 13,
+    "m3_features": "10d (G+V+D, no Q-B1) + 3d raw PC quality (log1p(n_pts), snr_mean, empty_flag)",
+    "m3_mode": "M3_PC_StateUpdate",
+    "mmpred_80ep_gst": "audits/phase233/checkpoints/mmPred_Stage2_GST_80ep_best_dev.pt",
+    "phase230_pilot_24_test_sequences_sensitivity_exclusion_list_required": true,
+    "physical_blackout_ms_main": [
+      100,
+      200,
+      400,
+      600
+    ],
+    "physical_blackout_ms_ext": [
+      800,
+      1200
+    ],
+    "kalman_cal_source": "audits/phase233/PHASE233_INDEP_RUNTIME.json#kalman_best",
+    "kalman_best": {
+      "q_pos": 0.001,
+      "q_vel": 0.01,
+      "r_obs": 0.01,
+      "vel_decay": 0.75
+    },
+    "rule_k_threshold": 4
+  },
+  "assets": {
+    "audits/phase13/calibration/calibration.pt": {
+      "size_bytes": 5637,
+      "sha256": "7ff4f71809463adc002125799b374857e00e86a03c162356200128f3982935d0",
+      "source": "phase233_freeze"
+    },
+    "audits/phase22/pilot_seed12345/checkpoints/M1/epoch_05.pt": {
+      "size_bytes": 1412459,
+      "sha256": "957605239f79c6ddf08f99db246aa12ce0c2ac9da6f3a610f8c2ba32d07ae7d7",
+      "source": "phase233_freeze"
+    },
+    "audits/phase225/training/checkpoints/T2_seed12345/best_seen.pt": {
+      "size_bytes": 2452992,
+      "sha256": "d4d9ffc40667252dd7169c185c1b5b4d6ef3ca860ef50f831933b5738ef3e955",
+      "source": "phase233_freeze"
+    },
+    "audits/phase225/training/checkpoints/T2_seed2026/best_seen.pt": {
+      "size_bytes": 2452992,
+      "sha256": "4e598659f15f6361505490504980c156502af72c08a5d5512a9481c193bc43ce",
+      "source": "phase233_freeze"
+    },
+    "audits/phase225/training/checkpoints/T2_seed3407/best_seen.pt": {
+      "size_bytes": 2452992,
+      "sha256": "d7c641ef818e1ce0ad1dbfeb2d5d3a069956bb0c3c0f7b4b3da992814c91e7f9",
+      "source": "phase233_freeze"
+    },
+    "audits/phase227/stage_b_rules/FIT_TRAIN_RULE_CALIBRATION.json": {
+      "size_bytes": 4135,
+      "sha256": "d46f3eb65d8ad859f4136c5a480201eccd208025262bc841bf64830ca51e8dd6",
+      "source": "phase233_freeze"
+    },
+    "audits/phase227/stage_c_m3/m3_seed12345.pt": {
+      "size_bytes": 8403,
+      "sha256": "6a269f9aa808766ffe0a2f7f7cb98c01f0880765ea5e557f07797711990d3834",
+      "source": "phase233_freeze"
+    },
+    "audits/phase227/stage_c_m3/m3_seed2026.pt": {
+      "size_bytes": 8389,
+      "sha256": "6419e55b1dc053e91c25773cadbb254749a200111799e154a0555e3e63ee5383",
+      "source": "phase233_freeze"
+    },
+    "audits/phase227/stage_c_m3/m3_seed3407.pt": {
+      "size_bytes": 8389,
+      "sha256": "fde237217487c1e06954dcad594cf5a5c607c5b57cb41eaed998fd94a3c81de3",
+      "source": "phase233_freeze"
+    },
+    "audits/phase233/PHASE233_EFFICIENCY_BENCHMARK.csv": {
+      "size_bytes": 1191,
+      "sha256": "6f1485d5a56647118e635dee633bdae09d63c9539b7b5665c9c3f97dd02dd60a",
+      "source": "phase233_freeze"
+    },
+    "audits/phase233/PHASE233_FINAL_MODEL_CONFIG.json": {
+      "size_bytes": 3255,
+      "sha256": "85e11a8f8cc91679f8c44effb8151bd5f6f3a2cce9a7568208b7a030b278c044",
+      "source": "phase233_freeze"
+    },
+    "audits/phase233/PHASE233_INDEPENDENT_FRONTEND_AUDIT.json": {
+      "size_bytes": 3794,
+      "sha256": "df31169e620ece5ca14ec42587dae1fa074d83cc49ac66c390db2d09e95714c1",
+      "source": "phase233_freeze"
+    },
+    "audits/phase233/PHASE233_INDEP_BOOTSTRAP.json": {
+      "size_bytes": 11360,
+      "sha256": "0de597ffd47d8c972d65910ceeaa7bed1bb7d62474eef6679244be25f01301a5",
+      "source": "phase233_freeze"
+    },
+    "audits/phase233/PHASE233_INDEP_M3_ABLATION.csv": {
+      "size_bytes": 2726,
+      "sha256": "baebf9c25c8381039f560ee1a6b89f6a363b13a72cf6e7daadc29b7eafe54fbc",
+      "source": "phase233_freeze"
+    },
+    "audits/phase233/PHASE233_INDEP_NATURAL_DROPOUT.csv": {
+      "size_bytes": 1247,
+      "sha256": "64e5f9fa5c2f102810b61c886db19de1b70f958fd76795daf8e6abd3b7865a8e",
+      "source": "phase233_freeze"
+    },
+    "audits/phase233/PHASE233_INDEP_RUNTIME.json": {
+      "size_bytes": 2306,
+      "sha256": "d48ab75a55155877d3b0646c908207d68e0acc22b08620332d41f5f31f339ed9",
+      "source": "phase233_freeze"
+    },
+    "audits/phase233/PHASE233_MMFI_INDEP_3SEED_RESULTS.csv": {
+      "size_bytes": 7292,
+      "sha256": "aabc8cb6344d77edce3090a5bd749361f716cb7b5ba5da63f0fb4c60b3498e0c",
+      "source": "phase233_freeze"
+    },
+    "audits/phase233/PHASE233_MMFI_INDEP_PER_SEED_RESULTS.csv": {
+      "size_bytes": 8544,
+      "sha256": "92658a0a15ddc57eb8a6efcfadaa14ce17e07899072a967c5206643b2c609537",
+      "source": "phase233_freeze"
+    },
+    "audits/phase233/PHASE233_MMPRED_80EP.json": {
+      "size_bytes": 1075,
+      "sha256": "465440cbf68bee856742e476c4b039a9835d9a1189f56b1260ac29ebc5189bf9",
+      "source": "phase233_freeze"
+    },
+    "audits/phase233/PHASE233_MMPRED_80EP_CURVE.csv": {
+      "size_bytes": 7422,
+      "sha256": "7947fb13b4ab09581460e240a6a131575a2b92618651a74b75cc6c1eb2e0bc3d",
+      "source": "phase233_freeze"
+    },
+    "audits/phase233/cache/dev_indep_frontend_cache.pt": {
+      "size_bytes": 11466141,
+      "sha256": "117a58fb366bf9091898b9fec8e00adb3f23b25482d59162ac8224869e16aa05",
+      "source": "phase233_freeze"
+    },
+    "audits/phase233/cache/dev_indep_gt_only.pt": {
+      "size_bytes": 10844539,
+      "sha256": "0d79e037f5aead673a404f01b4e312d8d5d0eeaf5f4c5802f5b50a5316e97856",
+      "source": "phase233_freeze"
+    },
+    "audits/phase233/cache/dev_indep_raw_216seq_6048eps.pt": {
+      "size_bytes": 46081856,
+      "sha256": "1fb94fce9bcb8d54c7ce19f7dad81717f029af89892d2362aff9b9d3e41923e3",
+      "source": "phase233_freeze"
+    },
+    "audits/phase233/cache/dev_indep_twogap_216seq_1296eps.pt": {
+      "size_bytes": 9895521,
+      "sha256": "b90fb91c5b09b3953de946f54b87921df9d1584b088d4a66bbea193ca1d73b59",
+      "source": "phase233_freeze"
+    },
+    "audits/phase233/cache/fit_train_indep_frontend_cache.pt": {
+      "size_bytes": 34450353,
+      "sha256": "86f1a460f8f0cf652fb505d63bd583b18b25998b88c1cf9fed5d7d3c61850795",
+      "source": "phase233_freeze"
+    },
+    "audits/phase233/cache/fit_train_indep_gt_only.pt": {
+      "size_bytes": 32536911,
+      "sha256": "951f5a99bb65ffaff6ebb21640ba37f6561dce28f7dc8f26417c3c7590ce9206",
+      "source": "phase233_freeze"
+    },
+    "audits/phase233/cache/fit_train_indep_raw_648seq_4536eps.pt": {
+      "size_bytes": 34569858,
+      "sha256": "2901727636ba930dfe9ec578d3bdc9c6c59b0119ecb7b21f345663e3e669d9d3",
+      "source": "phase233_freeze"
+    },
+    "audits/phase233/checkpoints/IndepFE_CausalTCN_seed12345_best_seen.pt": {
+      "size_bytes": 646151,
+      "sha256": "2a88959aff29ecd4c9f4176bdaf91d987476550ef8e54ab79ea6af63f2bd9a5a",
+      "source": "phase233_freeze"
+    },
+    "audits/phase233/checkpoints/IndepFE_CausalTCN_seed2026_best_seen.pt": {
+      "size_bytes": 646129,
+      "sha256": "b8c1c2366b302a363dbf6357feb22459c52f3561ff76d3e33cbe6933add2a03d",
+      "source": "phase233_freeze"
+    },
+    "audits/phase233/checkpoints/IndepFE_CausalTCN_seed3407_best_seen.pt": {
+      "size_bytes": 646129,
+      "sha256": "65ed5c70890a2abcb93ef26261484c15e42a0039f6996a1f6d50031a50b646dc",
+      "source": "phase233_freeze"
+    },
+    "audits/phase233/checkpoints/IndepFE_M2RR_seed12345_best_seen.pt": {
+      "size_bytes": 815488,
+      "sha256": "7343e73cff3c7f3a1b00ac9ecbd4e637343f2c67820e29eba286ec9b13c7f3f7",
+      "source": "phase233_freeze"
+    },
+    "audits/phase233/checkpoints/IndepFE_M2RR_seed2026_best_seen.pt": {
+      "size_bytes": 815473,
+      "sha256": "a4981f59a3f4c190bbea0df8ec1e66f18a55131bbad993093686a4ee972dce59",
+      "source": "phase233_freeze"
+    },
+    "audits/phase233/checkpoints/IndepFE_M2RR_seed3407_best_seen.pt": {
+      "size_bytes": 815473,
+      "sha256": "2b522ae49b49b282ad22c5308e0e6498178b8fc93fb963f2dbcd3b30c69631d8",
+      "source": "phase233_freeze"
+    },
+    "audits/phase233/checkpoints/IndepFE_M3_seed12345.pt": {
+      "size_bytes": 13969,
+      "sha256": "b2177ae77c4f324e20bf00382477368b8807157e1d55596bfaa77ff4fa59be07",
+      "source": "phase233_freeze"
+    },
+    "audits/phase233/checkpoints/IndepFE_M3_seed2026.pt": {
+      "size_bytes": 13883,
+      "sha256": "a24652d3d5e11b0a8164f7f6b0a864e9c5f6576883cc63b4b11776dfc7209c83",
+      "source": "phase233_freeze"
+    },
+    "audits/phase233/checkpoints/IndepFE_M3_seed3407.pt": {
+      "size_bytes": 13883,
+      "sha256": "e23a04fdb32cd240d378606af622179fb5f648b04149b5cef1df1ef60015e20d",
+      "source": "phase233_freeze"
+    },
+    "audits/phase233/checkpoints/IndepFE_SiMLPeAdapted_seed12345_best_seen.pt": {
+      "size_bytes": 114699,
+      "sha256": "e4b2ee1f3661fdcabb860b23e7472faff4c80cb9d3475440fcdf660b8fba4cd9",
+      "source": "phase233_freeze"
+    },
+    "audits/phase233/checkpoints/IndepFE_SiMLPeAdapted_seed2026_best_seen.pt": {
+      "size_bytes": 114495,
+      "sha256": "9157b95336e1f3fb5304a649ac8856d8e273d2bd01ab78f70c13295cbf78ba30",
+      "source": "phase233_freeze"
+    },
+    "audits/phase233/checkpoints/IndepFE_SiMLPeAdapted_seed3407_best_seen.pt": {
+      "size_bytes": 114495,
+      "sha256": "8e7710fa549d745d01319bbbc37493fb07f4ffedcf775123a67d05c2ada4e228",
+      "source": "phase233_freeze"
+    },
+    "audits/phase233/checkpoints/IndepFE_VanillaGRU_seed12345_best_seen.pt": {
+      "size_bytes": 291081,
+      "sha256": "09aadda2b494895e0dfa92d2887ce9e2a003dd8958aa516c631b4a41487e106e",
+      "source": "phase233_freeze"
+    },
+    "audits/phase233/checkpoints/IndepFE_VanillaGRU_seed2026_best_seen.pt": {
+      "size_bytes": 291069,
+      "sha256": "fe5573c8e90a071b64e669426f4f886feaba09f449fc869382a3c9b59f5b4304",
+      "source": "phase233_freeze"
+    },
+    "audits/phase233/checkpoints/IndepFE_VanillaGRU_seed3407_best_seen.pt": {
+      "size_bytes": 291069,
+      "sha256": "08d1806b2cf7d780d7a7519cb2da750f8af08c4637e95e07a2b6e5f464c94462",
+      "source": "phase233_freeze"
+    },
+    "audits/phase233/checkpoints/IndependentPT_fittrain_best_dev.pt": {
+      "size_bytes": 32120773,
+      "sha256": "777a8e67ece83a13fd5fb8daca8358ea2710284b8db8a5a37e03b1bc1cd2abcc",
+      "source": "phase233_freeze"
+    },
+    "audits/phase233/checkpoints/mmPred_Stage2_GST_80ep_best_dev.pt": {
+      "size_bytes": 103193577,
+      "sha256": "c7815aec6eab090f23642e196198fd1a7781363ff8ebd1cd7a1578cfb0bacdb7",
+      "source": "phase233_freeze"
+    },
+    "checkpoints/raptr_multi_1.ckpt": {
+      "size_bytes": 83070396,
+      "sha256": "6e5f7700cc731773864f19d418b21c71975eaa85d06f03495f33c2e45b832f03",
+      "source": "phase233_freeze"
+    },
+    "tools/phase233_stage_a_train_pt.py": {
+      "size_bytes": 14099,
+      "sha256": "b91a0f094428a4870a511bc4e07ef256473e7afac355cb3a8a038d716548e646",
+      "source": "phase233_freeze"
+    },
+    "tools/phase233_stage_b_eval.py": {
+      "size_bytes": 55727,
+      "sha256": "5bb18baae97967f203aad8e2b0b9c11753f7f72f930b758fbf693194288d56b9",
+      "source": "phase233_freeze"
+    },
+    "tools/phase233_stage_cd_mmpred80_and_efficiency.py": {
+      "size_bytes": 22293,
+      "sha256": "c3276cbf6242362e7d70dbacb79746a54cd92ad045b54fcfcbb5773931112d33",
+      "source": "phase233_freeze"
+    },
+    "tools/phase234_final_hiber_eval.py": {
+      "size_bytes": 49539,
+      "sha256": "3f80c86e00c58a814313f9e7693ff3b104dac6d5e1af15719d2d95b77ed92e0a",
+      "source": "phase234_frozen_eval_script"
+    },
+    "tools/phase234_final_mmfi_test_eval.py": {
+      "size_bytes": 46112,
+      "sha256": "6aabd4a969b9c9820d0881da5932353e2400934df74f752999df59fbbbfe9a69",
+      "source": "phase234_frozen_eval_script"
+    }
+  }
+}

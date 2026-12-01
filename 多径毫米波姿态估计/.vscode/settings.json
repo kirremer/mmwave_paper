@@ -1,0 +1,20 @@
+{
+  "latex-workshop.latex.tools": [
+    {
+      "name": "tectonic",
+      "command": "c:/Users/14032/Desktop/mmwave/多径毫米波姿态估计/IEEE-Transactions-LaTeX2e-templates-and-instructions/tectonic.exe",
+      "args": [
+        "%DOC%.tex"
+      ]
+    }
+  ],
+  "latex-workshop.latex.recipes": [
+    {
+      "name": "Tectonic (One-Click PDF)",
+      "tools": [
+        "tectonic"
+      ]
+    }
+  ],
+  "latex-workshop.view.pdf.viewer": "tab"
+}

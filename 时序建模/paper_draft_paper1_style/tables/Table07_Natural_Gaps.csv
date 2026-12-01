@@ -1,0 +1,15 @@
+dataset,split,natural_streaks,n_empty_frames,method,n_seeds,nat_miss_cm,nat_k1_cm,nat_k2plus_cm,dyn_long_gap_cm,reapp_cm,reapp_jump_cm,source_note
+MM-Fi,dev_216_pooled,260,750,B0_Hold,1,14.2992,14.70,—,17.4607,16.5708,11.02,Static short-gap dominance (P2.33/P2.40)
+MM-Fi,dev_216_pooled,260,750,CausalKalman(K0),1,17.7433,—,—,27.4246,15.6541,1.49,PHASE240_NATURAL_STREAM_RESULTS.csv
+MM-Fi,dev_216_pooled,260,750,M2RR,3,14.5252±0.04,14.34,—,15.6690±0.03,16.5708,—,Strong on DynLong & Nat k=1 (P2.33/P2.40)
+MM-Fi,Test_216,233,449,B0_Hold,1,15.5517,14.9709,15.7334,—,16.4550,11.2147,PHASE234_MMFI_TEST_RESULTS.json
+MM-Fi,Test_216,233,449,B1_ConstVel,1,17.3307,16.0618,17.7276,—,—,—,PHASE234_MMFI_TEST_RESULTS.json
+MM-Fi,Test_216,233,449,B2_DampedVel,1,16.7001,15.8552,16.9644,—,—,—,PHASE234_MMFI_TEST_RESULTS.json
+MM-Fi,Test_216,233,449,CausalKalman,1,15.8571,15.2404,16.0500,—,—,—,PHASE234_MMFI_TEST_RESULTS.json
+MM-Fi,Test_216,233,449,SiMLPeAdapted,3,15.8911±0.0905,15.1651,16.1183,—,—,—,PHASE234_MMFI_TEST_RESULTS.json
+MM-Fi,Test_216,233,449,CausalTCN,3,16.3725±0.1007,15.8590,16.5332,—,—,—,PHASE234_MMFI_TEST_RESULTS.json
+MM-Fi,Test_216,233,449,VanillaGRU,3,16.4419±0.0473,15.8532,16.6260,—,—,—,PHASE234_MMFI_TEST_RESULTS.json
+MM-Fi,Test_216,233,449,M2RR,3,16.1695±0.1826,15.6400,16.3352,—,16.4550,—,Better than GRU/TCN/B1/B2 on natural gaps
+mRI,val_2subj_18_20,757,causal_8.08%,B0_Hold,1,10.0963,—,—,27.5010,—,—,4 test subjects SEALED; P2.40 val2 pooled
+mRI,val_2subj_18_20,757,causal_8.08%,CausalKalman(K0),1,10.9807,—,—,35.7388,—,—,PHASE240_NATURAL_STREAM_RESULTS.csv
+mRI,val_2subj_18_20,757,causal_8.08%,Stage1_M2RR,3,10.3130±0.4414,—,—,20.2921±0.0767,—,—,-7.21cm vs B0 on DynLong (>=600ms)

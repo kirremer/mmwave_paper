@@ -1,0 +1,14 @@
+scope,model,params,mean_ms,p50_ms,p95_ms,peak_vram_mb,runs
+Recovery_Only_10step,B0_Hold,0,0.0038,0.0037,0.0039,0.0,200
+Recovery_Only_10step,CausalKalman,0,1.6819,1.6806,1.694,516.08,100
+Recovery_Only_10step,VanillaGRU,71850,1.1223,1.1162,1.178,516.36,100
+Recovery_Only_10step,CausalTCN,159786,4.054,4.0524,4.067,516.93,100
+Recovery_Only_10step,SiMLPeAdapted,9084,33.1249,33.0909,33.2484,516.19,100
+Recovery_Only_10step,M2RR,202666,3.0841,3.0843,3.0998,525.27,100
+Recovery_Only_10step,M2RR+M3_PC(1reapp),203659,3.2975,3.2845,3.4446,525.28,100
+Recovery_Only_10step,"mmPred_Stage2_GST(K=1,DDIM100)",25773827,345.0347,344.8788,346.3882,517.74,20
+Recovery_Only_10step,"mmPred_Stage2_GST(K=10,DDIM100)",25773827,381.2507,380.9642,382.3708,521.29,10
+FrontEnd_SingleFrame,Independent_PointTransformer(1frame),8004515,3.4871,3.4879,3.5035,600.33,50
+Full_EndToEnd_0.5s_to_1.0s,RMSR_Full(IndepPT_5+1_frames+M2RR+M3),8208174,11.1932,11.1949,11.2105,809.48,30
+Full_EndToEnd_0.5s_to_1.0s,mmPred_Full(PT5+Stage1PTReg+Stage2GST_K1),41784359,355.8606,355.5699,357.1848,840.04,20
+Full_EndToEnd_0.5s_to_1.0s,mmPred_Full(PT5+Stage1PTReg+Stage2GST_K10),41784359,390.554,390.4442,391.7064,840.04,10

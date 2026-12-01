@@ -1,0 +1,17 @@
+{
+  "multi_latency": {
+    "people": 2,
+    "step_mean_ms": 0.4369,
+    "step_p50_ms": 0.4367,
+    "step_p95_ms": 0.4436,
+    "peak_vram_mb": 72.84
+  },
+  "walk_latency": {
+    "people": 1,
+    "step_mean_ms": 0.4917,
+    "step_p50_ms": 0.4508,
+    "step_p95_ms": 0.616,
+    "peak_vram_mb": 72.78
+  },
+  "elapsed_s": 4728.77
+}
