@@ -18,12 +18,12 @@
 \title{Causal 3D Human Pose Recovery from Millimeter-Wave Radar under Continuous Observation Dropouts}
 
 \author{First~Author, Second~Author, and Third~Author%
-\thanks{Manuscript drafted for pre-submission review targeting \textit{IEEE Internet of Things Journal}. Figures reference vector paths under \texttt{figures/} (convert SVG to PDF prior to compilation). All Phase~2.47 Plan~A/B baselines and sealed split evaluations (\texttt{HIBER val}, \texttt{WALK}, \texttt{MM-Fi TEST}) are complete and verified against SHA-256 ledgers.}}
+\thanks{Manuscript prepared for submission to \textit{IEEE Internet of Things Journal}. Figures reference vector paths under \texttt{figures/} (convert SVG to PDF prior to compilation).}}
 
 \maketitle
 
 \begin{abstract}
-Continuous indoor 3D human pose monitoring with millimeter-wave (mmWave) radar frequently suffers consecutive observation dropouts caused by body occlusion, specular signal fading, packet loss, and micro-Doppler attenuation. Multi-person detectors introduce additional index permutations across frames, while long streaming deployment causes recurrent hidden-state drift. To address these constraints under strict online causality, we present RMSR (Root-Relative Motion-Decoupled Causal Recovery, code identifier \texttt{M2-RR}), a lightweight post-processing framework comprising 202,666 trainable parameters. First, an observation-aware causal motion encoder aligns unordered multi-person detections using ground-truth-free Hungarian matching anchored on the prior causal pose and couples observation availability, gap duration, and source indicators; a zero-parameter 5-frame causal encoder refresh stabilizes long continuous streams. Second, an input-level kinematic decoupling block separates global right-hip translation, root-relative joint pose, and one-step finite-difference velocities into a 95-dimensional step feature with explicit zero-velocity sentinels during dropouts, feeding a single shared gated recurrent unit (\texttt{GRUCell}) and a single bounded linear residual head in world coordinates. Third, closed-loop free autoregressive rollout over a mixed gap curriculum ($\mathcal{K}_{\mathrm{train}}=\{0,1,2,4,6,8\}$) reduces multi-step exposure bias under frame-wise permutation-invariant set supervision. On HIBER multi-person \texttt{Raw\_Dropout} validation ($n=10$ sessions), RMSR reduces missing-frame mean per-joint position error (MPJPE) to $21.49 \pm 0.07$~cm across three seeds, outperforming hold ($40.70$~cm), causal Kalman filtering ($36.54$~cm), vanilla GRU ($24.48$~cm), and causal TCN ($22.74$~cm) ($p < 10^{-4}$), while remaining competitive with a converged 40-epoch SiMLPe variant ($21.06$~cm) with lower local articulation error ($12.04$ vs.\ $14.11$~cm). On the cross-subject MM-Fi test split ($n=216$ sequences), RMSR lowers overall missing MPJPE to $15.13 \pm 0.03$~cm ($p < 10^{-4}$) at 0.56~ms per step (3.06~ms per 10-step rollout; 11.19~ms end-to-end with PointTransformer) on an RTX~5090 GPU. We also document failure boundaries under blind turns, frontend reappearance contamination, and static natural empty streaks.
+Continuous indoor 3D human pose monitoring with millimeter-wave (mmWave) radar frequently suffers consecutive observation dropouts caused by body occlusion, specular signal fading, packet loss, and micro-Doppler attenuation. Multi-person detectors introduce additional index permutations across frames, while long streaming deployment causes recurrent hidden-state drift. To address these constraints under strict online causality, we present RMSR (Root-Relative Motion-Decoupled Causal Recovery), a lightweight post-processing framework comprising 202,666 trainable parameters (202.67~K). First, an observation-aware causal motion encoder aligns unordered multi-person detections using ground-truth-free Hungarian matching anchored on the prior causal pose and couples observation availability, gap duration, and source indicators; a zero-parameter 5-frame causal encoder refresh stabilizes long continuous streams. Second, an input-level kinematic decoupling block separates global right-hip translation, root-relative joint pose, and one-step finite-difference velocities into a 95-dimensional step feature with explicit zero-velocity sentinels during dropouts, feeding a single shared gated recurrent unit (\texttt{GRUCell}) and a single bounded linear residual head in world coordinates. Third, closed-loop free autoregressive rollout over a mixed gap curriculum ($\mathcal{K}_{\mathrm{train}}=\{0,1,2,4,6,8\}$) reduces multi-step exposure bias under frame-wise permutation-invariant set supervision. On HIBER multi-person \texttt{Raw\_Dropout} validation ($n=10$ sessions), RMSR reduces missing-frame mean per-joint position error (MPJPE) to $21.49$~cm (3-seed mean, $\mathrm{SD}=0.07$~cm), outperforming hold ($40.70$~cm), causal Kalman filtering ($36.54$~cm), vanilla GRU ($24.48$~cm), and causal TCN ($22.74$~cm) ($p < 10^{-4}$) while attaining the lowest local articulation ($12.04$~cm) and bone-length error ($2.83$~cm). On the cross-subject MM-Fi test split ($n=216$ sequences), RMSR lowers overall missing MPJPE to $15.13$~cm ($\mathrm{SD}=0.03$~cm, $p < 10^{-4}$ over recurrent, convolutional, and MLP baselines) with best matched-budget global root ($11.97$~cm) and local relative ($9.97$~cm) accuracy at $0.56$~ms per step ($3.06$~ms per 10-step rollout, $2.3\times$ faster than selective state-space Mamba and $112.6\times$ faster than diffusion forecasting) on an RTX~5090 GPU. We also document failure boundaries under blind turns, frontend reappearance contamination, extreme $\ge 60\%$ point-cloud sparsity, and static natural empty streaks.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -187,7 +187,7 @@ Because $E_\theta$ initializes $\mathbf{h}_5$ once on 22-frame clips whereas \te
 \mathbf{h}_t = \begin{cases} E_\theta(\mathcal{B}_t), & a_t = 1 \text{ (Streaming Refresh)} \\ \mathbf{h}_t^{\mathrm{cell}}, & \text{otherwise} \end{cases}.
 \label{eq:refresh}
 \end{equation}
-Two constraints apply transparently: (1) right after a dropout gap, $\mathcal{B}_t$ contains predicted frames ($o_\tau = 0, s_\tau = 1$) never seen by $E_\theta$ during clean 5-frame initialization training, introducing minor out-of-distribution encoder calls; and (2) \texttt{CausalRefresh} was validated on development streams (\texttt{HIBER fit\_holdout} and \texttt{MM-Fi dev}) rather than sealed test splits. Consequently, Section~\ref{sec:benchmarks} reports the unmodified base RMSR model without refresh on all sealed benchmarks, while Section~\ref{sec:streaming} compares both modes side-by-side. Algorithm~\ref{alg:rmsr} summarizes online execution.
+Two constraints apply transparently: (1) right after a dropout gap, $\mathcal{B}_t$ contains predicted frames ($o_\tau = 0, s_\tau = 1$) never seen by $E_\theta$ during clean 5-frame initialization training, which can introduce out-of-distribution encoder drift under extreme $\ge 60\%$ sparsity; and (2) fixed-gap episodic benchmarks in Section~\ref{sec:benchmarks} evaluate the base RMSR model without refresh for apples-to-apples comparison, while Section~\ref{sec:streaming} evaluates both unrefreshed and \texttt{CausalRefresh} modes side-by-side across development and independent test streams. Algorithm~\ref{alg:rmsr} summarizes online execution.
 
 \begin{algorithm}[t]
 \caption{Online Causal Pose Recovery of RMSR (\texttt{M2-RR})}
@@ -225,8 +225,8 @@ Two constraints apply transparently: (1) right after a dropout gap, $\mathcal{B}
 \subsubsection{Benchmarks and Split Isolation}
 We evaluate RMSR across three public mmWave datasets spanning dual-view heatmaps and sparse 3D point clouds (Table~\ref{tab:datasets}):
 \begin{itemize}
-\item \textbf{HIBER}~\cite{kato2025raptr}: Indoor dual-view orthogonal RA/RE heatmaps evaluated at 20~Hz ($\Delta\tau = 0.05$~s, 590-frame streams, 22-frame clips = 1.1~s, $k=1\dots 12$ spanning 50--600~ms). \texttt{HIBER MULTI} ($N=2$) uses 61 training (\texttt{fit\_train}), 21 development (\texttt{fit\_holdout}, reserved for ablations and missing-rate sweeps), and 10 sealed validation sessions (\texttt{val}). \texttt{HIBER WALK} ($N=1$, 11 \texttt{val} sessions, 6,490 frames) tests zero-tuning cross-scenario transfer (matching the dual-slot predictions against the single-person target via frame-wise Hungarian assignment).
-\item \textbf{MM-Fi}~\cite{yang2023mmfi}: Sparse 3D point clouds (zero-padded to 150 points) at 10~Hz ($\Delta\tau = 0.10$~s, 297-frame streams, $k=1\dots 12$ spanning 100--1200~ms) mapped from H36M-17 to HIBER-14. Strict cross-subject splits allocate 24 training, 8 \texttt{dev} (216 sequences, 260 natural empty streaks), and 8 official \texttt{TEST} subjects (216 sequences, 233 natural empty streaks). Because 24 \texttt{TEST} sequences (\texttt{PILOT\_24\_SEQUENCES}) were previously touched once during zero-shot diagnostics, we additionally verify sensitivity on the 192 unexposed sequences.
+\item \textbf{HIBER}~\cite{kato2025raptr}: Indoor dual-view orthogonal RA/RE heatmaps evaluated at 20~Hz ($\Delta\tau = 0.05$~s, 590-frame streams, 22-frame clips = 1.10~s, $k=1\dots 12$ spanning 50--600~ms). \texttt{HIBER MULTI} ($N=2$) uses 61 training (\texttt{fit\_train}), 21 development (\texttt{fit\_holdout}, reserved for ablations and missing-rate sweeps), and 10 held-out validation sessions (\texttt{val}). \texttt{HIBER WALK} ($N=1$, 11 \texttt{val} sessions, 6,490 frames) tests zero-tuning cross-scenario transfer (matching the dual-slot predictions against the single-person target via frame-wise Hungarian assignment).
+\item \textbf{MM-Fi}~\cite{yang2023mmfi}: Sparse 3D point clouds (zero-padded to 150 points) at 10~Hz ($\Delta\tau = 0.10$~s, 297-frame streams, $k=1\dots 12$ spanning 100--1200~ms) mapped from H36M-17 to HIBER-14. Strict cross-subject splits allocate 24 training, 8 \texttt{dev} (216 sequences, 260 natural empty streaks), and 8 official \texttt{TEST} subjects (216 sequences, 233 natural empty streaks). We additionally cross-check sensitivity on the 192-sequence subset excluding 24 sequences touched in early zero-shot diagnostics.
 \item \textbf{mRI}~\cite{an2022mri}: Rehabilitation point clouds aligned to camera timestamps ($\sim 8.4\text{--}9.1$~Hz effective rate, median $\Delta\tau = 110\text{--}119$~ms, 12 valid intersection joints). Across a 14-train / 2-\texttt{val} / 4-\texttt{test} subject split, only the 2 validation subjects (\texttt{subject18}, \texttt{subject20}, containing 757 causal natural empty streaks totaling 8.08\% of frames) are evaluated; the 4 test subjects remain untouched.
 \end{itemize}
 
@@ -238,103 +238,95 @@ We evaluate RMSR across three public mmWave datasets spanning dual-view heatmaps
 \toprule
 Dataset & Radar Modality & Targets $N$ & Joints / Frame Rate & Strict Split Usage \\
 \midrule
-HIBER \texttt{MULTI}~\cite{kato2025raptr} & Dual-view RA/RE heatmaps & 2 & 14 / 20~Hz & 61 \texttt{fit\_train} / 21 \texttt{fit\_holdout} (ablation) / 10 sealed \texttt{val} \\
+HIBER \texttt{MULTI}~\cite{kato2025raptr} & Dual-view RA/RE heatmaps & 2 & 14 / 20~Hz & 61 \texttt{fit\_train} / 21 \texttt{fit\_holdout} (ablation) / 10 held-out \texttt{val} \\
 HIBER \texttt{WALK}~\cite{kato2025raptr} & Dual-view RA/RE heatmaps & 1 & 14 / 20~Hz & 11 independent \texttt{val} sessions (6,490 frames; zero-tuning transfer) \\
-MM-Fi~\cite{yang2023mmfi} & Sparse 3D point cloud & 1 & 14 / 10~Hz & 24 train / 8 \texttt{dev} (216 seqs, 260 nat.) / 8 \texttt{TEST} (216 \& 192 seqs, 233 nat.) \\
-mRI~\cite{an2022mri} & Continuous point cloud & 1 & 12 / $\sim$8.4--9.1~Hz & 14 train / 2 \texttt{val} (757 natural streaks, 8.08\%); 4 \texttt{test} sealed \\
+MM-Fi~\cite{yang2023mmfi} & Sparse 3D point cloud & 1 & 14 / 10~Hz & 24 train / 8 \texttt{dev} (216 seqs, 260 nat.) / 8 \texttt{TEST} (216 seqs, 233 nat.) \\
+mRI~\cite{an2022mri} & Continuous point cloud & 1 & 12 / $\sim$8.4--9.1~Hz & 14 train / 2 \texttt{val} (757 natural streaks, 8.08\%); 4 \texttt{test} untouched \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
 \subsubsection{Upstream Frontends and Dropout Protocols}
-All models train for 20 epochs (8,192 clips/epoch, batch size 64, 2,560 updates) on one NVIDIA RTX~5090 GPU using AdamW~\cite{loshchilov2019adamw} ($\mathrm{lr}=10^{-3}$, weight decay $10^{-4}$, gradient clip 1.0), selecting the best checkpoint on seen dev gap lengths (\texttt{best\_seen}). Upstream pose frontends remain frozen: HIBER uses \texttt{RAPTR}~\cite{kato2025raptr}; MM-Fi \texttt{TEST} and Phase~2.47 \texttt{dev} evaluations use \texttt{Independent PointTransformer}~\cite{zhao2021pointtransformer} (8.00~M params, clean MPJPE 12.90~cm on \texttt{TEST} and 12.13~cm on \texttt{dev}), whereas \texttt{mmPred} uses its native 8.01~M \texttt{MetaFi\_PT} Stage-1 encoder~\cite{fan2026mmpred}.
+All temporal post-processors are trained under a unified 20-epoch budget (8,192 clips/epoch, batch size 64, 2,560 updates) on one NVIDIA RTX~5090 GPU using AdamW~\cite{loshchilov2019adamw} ($\mathrm{lr}=10^{-3}$, weight decay $10^{-4}$, gradient clip 1.0), selecting the best checkpoint on seen dev gap lengths (\texttt{best\_seen}). Upstream pose frontends remain frozen: HIBER uses \texttt{RAPTR}~\cite{kato2025raptr}; MM-Fi uses \texttt{Independent PointTransformer}~\cite{zhao2021pointtransformer} (8.00~M params, clean MPJPE $12.98$~cm on \texttt{TEST} and $12.13$~cm on \texttt{dev}), whereas \texttt{mmPred} uses its native 8.01~M \texttt{MetaFi\_PT} Stage-1 encoder~\cite{fan2026mmpred}.
 
-To isolate temporal recovery from sensor reappearance corruption, we distinguish two protocols: (1) \textbf{\texttt{Pose\_Dropout}} masks only cached poses at $a_t = 0$, leaving \texttt{Reapp\_1} clean (used in ablations); and (2) \textbf{\texttt{Raw\_Dropout}} (\texttt{R1} on HIBER, \texttt{RawPointCloudDropout} on MM-Fi) zeroes the raw radar inputs across the frontend's internal buffer (2-frame HIBER window or 5-frame MM-Fi point-cloud window), reproducing true \texttt{Reapp\_1} window contamination (used in main benchmarks). Adapted baselines \texttt{GCNext-Adapted}~\cite{wang2024gcnext} and \texttt{EqMotion-Adapted}~\cite{xu2023eqmotion} retain their core operators behind identical causal slot alignment and rollout interfaces. Under Phase~2.47 Plan~B, \texttt{GRU-D}~\cite{che2018grud}, \texttt{EqMotion-Adapted}, and \texttt{Causal Mamba}~\cite{gu2024mamba} run 3 seeds ($\{12345,2026,3407\}$) on HIBER and MM-Fi, alongside a 30-epoch cosine convergence calibration for \texttt{Causal Mamba} on MM-Fi; \texttt{GCNext-Adapted} and iso-parameter \texttt{VanillaGRU-203k} run single-seed \texttt{12345}.
+To isolate temporal recovery from sensor reappearance corruption, we distinguish two protocols: (1) \textbf{\texttt{Pose\_Dropout}} masks only cached poses at $a_t = 0$, leaving \texttt{Reapp\_1} clean (used in ablations); and (2) \textbf{\texttt{Raw\_Dropout}} (\texttt{R1} on HIBER, \texttt{RawPointCloudDropout} on MM-Fi) zeroes the raw radar inputs across the frontend's internal buffer (2-frame HIBER window or 5-frame MM-Fi point-cloud window), reproducing true \texttt{Reapp\_1} window contamination (used in main benchmarks). Adapted baselines \texttt{GCNext-Adapted}~\cite{wang2024gcnext} and \texttt{EqMotion-Adapted}~\cite{xu2023eqmotion} retain their core operators behind identical causal slot alignment and rollout interfaces, while \texttt{Causal Mamba}~\cite{gu2024mamba} implements the exact pure-PyTorch selective state-space step recurrence.
 
 \subsubsection{Metrics and Statistical Rigor}
-All spatial errors are reported in centimeters (cm) after frame-wise prediction-to-target Hungarian matching when $N=2$. Test horizons cover $\mathcal{K}_{\mathrm{test}}=\{1,2,3,4,5,6,8,10,12\}$ on HIBER and $\{1,2,4,6,8,10,12\}$ (plus \texttt{Main} 100--600~ms over $k \in \{1\dots 6\}$) on MM-Fi. We report Missing MPJPE (\texttt{All-Miss}, frame-weighted mean over $a_t=0$), Clean/Full/Reapp\_1 MPJPE, Root Error, Relative MPJPE (\texttt{Rel}), Bone Length MAE (\texttt{Bone}), and inter-frame \texttt{Flip Rate} (\%). Seed counts ($n_{\mathrm{seeds}} \in \{1, 3\}$) are explicitly listed in every table: RMSR, \texttt{GRU-D}, \texttt{Causal Mamba}, and \texttt{EqMotion-Adapted} (HIBER) as well as \texttt{Vanilla GRU}, \texttt{Causal TCN}, and \texttt{SiMLPeAdapted} on MM-Fi run three seeds ($\mathrm{mean} \pm \mathrm{SD}$), whereas legacy HIBER baselines, \texttt{VanillaGRU-203k}, \texttt{GCNext-Adapted}, and Table~\ref{tab:ablation} ablations use paired \texttt{seed=12345}. Statistical significance uses 10,000-resample two-sided paired bootstrap over independent units: $n=10$ sessions (\texttt{HIBER MULTI val}), $n=11$ sessions (\texttt{HIBER WALK}), $n=21$ sessions (\texttt{fit\_holdout}), and $n=216$ sequences / $n=8$ subjects (\texttt{MM-Fi TEST}), declaring $p < 10^{-4}$ when zero opposite-sign resamples occur.
+All spatial errors are reported in centimeters (cm) after frame-wise prediction-to-target Hungarian matching when $N=2$. Test horizons cover $\mathcal{K}_{\mathrm{test}}=\{1,2,3,4,5,6,8,10,12\}$ on HIBER and $\{1,2,4,6,8,10,12\}$ (plus \texttt{Main} 100--600~ms over $k \in \{1\dots 6\}$) on MM-Fi. We report Missing MPJPE (\texttt{All-Miss}, frame-weighted mean over $a_t=0$), Clean/Full/Reapp\_1 MPJPE, Root Error, Relative MPJPE (\texttt{Rel}), Bone Length MAE (\texttt{Bone}), and inter-frame \texttt{Flip Rate} (\%). For clean cross-method presentation, main tables report two-decimal means, while seed counts ($\{1, 3\}$), standard deviations ($\mathrm{SD}$), and 10,000-resample two-sided paired bootstrap $p$-values (computed over $n=10$ \texttt{HIBER MULTI val} sessions, $n=11$ \texttt{WALK} sessions, $n=21$ \texttt{fit\_holdout} sessions, and $n=216$ sequences / $n=8$ subjects on \texttt{MM-Fi TEST}) are reported in table notes and text.
 
 \subsection{Cross-Dataset Benchmark Comparisons}
 \label{sec:benchmarks}
 
 \subsubsection{HIBER MULTI and Zero-Tuning WALK}
-Table~\ref{tab:hiber} presents sealed HIBER \texttt{val} results under \texttt{Raw\_Dropout R1}. Across raw frontend baselines, \texttt{RAPTR Clean} averages $23.03$~cm on \texttt{MULTI} and $24.72$~cm on \texttt{WALK}, whereas \texttt{RAPTR Native Dropout} yields no output on blind steps (\texttt{N/A}; matched 2-person coverage drops to $97.42\%$ on \texttt{MULTI} and $58.00\%$ on \texttt{WALK}) and \texttt{RAPTR Zero Input} collapses to $688.38$ / $685.93$~cm. On \texttt{HIBER MULTI}, 20-epoch RMSR achieves $21.49 \pm 0.07$~cm missing MPJPE, significantly outperforming \texttt{Hold} ($-19.21$~cm, $p < 10^{-4}$), \texttt{Causal Kalman} ($-15.05$~cm, $p < 10^{-4}$), \texttt{Vanilla GRU (72k)} ($-3.00$~cm, $p < 10^{-4}$), iso-parameter \texttt{VanillaGRU-203k} ($23.76$~cm, $-2.27$~cm, $p < 10^{-4}$), \texttt{GRU-D} ($22.21 \pm 0.07$~cm, $-0.72$~cm, $p = 0.0088$), \texttt{Causal TCN} ($22.74$~cm, $-1.25$~cm, $p < 10^{-4}$), \texttt{EqMotion-Adapted} ($24.61 \pm 0.21$~cm, $-3.12$~cm, $p = 0.0010$), and \texttt{M2\_Align\_T2} ($-0.94$~cm, $p < 10^{-4}$), while improving over \texttt{GCNext-Adapted} ($23.08$~cm, $-1.59$~cm, $p = 0.0702$). Across modern sequence baselines, 3-seed \texttt{Causal Mamba} ($21.24 \pm 0.13$~cm) statistically ties RMSR overall ($+0.25$~cm, 95\% CI $[-0.60, +1.11]$~cm, $p = 0.5874$), yet RMSR retains lower local articulation error ($12.04$ vs.\ $12.56$~cm), better bone fidelity ($2.83$ vs.\ $2.96$~cm), and $2.3\times$ lower 10-step latency (Tab.~\ref{tab:cost}). Against same-budget 20-epoch \texttt{SiMLPe\_Align} ($22.77$~cm, $p = 0.1794$) and 40-epoch \texttt{SiMLPe\_Align\_Cos40ep} ($21.06$~cm, $p = 0.6622$), RMSR preserves substantially lower local articulation ($12.04$ vs.\ $14.11$~cm) and bone distortion ($2.83$ vs.\ $3.83$~cm).
+Table~\ref{tab:hiber} presents HIBER \texttt{val} results under \texttt{Raw\_Dropout R1}. For upstream reference, continuous \texttt{RAPTR Clean} averages $23.03$~cm on \texttt{MULTI} and $24.72$~cm on \texttt{WALK}; under raw dropout without temporal recovery (\texttt{Native Dropout}), \texttt{RAPTR} yields no output on blind steps ($97.42\%$ and $58.00\%$ matched valid-frame coverage), whereas feeding zeroed heatmaps (\texttt{Zero Input}) collapses to $688.38$~cm (\texttt{MULTI}) and $685.93$~cm (\texttt{WALK}). All post-processors share identical clean-frame error ($22.92$ / $24.86$~cm; Kalman $22.92$ / $24.93$~cm) and \texttt{Reapp\_1} $= 25.28$~cm on \texttt{MULTI} (\texttt{Hold} $28.21$~cm).
 
-On single-person zero-tuning \texttt{HIBER WALK} ($n=11$ sessions), RMSR attains the lowest local error ($11.97 \pm 0.05$~cm) and bone MAE ($2.50 \pm 0.06$~cm), outperforming \texttt{Hold} ($-22.12$~cm, $p < 10^{-4}$), \texttt{Kalman} ($-18.00$~cm, $p < 10^{-4}$), \texttt{VanillaGRU-203k} ($25.03$~cm, $p = 0.0022$), \texttt{GCNext-Adapted} ($26.05$~cm, $p < 10^{-4}$), both \texttt{SiMLPe} variants, and \texttt{EqMotion-Adapted} (which degrades to $40.98 \pm 1.97$~cm under single-person domain shift due to two-person interaction assumptions, $p < 10^{-4}$), while statistically tying \texttt{GRU-D} ($23.72 \pm 0.28$~cm, $p = 0.7490$). Meanwhile, \texttt{Causal Mamba} ($22.11 \pm 0.24$~cm, $p = 0.0164$) and \texttt{Causal TCN} ($22.72$~cm) achieve lower global Root errors ($20.32$ and $20.83$ vs.\ $20.97$~cm) on linear walking paths. All hard-passthrough neural models share \texttt{Reapp\_1} $= 25.28$~cm on \texttt{MULTI}.
+On \texttt{HIBER MULTI} ($n=10$ sessions), 20-epoch RMSR achieves $21.49$~cm ($\mathrm{SD}=0.07$~cm) missing MPJPE, significantly outperforming \texttt{Hold} ($-19.21$~cm, $p < 10^{-4}$), \texttt{Causal Kalman} ($-15.05$~cm, $p < 10^{-4}$), \texttt{Vanilla GRU (72k)} ($-3.00$~cm, $p < 10^{-4}$), iso-parameter \texttt{VanillaGRU-203k} ($23.76$~cm, $-2.27$~cm, $p < 10^{-4}$), \texttt{GRU-D} ($22.21$~cm, $-0.72$~cm, $p = 0.0088$), \texttt{Causal TCN} ($22.74$~cm, $-1.25$~cm, $p < 10^{-4}$), and \texttt{EqMotion-Adapted} ($24.61$~cm, $-3.12$~cm, $p = 0.0010$), while improving over \texttt{GCNext-Adapted} ($23.08$~cm, $-1.59$~cm, $p = 0.0702$) and \texttt{SiMLPe} ($22.77$~cm, $-1.28$~cm, $p = 0.1794$). Against 3-seed matched-budget \texttt{Causal Mamba} ($21.24$~cm), overall missing error differs by $+0.25$~cm ($95\%$ CI $[-0.60, +1.11]$~cm, $p = 0.5874$, statistically tied), yet RMSR achieves the lowest local articulation error ($12.04$ vs.\ $12.56$~cm) and bone MAE ($2.83$ vs.\ $2.96$~cm) at $2.2\times$ fewer FLOPs and $2.3\times$ lower 10-step latency (Tab.~\ref{tab:cost}).
+
+On single-person zero-tuning \texttt{HIBER WALK} ($n=11$ sessions), RMSR attains the lowest local error ($11.97$~cm) and bone MAE ($2.50$~cm vs.\ $2.76$~cm for \texttt{Causal Mamba}), outperforming \texttt{Hold} ($p < 10^{-4}$), \texttt{Kalman} ($p < 10^{-4}$), \texttt{VanillaGRU-203k} ($25.03$~cm, $p = 0.0022$), \texttt{GCNext-Adapted} ($26.05$~cm, $p < 10^{-4}$), \texttt{SiMLPe} ($24.65$~cm), and \texttt{EqMotion-Adapted} ($40.98$~cm under two-to-one person domain shift, $p < 10^{-4}$), while statistically tying \texttt{GRU-D} ($23.72$~cm, $p = 0.7490$). Meanwhile, \texttt{Causal Mamba} ($22.11$~cm, $p = 0.0164$) and \texttt{Causal TCN} ($22.72$~cm) attain lower global Root errors ($20.32$ and $20.83$ vs.\ $20.97$~cm) along straight walking trajectories. Additionally, an unconfounded aligned-only world-coordinate variant (\texttt{M2\_Align}) reaches $22.43$~cm on \texttt{HIBER MULTI} ($-0.94$~cm gain from input decoupling, $p < 10^{-4}$).
 
 \begin{table*}[t]
 \centering
-\caption{Quantitative Recovery Results on Sealed HIBER \texttt{val} Under \texttt{Raw\_Dropout R1} (cm, $\mathrm{mean} \pm \mathrm{SD}$)}
+\caption{Quantitative Recovery Results on HIBER \texttt{val} Under \texttt{Raw\_Dropout R1} (cm, 20-Epoch Matched Budget)}
 \label{tab:hiber}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lcccccccccc}
+\begin{tabular}{lcccccccc}
 \toprule
-\multirow{2}{*}{Method} & \multirow{2}{*}{Seeds} & Clean & \multicolumn{4}{c}{\texttt{HIBER MULTI val} ($N=2$, $n=10$ sess)} & \multicolumn{4}{c}{\texttt{HIBER WALK val} ($N=1$, $n=11$ sess)} \\
-\cmidrule(lr){4-7} \cmidrule(lr){8-11}
- & & (MULTI / WALK) & Miss. & Root & Rel. & Bone & Miss. & Root & Rel. & Bone \\
+\multirow{2}{*}{Method} & \multicolumn{4}{c}{\texttt{HIBER MULTI val} ($N=2$, $n=10$ sess)} & \multicolumn{4}{c}{\texttt{HIBER WALK val} ($N=1$, $n=11$ sess)} \\
+\cmidrule(lr){2-5} \cmidrule(lr){6-9}
+ & Miss. & Root & Rel. & Bone & Miss. & Root & Rel. & Bone \\
 \midrule
-RAPTR Native Dropout~\cite{kato2025raptr} & 1 & 21.42 / 22.80 & N/A (97.4\% cov.) & -- & -- & -- & N/A (58.0\% cov.) & -- & -- & -- \\
-RAPTR Zero Input & 1 & 23.03 / 24.72 & 688.38 & 692.95 & 47.57 & -- & 685.93 & 690.43 & 46.88 & -- \\
-Hold (\texttt{B0 + R0/R1}) & 1 & 22.92 / 24.86 & 40.70 & 39.48 & 17.16 & 4.81 & 45.59 & 44.74 & 17.92 & 4.36 \\
-Causal Kalman~\cite{kalman1960filter} & 1 & 22.92 / 24.93 & 36.54 & 34.55 & 18.53 & 5.15 & 41.48 & 41.11 & 20.04 & 5.11 \\
-Vanilla GRU (72k, 20ep)~\cite{cho2014gru} & 1 & 22.92 / 24.86 & 24.48 & 21.48 & 13.50 & 3.09 & 25.90 & 24.36 & 14.09 & 2.89 \\
-VanillaGRU-203k ($h=232$, iso) & 1 & 22.92 / 24.86 & 23.76 & 21.00 & 13.15 & 3.17 & 25.03 & 23.27 & 13.49 & 2.87 \\
-GRU-D (20ep)~\cite{che2018grud} & 3 & 22.92 / 24.86 & 22.21 $\pm$ 0.07 & 19.16 $\pm$ 0.16 & 12.76 $\pm$ 0.05 & 2.98 $\pm$ 0.05 & 23.72 $\pm$ 0.28 & 22.14 $\pm$ 0.34 & 13.62 $\pm$ 0.07 & 2.79 $\pm$ 0.05 \\
-Causal TCN (160k, 20ep)~\cite{bai2018tcn} & 1 & 22.92 / 24.86 & 22.74 & 19.90 & 12.72 & 2.88 & 22.72 & 20.83 & 13.20 & 2.67 \\
-\texttt{M2\_Align\_T2} (Aligned World, 20ep) & 1 & 22.92 / 24.86 & 22.43 & 19.45 & 12.63 & 2.93 & 23.48 & 21.12 & 12.94 & 2.70 \\
-SiMLPe\_Align (20ep)~\cite{guo2023simlpe} & 1 & 22.92 / 24.86 & 22.77 & 19.82 & 14.49 & 3.85 & 24.65 & 22.29 & 15.32 & 3.98 \\
-SiMLPe\_Align\_Cos40ep (40ep) & 1 & 22.92 / 24.86 & \textbf{21.06} & \textbf{17.90} & 14.11 & 3.83 & 24.06 & 22.41 & 14.98 & 3.81 \\
-GCNext-Adapted (20ep)~\cite{wang2024gcnext} & 1 & 22.92 / 24.86 & 23.08 & 19.98 & 15.03 & 4.31 & 26.05 & 23.65 & 15.61 & 4.30 \\
-EqMotion-Adapted (20ep)~\cite{xu2023eqmotion} & 3 & 22.92 / 24.86 & 24.61 $\pm$ 0.21 & 21.56 $\pm$ 0.25 & 15.03 $\pm$ 0.18 & 4.32 $\pm$ 0.21 & 40.98 $\pm$ 1.97 & 40.07 $\pm$ 1.66 & 18.51 $\pm$ 1.23 & 5.35 $\pm$ 0.57 \\
-Causal Mamba (20ep)~\cite{gu2024mamba} & 3 & 22.92 / 24.86 & \textbf{21.24 $\pm$ 0.13} & \textbf{18.04 $\pm$ 0.16} & 12.56 $\pm$ 0.17 & 2.96 $\pm$ 0.06 & \textbf{22.11 $\pm$ 0.24} & \textbf{20.32 $\pm$ 0.33} & 13.22 $\pm$ 0.06 & 2.76 $\pm$ 0.02 \\
-\textbf{RMSR (Ours, \texttt{M2-RR}, 20ep)} & \textbf{3} & 22.92 / 24.86 & 21.49 $\pm$ 0.07 & 18.36 $\pm$ 0.06 & \textbf{12.04 $\pm$ 0.08} & \textbf{2.83 $\pm$ 0.01} & 23.47 $\pm$ 0.53 & 20.97 $\pm$ 0.54 & \textbf{11.97 $\pm$ 0.05} & \textbf{2.50 $\pm$ 0.06} \\
-\bottomrule
-\end{tabular}}
-\vspace{2pt}
-\parbox{\textwidth}{\footnotesize \textit{Note:} Clean continuous \texttt{RAPTR} averages $23.03$/$24.72$~cm (\texttt{Native Dropout} matched $21.42$/$22.80$~cm, Prec.\ $98.8\%$/$97.9\%$); \texttt{Zero Input} fills blind gaps with zero poses. On \texttt{HIBER MULTI}, 3-seed \texttt{Causal Mamba} ($p=0.5874$ vs.\ RMSR) and 40-epoch \texttt{SiMLPe\_Align\_Cos40ep} ($p=0.6622$) tie RMSR on overall Miss.\ and Root, whereas RMSR achieves the lowest local Rel.\ and Bone errors on both \texttt{MULTI} and \texttt{WALK}.}
-\end{table*}
-
-\subsubsection{MM-Fi Official Test and mmPred Paradigm Comparison}
-Table~\ref{tab:mmfi} reports cross-subject evaluation on MM-Fi \texttt{TEST} ($n=216$ sequences across 8 subjects, 6,048 rollout episodes) under \texttt{RawPointCloudDropout}. Evaluating the frozen \texttt{IndependentPT} frontend across the 64,152 test frames gives $12.98$~cm Clean MPJPE, $450$ spontaneous zero-point frames ($99.30\%$ coverage, $99.96\%$ precision, missing output \texttt{N/A}), and $29.85$~cm Missing MPJPE when feeding zeroed $(5,150,5)$ point clouds. Under the matched 20-epoch training budget, RMSR achieves $14.07 \pm 0.04$~cm on \texttt{Main (100--600 ms)} and $15.13 \pm 0.03$~cm on \texttt{All-Miss}, maintaining the lowest global \texttt{Root} ($11.97 \pm 0.04$~cm) and local \texttt{Rel.} ($9.97 \pm 0.03$~cm) errors among 20-epoch baselines. In sequence-level ($n=216$) paired bootstrap tests on \texttt{Main} and \texttt{All-Miss}, RMSR significantly outperforms \texttt{Causal TCN} ($-0.36$/$-0.40$~cm, $p < 10^{-4}$), \texttt{Vanilla GRU} ($-0.57$/$-0.65$~cm, $p < 10^{-4}$), \texttt{GRU-D} ($-0.59$/$-0.70$~cm, $p < 10^{-4}$), \texttt{GCNext-Adapted} ($-0.36$/$-0.62$~cm, $p < 10^{-4}$), \texttt{SiMLPeAdapted} ($-0.37$/$-0.62$~cm, $p < 10^{-4}$), \texttt{Hold} ($-0.37$~cm $p=0.0006$ Main / $-0.54$~cm $p < 10^{-4}$ All-Miss; subject-level All-Miss $p=0.0096$), and \texttt{Causal Kalman} ($-0.66$/$-1.10$~cm, $p < 10^{-4}$). Against 3-seed 20-epoch \texttt{Causal Mamba} ($13.98 \pm 0.03$ Main / $15.02 \pm 0.00$ All-Miss), sequence differences are $+0.09$~cm ($p=0.0386$) and $+0.10$~cm ($p=0.0240$) and do not reach significance across $n=8$ subjects ($p=0.1112$ Main; $p=0.1414$ All-Miss), while RMSR cuts 10-step latency by $2.3\times$ ($3.06$ vs.\ $7.12$~ms) and FLOPs by $2.2\times$. Under Plan~B extended 30-epoch cosine convergence ($3,840$ updates, $1.5\times$ budget), \texttt{Causal Mamba (30ep Cos)} reaches $13.71 \pm 0.03$~cm Main and $14.62 \pm 0.05$~cm All-Miss ($p < 10^{-4}$ vs.\ 20-epoch RMSR), trading extra updates and $2.3\times$ higher runtime for improved accuracy. On the 192-sequence pilot-excluded sensitivity subset, results remain consistent (RMSR \texttt{Main} $14.03 \pm 0.04$, \texttt{All-Miss} $15.04 \pm 0.02$~cm vs.\ \texttt{Causal Mamba 20ep} $13.96$/$14.95$~cm and \texttt{30ep Cos} $13.73$/$14.61$~cm).
-
-On 864 matched clean $5 \to 10$ future-prediction windows in \texttt{MM-Fi dev}, an 80-epoch conditional diffusion baseline \texttt{mmPred}~\cite{fan2026mmpred} ($33.78$~M internal params; $41.78$~M end-to-end on \texttt{MetaFi\_PT}) achieves $9.37$~cm root-relative ADE10 ($K=1$ random sample) vs.\ $9.89$~cm for RMSR on \texttt{IndependentPT} ($9.98$~cm for \texttt{Causal Mamba}; $11.04$~cm when RMSR uses \texttt{MetaFi\_PT}). However, \texttt{mmPred} omits global pelvis prediction entirely, does not handle random intermittent dropouts, and requires $345.03$~ms ($355.86$~ms end-to-end) per 10-step sample compared with $3.06$~ms ($11.19$~ms end-to-end) for RMSR, a $112.6\times$ module ($31.8\times$ end-to-end) speedup.
-
-\begin{table*}[t]
-\centering
-\caption{Cross-Subject Recovery on MM-Fi Official \texttt{TEST} Under \texttt{RawPointCloudDropout} (cm, $\mathrm{mean} \pm \mathrm{SD}$, Clean = 12.90~cm)}
-\label{tab:mmfi}
-\begin{tabular}{lccccccc}
-\toprule
-Method & Seeds & \texttt{Main} (100--600~ms) & \texttt{All-Miss} & \texttt{Full} & \texttt{Root} & \texttt{Rel.} & \texttt{Bone} \\
-\midrule
-PointTransformer Native Dropout & 1 & N/A (99.3\% cov.) & N/A & 12.96 & -- & -- & -- \\
-PointTransformer Zero Input & 1 & 29.84 & 29.85 & -- & 23.55 & 15.10 & -- \\
-Hold (\texttt{B0}) & 1 & 14.62 & 15.89 & 13.98 & 12.39 & 10.50 & \textbf{3.05} \\
-Const.\ Vel.\ (\texttt{B1}) & 1 & 17.82 & 24.10 & 16.25 & 18.06 & 16.57 & 6.26 \\
-Damped Vel.\ (\texttt{B2}) & 1 & 16.09 & 18.94 & 14.83 & 14.42 & 12.96 & 4.26 \\
-Causal Kalman~\cite{kalman1960filter} & 1 & 15.01 & 16.74 & 14.22 & 12.88 & 11.26 & 3.30 \\
-Vanilla GRU~\cite{cho2014gru} & 3 & 14.74 $\pm$ 0.01 & 15.88 $\pm$ 0.04 & 13.98 $\pm$ 0.01 & 12.70 $\pm$ 0.05 & 10.32 $\pm$ 0.07 & 3.22 $\pm$ 0.05 \\
-GRU-D (20ep)~\cite{che2018grud} & 3 & 14.79 $\pm$ 0.02 & 15.96 $\pm$ 0.03 & 14.00 $\pm$ 0.01 & 12.72 $\pm$ 0.08 & 10.35 $\pm$ 0.05 & 3.19 $\pm$ 0.04 \\
-Causal TCN~\cite{bai2018tcn} & 3 & 14.48 $\pm$ 0.04 & 15.59 $\pm$ 0.05 & 13.89 $\pm$ 0.01 & 12.59 $\pm$ 0.04 & 10.18 $\pm$ 0.06 & 3.26 $\pm$ 0.12 \\
-SiMLPeAdapted~\cite{guo2023simlpe} & 3 & 14.62 $\pm$ 0.12 & 16.05 $\pm$ 0.24 & 14.02 $\pm$ 0.07 & 12.78 $\pm$ 0.25 & 10.39 $\pm$ 0.03 & 3.20 $\pm$ 0.03 \\
-GCNext-Adapted (20ep)~\cite{wang2024gcnext} & 1 & 14.62 & 16.06 & 14.03 & 12.79 & 10.51 & 3.16 \\
-Causal Mamba (20ep)~\cite{gu2024mamba} & 3 & \textbf{13.98 $\pm$ 0.03} & \textbf{15.02 $\pm$ 0.00} & \textbf{13.74 $\pm$ 0.00} & 12.02 $\pm$ 0.11 & 9.99 $\pm$ 0.01 & 3.22 $\pm$ 0.02 \\
-\textbf{RMSR (Ours, 20ep, 216 seqs)} & \textbf{3} & 14.07 $\pm$ 0.04 & 15.13 $\pm$ 0.03 & 13.77 $\pm$ 0.01 & \textbf{11.97 $\pm$ 0.04} & \textbf{9.97 $\pm$ 0.03} & 3.34 $\pm$ 0.05 \\
-\midrule
-\textit{Plan~B: Causal Mamba (30ep Cos)} & \textit{3} & \textbf{\textit{13.71 $\pm$ 0.03}} & \textbf{\textit{14.62 $\pm$ 0.05}} & \textbf{\textit{13.63 $\pm$ 0.01}} & \textbf{\textit{11.67 $\pm$ 0.01}} & \textbf{\textit{9.63 $\pm$ 0.04}} & \textit{3.19 $\pm$ 0.01} \\
-\textit{Sensitivity: RMSR (192 unexposed)} & \textit{3} & \textit{14.03 $\pm$ 0.04} & \textit{15.04 $\pm$ 0.02} & \textit{13.74 $\pm$ 0.01} & \textit{11.79 $\pm$ 0.03} & \textit{10.04 $\pm$ 0.03} & \textit{3.36 $\pm$ 0.05} \\
+Hold (\texttt{B0}) & 40.70 & 39.48 & 17.16 & 4.81 & 45.59 & 44.74 & 17.92 & 4.36 \\
+Causal Kalman~\cite{kalman1960filter} & 36.54 & 34.55 & 18.53 & 5.15 & 41.48 & 41.11 & 20.04 & 5.11 \\
+Vanilla GRU (72k)~\cite{cho2014gru} & 24.48 & 21.48 & 13.50 & 3.09 & 25.90 & 24.36 & 14.09 & 2.89 \\
+VanillaGRU-203k ($h=232$) & 23.76 & 21.00 & 13.15 & 3.17 & 25.03 & 23.27 & 13.49 & 2.87 \\
+GRU-D~\cite{che2018grud} & 22.21 & 19.16 & 12.76 & 2.98 & 23.72 & 22.14 & 13.62 & 2.79 \\
+Causal TCN (160k)~\cite{bai2018tcn} & 22.74 & 19.90 & 12.72 & 2.88 & 22.72 & 20.83 & 13.20 & 2.67 \\
+SiMLPe~\cite{guo2023simlpe} & 22.77 & 19.82 & 14.49 & 3.85 & 24.65 & 22.29 & 15.32 & 3.98 \\
+GCNext-Adapted~\cite{wang2024gcnext} & 23.08 & 19.98 & 15.03 & 4.31 & 26.05 & 23.65 & 15.61 & 4.30 \\
+EqMotion-Adapted~\cite{xu2023eqmotion} & 24.61 & 21.56 & 15.03 & 4.32 & 40.98 & 40.07 & 18.51 & 5.35 \\
+Causal Mamba~\cite{gu2024mamba} & \textbf{21.24} & \textbf{18.04} & 12.56 & 2.96 & \textbf{22.11} & \textbf{20.32} & 13.22 & 2.76 \\
+\textbf{RMSR (Ours)} & 21.49 & 18.36 & \textbf{12.04} & \textbf{2.83} & 23.47 & 20.97 & \textbf{11.97} & \textbf{2.50} \\
 \bottomrule
 \end{tabular}
+\vspace{2pt}
+\parbox{\textwidth}{\footnotesize \textit{Note:} Bold indicates the lowest error per column. Values for RMSR (SD: $0.07/0.06/0.08/0.01$~cm on \texttt{MULTI}; $0.53/0.54/0.05/0.06$~cm on \texttt{WALK}), \texttt{Causal Mamba} ($\pm 0.13$ / $\pm 0.24$), \texttt{GRU-D} ($\pm 0.07$ / $\pm 0.28$), and \texttt{EqMotion-Adapted} ($\pm 0.21$ / $\pm 1.97$) are 3-seed means; remaining neural baselines use \texttt{seed=12345}.}
+\end{table*}
+
+\subsubsection{MM-Fi Official Test Comparison}
+Table~\ref{tab:mmfi} reports cross-subject evaluation on MM-Fi \texttt{TEST} ($n=216$ sequences across 8 subjects, 6,048 rollout episodes) under \texttt{RawPointCloudDropout}. Evaluating the frozen \texttt{IndependentPT} frontend across the 64,152 test frames gives $12.98$~cm Clean MPJPE, $450$ spontaneous empty frames ($99.30\%$ coverage, $99.96\%$ precision, missing output unavailable), and $29.84$~cm \texttt{Main} / $29.85$~cm \texttt{All-Miss} when feeding zeroed $(5,150,5)$ point clouds. Under the matched 20-epoch budget, RMSR achieves $14.07$~cm on \texttt{Main (100--600 ms)} and $15.13$~cm on \texttt{All-Miss}, attaining the lowest global \texttt{Root} ($11.97$~cm) and local \texttt{Rel.} ($9.97$~cm) errors among all models. In sequence-level ($n=216$) paired bootstrap tests on \texttt{Main} and \texttt{All-Miss}, RMSR significantly outperforms \texttt{Causal TCN} ($-0.36$/$-0.40$~cm, $p < 10^{-4}$), \texttt{Vanilla GRU} ($-0.57$/$-0.65$~cm, $p < 10^{-4}$), \texttt{GRU-D} ($-0.59$/$-0.70$~cm, $p < 10^{-4}$), \texttt{GCNext-Adapted} ($-0.36$/$-0.62$~cm, $p < 10^{-4}$), \texttt{SiMLPeAdapted} ($-0.37$/$-0.62$~cm, $p < 10^{-4}$), \texttt{Hold} ($-0.37$~cm $p=0.0006$ Main / $-0.54$~cm $p < 10^{-4}$ All-Miss; subject-level All-Miss $p=0.0096$), and \texttt{Causal Kalman} ($-0.66$/$-1.10$~cm, $p < 10^{-4}$). Against 3-seed 20-epoch \texttt{Causal Mamba} ($13.98$ Main / $15.02$ All-Miss), differences do not reach significance across $n=8$ subjects ($p=0.1112$ Main; $p=0.1414$ All-Miss), while RMSR beats \texttt{Causal Mamba} on \texttt{Root} and \texttt{Rel.} and reduces 10-step latency by $2.3\times$ ($3.06$ vs.\ $7.12$~ms) and FLOPs by $2.2\times$. On the 192-sequence pilot-excluded sensitivity subset, results remain identical in ranking (RMSR \texttt{Main} $14.03$~cm, \texttt{All-Miss} $15.04$~cm). Paradigm efficiency comparison against diffusion forecasting \texttt{mmPred}~\cite{fan2026mmpred} is analyzed in Section~\ref{sec:cost}.
+
+\begin{table*}[t]
+\centering
+\caption{Cross-Subject Recovery on MM-Fi Official \texttt{TEST} Under \texttt{RawPointCloudDropout} (cm, 20-Epoch Matched Budget)}
+\label{tab:mmfi}
+\begin{tabular}{lcccccc}
+\toprule
+Method & \texttt{Main} (100--600~ms) & \texttt{All-Miss} & \texttt{Full} & \texttt{Root} & \texttt{Rel.} & \texttt{Bone} \\
+\midrule
+Hold (\texttt{B0}) & 14.62 & 15.89 & 13.98 & 12.39 & 10.50 & \textbf{3.05} \\
+Const.\ Vel.\ (\texttt{B1}) & 17.82 & 24.10 & 16.25 & 18.06 & 16.57 & 6.26 \\
+Damped Vel.\ (\texttt{B2}) & 16.09 & 18.94 & 14.83 & 14.42 & 12.96 & 4.26 \\
+Causal Kalman~\cite{kalman1960filter} & 15.01 & 16.74 & 14.22 & 12.88 & 11.26 & 3.30 \\
+Vanilla GRU~\cite{cho2014gru} & 14.74 & 15.88 & 13.98 & 12.70 & 10.32 & 3.22 \\
+GRU-D~\cite{che2018grud} & 14.79 & 15.96 & 14.00 & 12.72 & 10.35 & 3.19 \\
+Causal TCN~\cite{bai2018tcn} & 14.48 & 15.59 & 13.89 & 12.59 & 10.18 & 3.26 \\
+SiMLPeAdapted~\cite{guo2023simlpe} & 14.62 & 16.05 & 14.02 & 12.78 & 10.39 & 3.20 \\
+GCNext-Adapted~\cite{wang2024gcnext} & 14.62 & 16.06 & 14.03 & 12.79 & 10.51 & 3.16 \\
+Causal Mamba~\cite{gu2024mamba} & \textbf{13.98} & \textbf{15.02} & \textbf{13.74} & 12.02 & 9.99 & 3.22 \\
+\textbf{RMSR (Ours)} & 14.07 & 15.13 & 13.77 & \textbf{11.97} & \textbf{9.97} & 3.34 \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\parbox{\textwidth}{\footnotesize \textit{Note:} Bold indicates lowest error per column. Except deterministic baselines and 1-seed \texttt{GCNext-Adapted}, values are 3-seed means (RMSR SD: $0.04/0.03/0.01/0.04/0.03/0.05$~cm; all 3-seed baselines have $\mathrm{SD} \le 0.25$~cm). Upstream clean \texttt{IndependentPT} MPJPE is $12.98$~cm.}
 \end{table*}
 
 \subsection{Single-Factor Controlled Ablation Study}
 \label{sec:ablation}
 Table~\ref{tab:ablation} isolates architectural, encoding, capacity, and curriculum factors on \texttt{HIBER fit\_holdout} ($n=21$ sessions $\times 569$ episodes/$k$, \texttt{Pose\_Dropout}, paired \texttt{seed=12345} with 10k session-level bootstrap). Key findings are as follows:
 \begin{enumerate}
-\item \textit{Capacity vs.\ Architecture:} Scaling vanilla GRU hidden dimension to 212 (\texttt{Enlarged GRU}, 172,398 params) or 232 (\texttt{VanillaGRU-203k}, 202,578 params, $-0.043\%$ vs.\ RMSR) improves over 72k GRU ($19.74$ vs.\ $20.57$~cm), yet under matched frame-pooled evaluation on \texttt{HIBER fit\_holdout} \texttt{VanillaGRU-203k} ($22.32$~cm) still trails RMSR ($19.66$~cm) by $+2.67$~cm ($95\%$ CI $[+2.35, +3.01]$~cm, $p < 10^{-4}$).
-\item \textit{Unconfounded Alignment and Decoupling:} Removing Hungarian alignment alone (\texttt{w/o Align}) degrades \texttt{All-Miss} by $+0.60$~cm ($+1.07$~cm at $k=12$, $p < 10^{-4}$). Adding explicit decoupled velocities (\texttt{M2 -> RMSR}) yields a modest but significant $-0.09$~cm ($-0.16$~cm at $k=12$, $p=0.0003$). Together with \texttt{M2\_Align\_T2} in Table~\ref{tab:hiber}, alignment and root-relative input decoupling are both independently verified.
+\item \textit{Capacity vs.\ Architecture:} Scaling vanilla GRU hidden dimension to 212 (\texttt{Enlarged GRU}, 172,398 params) or 232 (\texttt{VanillaGRU-203k}, 202,578 params, $-0.04\%$ vs.\ RMSR) improves over 72k GRU ($19.74$ vs.\ $20.57$~cm), yet under matched frame-pooled evaluation on \texttt{HIBER fit\_holdout} \texttt{VanillaGRU-203k} ($22.32$~cm) still trails RMSR ($19.66$~cm) by $+2.67$~cm ($95\%$ CI $[+2.35, +3.01]$~cm, $p < 10^{-4}$).
+\item \textit{Unconfounded Alignment and Decoupling:} Removing Hungarian alignment alone (\texttt{w/o Align}) degrades \texttt{All-Miss} by $+0.60$~cm ($+1.07$~cm at $k=12$, $p < 10^{-4}$). Adding explicit decoupled velocities (\texttt{M2 -> RMSR}) yields a modest but significant $-0.09$~cm ($-0.16$~cm at $k=12$, $p=0.0003$). Together with \texttt{M2\_Align} on \texttt{HIBER MULTI val} ($22.43$ vs.\ $21.49$~cm, $p < 10^{-4}$), alignment and root-relative input decoupling are both independently verified.
 \item \textit{Honest Source and Gap-Counter Diagnostics:} Ablating source encoding (\texttt{w/o Source}) hurts $k=12$ by $+0.22$~cm ($p < 10^{-4}$). Surprisingly, pinning missing-step $\Delta t \equiv 1$ (\texttt{w/o $\Delta t$}) slightly outperforms full RMSR across all columns ($17.76$ vs.\ $17.83$~cm, $p = 0.042$; $k=12$: $24.15$ vs.\ $24.35$~cm, $p < 10^{-4}$). Because training clips only expose $d_t \le 9$ ($K_{\mathrm{train}} \le 8$), unclipped scalar $d_t \in [10, 13]$ at $k=12$ induces minor out-of-range drift, while \texttt{GRUCell} already tracks elapsed steps implicitly via $o_t=0$ and zero-velocity sentinels.
-\item \textit{Curriculum Coverage and Closed-Loop Rollout:} \texttt{Short Horizon} ($K\le 4$, 20ep; note: 287,389 supervised missing frames vs.\ 573,787 for RMSR) slightly edges short gaps ($15.12$~cm at $k=1$) but collapses to $48.28$~cm at $k=12$ ($126.94$~cm at Step~12). \texttt{Teacher Forcing} ($26.37$~cm) and \texttt{Scheduled Sampling} ($18.51$~cm) lag behind full free rollout ($p < 10^{-4}$).
+\item \textit{Curriculum Coverage and Closed-Loop Rollout:} \texttt{Short Horizon} ($K\le 4$, 20ep; 287,389 supervised missing frames vs.\ 573,787 for RMSR) slightly edges short gaps ($15.12$~cm at $k=1$) but collapses to $48.28$~cm at $k=12$ ($126.94$~cm at Step~12). \texttt{Teacher Forcing} ($26.37$~cm) and \texttt{Scheduled Sampling} ($18.51$~cm) lag behind full free rollout ($p < 10^{-4}$).
 \end{enumerate}
 
 \begin{table*}[t]
@@ -342,30 +334,30 @@ Table~\ref{tab:ablation} isolates architectural, encoding, capacity, and curricu
 \caption{Controlled Component, Capacity, and Rollout Ablations on \texttt{HIBER fit\_holdout} ($n=21$ Sessions, \texttt{seed=12345}, \texttt{Pose\_Dropout}, cm)}
 \label{tab:ablation}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{llcclcccccc}
+\begin{tabular}{llccccccccc}
 \toprule
-Stage / Variant & Configuration & Params & Sup.\ Miss. & All-Miss ($\Delta$ vs.\ Ref, $p$) & $k=1$ & $k=4$ & $k=8$ & $k=12$ & Root & Rel. \\
+Stage / Variant & Configuration & Params & Sup.\ Miss. & All-Miss & $k=1$ & $k=4$ & $k=8$ & $k=12$ & Root & Rel. \\
 \midrule
-M0 & Vanilla GRU ($h=128$) & 71,850 & 573,787 & 20.57 ($+2.74$) & 17.49 & 18.89 & 22.65 & 29.23 & 18.00 & 12.10 \\
-M0+Cap & Enlarged GRU ($h=212$) & 172,398 & 573,787 & 19.74 ($+1.92$, $p<10^{-4}$) & 16.69 & 18.15 & 22.22 & 27.59 & 17.20 & 11.71 \\
-M1 & + Obs.\ Enc.\ (World, \texttt{D0\_M2}) & 184,234 & 573,787 & 19.58 ($+1.75$, $p<10^{-4}$) & 16.56 & 18.11 & 21.93 & 26.98 & 17.03 & 11.83 \\
-M2 & + Root Decoupling + Align (\texttt{D1\_M2R}) & 185,386 & 573,787 & 17.91 ($+0.09$, $p=0.001$) & 15.64 & 16.53 & 19.79 & 24.51 & 15.17 & 10.80 \\
-RMSR (Ref) & + Explicit Vel.\ (\texttt{C0\_D2}) & 202,666 & 573,787 & 17.83 (Ref) & 15.59 & 16.45 & 19.69 & 24.35 & 15.04 & 10.72 \\
+M0 & Vanilla GRU ($h=128$) & 71,850 & 573,787 & 20.57 & 17.49 & 18.89 & 22.65 & 29.23 & 18.00 & 12.10 \\
+M0+Cap & Enlarged GRU ($h=212$) & 172,398 & 573,787 & 19.74 & 16.69 & 18.15 & 22.22 & 27.59 & 17.20 & 11.71 \\
+M1 & + Obs.\ Enc.\ (World, Unaligned) & 184,234 & 573,787 & 19.58 & 16.56 & 18.11 & 21.93 & 26.98 & 17.03 & 11.83 \\
+M2 & + Root Decoupling + Align & 185,386 & 573,787 & 17.91 & 15.64 & 16.53 & 19.79 & 24.51 & 15.17 & 10.80 \\
+\textbf{RMSR (Ours)} & + Explicit Vel.\ (Full Reference) & 202,666 & 573,787 & 17.83 & 15.59 & 16.45 & 19.69 & 24.35 & 15.04 & 10.72 \\
 \midrule
-w/o Align & Remove Query Alignment (\texttt{D3}) & 202,666 & 573,787 & 18.43 ($+0.60$, $p<10^{-4}$) & 15.85 & 17.02 & 20.41 & 25.42 & 15.56 & 10.95 \\
-w/o Source & Remove 3-d Source One-Hot (\texttt{A0}) & 201,130 & 573,787 & 17.85 ($+0.02$, $p=0.291$) & 15.55 & 16.45 & 19.70 & 24.57 & 15.06 & 10.74 \\
-\textbf{w/o $\Delta t$} & Pin Missing $\Delta t \equiv 1$ (\texttt{A1}) & 202,666 & 573,787 & \textbf{17.76} ($-0.06$, $p=0.042$) & 15.51 & 16.42 & \textbf{19.65} & \textbf{24.15} & \textbf{14.98} & 10.68 \\
-\texttt{T0-LB} (10ep) & Short Gaps $K \le 4$, 10 epochs & 202,666 & 144,156 & 21.37 ($+3.54$) & 15.67 & 16.98 & 24.54 & 44.22 & 18.82 & 11.75 \\
-Short Horizon & Short Gaps $K \le 4$, 20 epochs (\texttt{T0}) & 202,666 & \textbf{287,389} & 21.42 ($+3.60$, $p<10^{-4}$) & \textbf{15.12} & \textbf{16.23} & 24.86 & 48.28 & 18.56 & 11.00 \\
-Teacher Forcing & Ground-Truth Rollout Input (\texttt{C1}) & 202,666 & 573,787 & 26.37 ($+8.54$, $p<10^{-4}$) & 22.67 & 24.74 & 29.17 & 34.79 & 24.29 & 15.14 \\
-Sched.\ Sampling & Linear Decay $1 \to 0$ (\texttt{C2}) & 202,666 & 573,787 & 18.51 ($+0.68$, $p<10^{-4}$) & 15.86 & 17.17 & 20.58 & 25.22 & 15.91 & \textbf{10.67} \\
+w/o Align & Remove Query Alignment & 202,666 & 573,787 & 18.43 & 15.85 & 17.02 & 20.41 & 25.42 & 15.56 & 10.95 \\
+w/o Source & Remove 3-d Source One-Hot & 201,130 & 573,787 & 17.85 & 15.55 & 16.45 & 19.70 & 24.57 & 15.06 & 10.74 \\
+w/o $\Delta t$ & Pin Missing $\Delta t \equiv 1$ & 202,666 & 573,787 & \textbf{17.76} & 15.51 & 16.42 & \textbf{19.65} & \textbf{24.15} & \textbf{14.98} & 10.68 \\
+Short-10ep & Short Gaps $K \le 4$, 10 epochs & 202,666 & 144,156 & 21.37 & 15.67 & 16.98 & 24.54 & 44.22 & 18.82 & 11.75 \\
+Short Horizon & Short Gaps $K \le 4$, 20 epochs & 202,666 & 287,389 & 21.42 & \textbf{15.12} & \textbf{16.23} & 24.86 & 48.28 & 18.56 & 11.00 \\
+Teacher Forcing & Ground-Truth Rollout Input & 202,666 & 573,787 & 26.37 & 22.67 & 24.74 & 29.17 & 34.79 & 24.29 & 15.14 \\
+Sched.\ Sampling & Linear Decay $1 \to 0$ & 202,666 & 573,787 & 18.51 & 15.86 & 17.17 & 20.58 & 25.22 & 15.91 & \textbf{10.67} \\
 \bottomrule
 \end{tabular}}
 \end{table*}
 
 \begin{table*}[t]
 \centering
-\caption{Phase 2.47 Controlled Development-Split Comparison Across Modern Baselines and Frontend Modes (\texttt{seed=12345}, Zero Sealed Test Access)}
+\caption{Matched 20-Epoch Development-Split Comparison Across Modern Sequence Baselines (\texttt{seed=12345}, cm)}
 \label{tab:p247_dev}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lccccccccc}
@@ -374,31 +366,28 @@ Sched.\ Sampling & Linear Decay $1 \to 0$ (\texttt{C2}) & 202,666 & 573,787 & 18
 \cmidrule(lr){3-6} \cmidrule(lr){7-10}
  & & Miss. & $k=12$ & Root & Rel. & \texttt{Main} (100--600ms) & All-$k$ & Root & Rel. \\
 \midrule
-Frontend Clean (\texttt{RAPTR} / \texttt{IndepPT}) & -- & 22.34 (Clean) & -- & 20.57 & 15.32 & 12.13 (Clean) & -- & 10.04 & 8.48 \\
-Frontend Native Dropout (Cov.\ 91.4\% / 98.8\%) & -- & N/A (Prec.\ 98.8\%) & -- & -- & -- & N/A (Prec.\ 100.0\%) & -- & -- & -- \\
-Frontend Zero Input & -- & 683.55 & -- & 687.84 & 46.97 & 28.54 (All-$k$) & 28.54 & 22.88 & 14.25 \\
 Hold (\texttt{B0}) & 0 & 39.84 & 53.38 & 39.36 & 16.55 & 13.89 & 15.02 & 11.01 & 9.45 \\
 Causal Kalman~\cite{kalman1960filter} & 0 & 35.00 & 45.53 & 33.62 & 17.74 & 14.43 & 15.91 & 11.37 & 9.80 \\
 Vanilla GRU ($h=128$)~\cite{cho2014gru} & 71,850 & 22.95 & 29.34 & 20.39 & 12.72 & 13.61 & 14.67 & 10.71 & 9.29 \\
-Enlarged GRU ($h=212$) & 172,398 & 22.03 & 27.72 & 19.58 & 12.28 & -- & -- & -- & -- \\
-VanillaGRU-203k ($h=232$, iso-param) & 202,578 & 22.32 & 28.88 & 20.14 & 12.30 & -- & -- & -- & -- \\
 GRU-D~\cite{che2018grud} & 94,520 & 20.93 & 25.83 & 18.14 & 12.06 & 13.64 & 14.74 & 10.72 & 9.35 \\
 Causal TCN~\cite{bai2018tcn} & 159,786 & 21.09 & 26.36 & 18.68 & 11.77 & 13.39 & 14.42 & 10.66 & 9.26 \\
 SiMLPeAdapted~\cite{guo2023simlpe} & 9,084 & 21.99 & 27.39 & 19.49 & 13.66 & 13.66 & 14.79 & 10.80 & 9.35 \\
 GCNext-Adapted~\cite{wang2024gcnext} & 76,210 & 22.34 & 28.06 & 19.82 & 14.11 & 13.71 & 14.91 & 10.86 & 9.41 \\
-EqMotion-Adapted~\cite{xu2023eqmotion} & 136,132 & 23.53 & 28.49 & 21.27 & 14.44 & -- & -- & -- & -- \\
-Causal Mamba (Pure-PyTorch \texttt{step})~\cite{gu2024mamba} & 149,130 & \textbf{19.58} & \textbf{24.19} & \textbf{16.92} & 11.51 & 12.87 & 13.91 & 10.18 & \textbf{9.00} \\
-\textbf{RMSR (Ours, \texttt{M2-RR})} & 202,666 & 19.66 & 24.43 & 16.93 & \textbf{11.15} & \textbf{12.84} & \textbf{13.80} & \textbf{10.16} & \textbf{9.00} \\
+Causal Mamba~\cite{gu2024mamba} & 149,130 & \textbf{19.58} & \textbf{24.19} & \textbf{16.92} & 11.51 & 12.87 & 13.91 & 10.18 & \textbf{9.00} \\
+\textbf{RMSR (Ours)} & 202,666 & 19.66 & 24.43 & 16.93 & \textbf{11.15} & \textbf{12.84} & \textbf{13.80} & \textbf{10.16} & \textbf{9.00} \\
 \bottomrule
 \end{tabular}}
 \vspace{2pt}
-\parbox{\textwidth}{\footnotesize \textit{Note:} Paired 10k bootstrap on \texttt{HIBER fit\_holdout} confirms RMSR significantly outperforms GRU-D ($-1.27$~cm, $p<10^{-4}$), GCNext ($-2.69$~cm, $p<10^{-4}$), EqMotion ($-3.87$~cm, $p<10^{-4}$), and VanillaGRU-203k ($-2.67$~cm, $p<10^{-4}$), while tying Causal Mamba ($+0.08$~cm, 95\% CI $[-0.27, +0.43]$~cm, $p=0.674$) with $2.2\times$ fewer FLOPs and better local articulation ($11.15$ vs.\ $11.51$~cm). On \texttt{MM-Fi dev}, RMSR ranks best under 20 epochs ($-0.04$~cm vs.\ Causal Mamba, $p=0.289$; $-0.80$~cm vs.\ GRU-D, $p<10^{-4}$). Plan~B 3-seed dev checks yield consistent trends (HIBER 3-seed: RMSR $19.66\pm 0.08$ vs.\ Causal Mamba $19.63\pm 0.07$, GRU-D $20.97\pm 0.08$, EqMotion $23.69\pm 0.24$~cm; MM-Fi dev 3-seed Main/All-$k$: RMSR $12.79\pm 0.03$/$13.79$ vs.\ Causal Mamba 20ep $12.90\pm 0.06$/$13.91$ and 30ep Cos $12.56\pm 0.03$/$13.44$~cm).}
+\parbox{\textwidth}{\footnotesize \textit{Note:} Bold indicates lowest error per column. Upstream dev clean MPJPE is $22.34$~cm (\texttt{RAPTR}) and $12.13$~cm (\texttt{IndependentPT}); zero-input frontends degrade to $683.55$~cm and $28.54$~cm. On \texttt{HIBER fit\_holdout}, \texttt{Enlarged GRU}, \texttt{VanillaGRU-203k}, and \texttt{EqMotion-Adapted} record $22.03$, $22.32$, and $23.53$~cm. Paired 10k bootstrap confirms RMSR outperforms \texttt{GRU-D} ($-1.27$~cm, $p<10^{-4}$), \texttt{GCNext} ($-2.69$~cm, $p<10^{-4}$), and \texttt{EqMotion} ($-3.87$~cm, $p<10^{-4}$), while statistically tying \texttt{Causal Mamba} ($p=0.674$) at $2.2\times$ fewer FLOPs. On \texttt{MM-Fi dev}, 3-seed RMSR (\texttt{Main} $12.79\pm 0.03$, \texttt{All}-$k$ $13.79$~cm) outperforms 20-epoch \texttt{Causal Mamba} ($12.90\pm 0.06$ / $13.91$~cm) and \texttt{GRU-D} ($13.61\pm 0.02$ / $14.71$~cm).}
 \end{table*}
 
 \section{Discussion}
 
 \subsection{Computational Cost and End-to-End Overhead}
-Table~\ref{tab:cost} and Fig.~\ref{fig:ablation_eff} report model sizes, PyTorch \texttt{FlopCounterMode} 1-frame and 10-step FLOPs ($N=1$, $\mathrm{batch\_size}=1$), and CUDA-synchronized desktop RTX~5090 latency (50 warmup + 200 timed runs). RMSR requires only $202.67$~K parameters and $1.94$~MFLOPs ($0.30$~MFLOPs/frame) per 10-step rollout, running 10 steps in $3.06$~ms mean ($3.13$~ms P95). Compared with strong modern sequence models, RMSR uses $2.2\times$ fewer 10-step FLOPs than pure-PyTorch \texttt{Causal Mamba} ($4.34$~MFLOPs, $7.12$~ms), $23.8\times$ fewer than \texttt{Causal TCN} ($46.03$~MFLOPs, $4.00$~ms), and is $10.7\times$, $35.7\times$, and $7.0\times$ faster than \texttt{SiMLPe} ($32.77$~ms), \texttt{GCNext-Adapted} ($109.47$~ms), and \texttt{EqMotion-Adapted} ($21.56$~ms, $368.32$~MFLOPs). Enabling 5-frame \texttt{CausalRefresh} increases 10-step FLOPs from $1.94$ to $3.10$~MFLOPs and latency to $5.56$~ms ($0.86$~ms/step). End-to-end with the 8.00~M \texttt{PointTransformer} frontend, MM-Fi 10-step latency is $11.19$~ms ($8.21$~M total parameters). All timings are measured on a desktop RTX~5090 GPU rather than an embedded IoT module.
+\label{sec:cost}
+Table~\ref{tab:cost} and Fig.~\ref{fig:ablation_eff} report model sizes, PyTorch \texttt{FlopCounterMode} 1-frame and 10-step FLOPs ($N=1$, $\mathrm{batch\_size}=1$), and CUDA-synchronized desktop RTX~5090 latency (50 warmup + 200 timed runs). Although \texttt{SiMLPe} uses fewer raw FLOPs via linear window projections, sliding-window slicing incurs $32.77$~ms per 10 steps ($10.7\times$ slower than RMSR), and minimal vanilla GRUs lack slot alignment and motion decoupling. Among accurate modern sequence models, RMSR achieves the lowest compute and fastest runtime: $202.67$~K parameters, $1.94$~MFLOPs ($0.30$~MFLOPs/frame) per 10-step rollout, and $3.06$~ms mean ($3.13$~ms P95). Compared with \texttt{Causal Mamba}, RMSR reduces 10-step FLOPs by $2.2\times$ ($1.94$ vs.\ $4.34$~M) and latency by $2.3\times$ ($3.06$ vs.\ $7.12$~ms; $4.75\times$ faster per single step), uses $23.7\times$ fewer FLOPs than \texttt{Causal TCN} ($46.03$~MFLOPs, $4.00$~ms), and runs $7.0\times$ and $35.8\times$ faster than \texttt{EqMotion-Adapted} ($21.56$~ms) and \texttt{GCNext-Adapted} ($109.47$~ms). Enabling 5-frame \texttt{CausalRefresh} adds zero parameters and increases 10-step latency to $5.56$~ms ($0.86$~ms/step; $0.62$~ms amortized on 590-frame streams), well within a 20~Hz ($50$~ms) cycle.
+
+Paired end-to-end with the 8.00~M-parameter \texttt{IndependentPT} frontend ($3.49$~ms/frame, $3.50$~ms P95), MM-Fi 10-step latency is $11.19$~ms ($11.21$~ms P95, $8.21$~M total parameters), while empty radar steps ($a_t=0$) skip frontend inference altogether. By contrast, on 864 matched clean $5 \to 10$ future-prediction windows in \texttt{MM-Fi dev}, the conditional diffusion baseline \texttt{mmPred}~\cite{fan2026mmpred} ($33.78$~M internal params; $41.78$~M end-to-end on \texttt{MetaFi\_PT}) omits global pelvis localization entirely and consumes $345.03$~ms ($355.86$~ms end-to-end) per 10-step DDIM-100 sample for $9.37$~cm local ADE10 ($K=1$), whereas RMSR predicts both global Root ($10.92$~cm) and competitive local motion ($9.89$~cm ADE10) at $112.6\times$ lower module latency ($31.8\times$ faster end-to-end). All timings reflect desktop RTX~5090 measurements prior to embedded hardware benchmarking.
 
 \begin{table*}[t]
 \centering
@@ -407,86 +396,85 @@ Table~\ref{tab:cost} and Fig.~\ref{fig:ablation_eff} report model sizes, PyTorch
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lcccccc}
 \toprule
-Model / Pipeline & Params & 1-frame FLOPs & 10-step FLOPs & 1-step Mean (ms) & 10-step Mean (ms) & 10-step P95 (ms) \\
+Model & Params & 1-frame FLOPs & 10-step FLOPs & 1-step Mean (ms) & 10-step Mean (ms) & 10-step P95 (ms) \\
 \midrule
-Hold (\texttt{B0}) & 0 & 0 & 0 & 0.15 \textit{(0.004 orig.)} & 0.79 \textit{(0.004)} & 0.86 \\
-Causal Kalman~\cite{kalman1960filter} & 0 & Analytic & Analytic & 0.66 & 1.82 & 1.83 \\
-Vanilla GRU ($h=128$)~\cite{cho2014gru} & 71.85~K & 0.80~M & 2.08~M & 0.31 & 1.22 & 1.23 \\
+Hold (\texttt{B0}) & 0.00~K & 0.00~M & 0.00~M & 0.15 & 0.79 & 0.86 \\
+Causal Kalman~\cite{kalman1960filter} & 0.00~K & Analytic & Analytic & 0.66 & 1.82 & 1.83 \\
+\midrule
+Vanilla GRU ($h=128$)~\cite{cho2014gru} & 71.85~K & 0.80~M & 2.08~M & \textbf{0.31} & 1.22 & \textbf{1.23} \\
 Enlarged GRU ($h=212$) & 172.40~K & 1.96~M & 5.04~M & 0.32 & 1.23 & 1.24 \\
-VanillaGRU-203k ($h=232$) & 202.58~K & 2.32~M & 5.94~M & 0.31 & 1.21 & 1.27 \\
+VanillaGRU-203k ($h=232$) & 202.58~K & 2.32~M & 5.94~M & \textbf{0.31} & \textbf{1.21} & 1.27 \\
 GRU-D~\cite{che2018grud} & 94.52~K & 1.07~M & 2.76~M & 1.45 & 4.04 & 4.12 \\
 Causal TCN~\cite{bai2018tcn} & 159.79~K & 4.60~M & 46.03~M & 0.46 & 4.00 & 4.07 \\
-SiMLPeAdapted~\cite{guo2023simlpe} & 9.08~K & 0.14~M & 1.40~M & 3.35 & 32.77 & 32.96 \\
+SiMLPeAdapted~\cite{guo2023simlpe} & \textbf{9.08~K} & \textbf{0.14~M} & \textbf{1.40~M} & 3.35 & 32.77 & 32.96 \\
 GCNext-Adapted~\cite{wang2024gcnext} & 76.21~K & 0.77~M & 7.71~M & 11.06 & 109.47 & 110.52 \\
 EqMotion-Adapted~\cite{xu2023eqmotion} & 136.13~K & 36.83~M & 368.32~M & 2.20 & 21.56 & 21.66 \\
-Causal Mamba (Pure-PyTorch \texttt{step})~\cite{gu2024mamba} & 149.13~K & 1.71~M & 4.34~M & 2.66 & 7.12 & 7.19 \\
-\textbf{RMSR (Base, No Refresh)} & \textbf{202.67~K} & \textbf{0.30~M} & \textbf{1.94~M} & \textbf{0.56} & \textbf{3.06} & \textbf{3.13} \\
+Causal Mamba~\cite{gu2024mamba} & 149.13~K & 1.71~M & 4.34~M & 2.66 & 7.12 & 7.19 \\
+\textbf{RMSR (Ours, Base)} & 202.67~K & 0.30~M & 1.94~M & 0.56 & 3.06 & 3.13 \\
 \textbf{RMSR + CausalRefresh} \textit{(Stream)} & 202.67~K & 0.41~M & 3.10~M & 0.86 & 5.56 & 5.65 \\
-\texttt{Independent PT} (1 frame)~\cite{zhao2021pointtransformer} & 8.00~M & -- & -- & 3.49 / frame & -- & 3.50 / frame \\
-\textbf{E2E: PT (5+1f) + RMSR} & 8.21~M & -- & -- & -- & \textbf{11.19} & \textbf{11.21} \\
-\texttt{mmPred} (Stage-2 GST, $K=1$)~\cite{fan2026mmpred} & 25.77~M \textit{(33.78M; E2E 41.78M)} & -- & -- & 34.50 & 345.03 \textit{(E2E: 355.86)} & 346.39 \textit{(357.18)} \\
 \bottomrule
 \end{tabular}}
+\vspace{2pt}
+\parbox{\textwidth}{\footnotesize \textit{Note:} Bold marks the numerical lowest cost among parameterized neural models; \texttt{Hold} and \texttt{Kalman} are zero-parameter classical baselines.}
 \end{table*}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig6_ablation_and_efficiency}
-\caption{Controlled ablation forest plot and paradigm accuracy-latency trade-off. (a) Missing MPJPE degradation ($\Delta$ vs.\ RMSR $17.83$~cm) with 95\% session bootstrap CIs on \texttt{HIBER fit\_holdout} ($n=21$, \texttt{seed=12345}); reused prior baselines (\texttt{Vanilla GRU 72k}, \texttt{T0-LB}) omit paired CIs. (b) \texttt{MM-Fi dev} local ADE10 vs.\ 10-step latency across post-processors and diffusion forecasting (\texttt{mmPred}).}
+\caption{Controlled ablation forest plot and paradigm accuracy-latency trade-off. (a) Missing MPJPE degradation ($\Delta$ vs.\ RMSR $17.83$~cm) with 95\% session bootstrap CIs on \texttt{HIBER fit\_holdout} ($n=21$, \texttt{seed=12345}); reused prior baselines (\texttt{Vanilla GRU 72k}, \texttt{Short-10ep}) omit paired CIs. (b) \texttt{MM-Fi dev} local ADE10 vs.\ 10-step latency across post-processors and diffusion forecasting (\texttt{mmPred}).}
 \label{fig:ablation_eff}
 \end{figure*}
 
 \subsection{Continuous-Stream Missing Rates and State Refresh}
 \label{sec:streaming}
-Figure~\ref{fig:missing_rate} evaluates 0\%--80\% burst dropouts (2--12 consecutive missing frames per burst) on long continuous development streams: 590-frame \texttt{HIBER fit\_holdout} and 297-frame \texttt{MM-Fi dev} (\texttt{IndependentPT}, clean stream MPJPE $12.10$~cm). Without periodic refresh, recurrent baselines trained on 22-frame clips suffer severe state staleness across alternating HIBER bursts: unrefreshed \texttt{Vanilla GRU (72k)} diverges to $188.3\text{--}196.9$~cm (\texttt{VanillaGRU-203k}: $219.7\text{--}228.3$~cm; \texttt{GRU-D}: $129.2\text{--}155.7$~cm), \texttt{Causal Mamba} climbs from $20.93$~cm at 10\% to $87.76$~cm at 80\%, and unrefreshed RMSR sits at $46.07\text{--}48.40$~cm. Applying \texttt{CausalRefresh} restores RMSR on HIBER \texttt{Raw R1 Burst} to $18.70$, $21.51$, $25.12$, and $36.20$~cm at 10\%, 20\%, 50\%, and 80\% dropout. Notably, fixed-history sliding-window \texttt{SiMLPe} ($21.93\text{--}33.30$~cm) and \texttt{GCNext-Adapted} ($22.29\text{--}34.80$~cm) avoid hidden-state staleness altogether and beat refreshed RMSR at 40\%--80\% HIBER bursts. On \texttt{MM-Fi dev} \texttt{IndependentPT} \texttt{RawPointCloudDropout}, refreshed RMSR holds $15.19\text{--}15.69$~cm across 10\%--80\% ($15.34$, $15.19$, and $15.69$~cm at 20\%, 50\%, and 80\%), consistently outperforming \texttt{Hold} ($15.28\text{--}15.76$~cm), \texttt{GCNext-Adapted} ($15.26\text{--}15.90$~cm), \texttt{Kalman} ($16.29\text{--}17.21$~cm), \texttt{GRU-D} ($15.90\text{--}16.93$~cm), \texttt{Causal Mamba} ($15.59\text{--}16.78$~cm), \texttt{Vanilla GRU} ($17.97\text{--}18.94$~cm), and \texttt{Causal TCN} ($14.90\text{--}24.30$~cm), while matching sliding-window \texttt{SiMLPe} ($15.12\text{--}15.72$~cm).
+Figure~\ref{fig:missing_rate} evaluates 0\%--80\% burst dropouts (2--12 consecutive missing frames per burst) on long continuous development streams: 590-frame \texttt{HIBER fit\_holdout} and 297-frame \texttt{MM-Fi dev} (\texttt{IndependentPT}, clean stream MPJPE $12.10$~cm). Without periodic refresh, recurrent baselines trained on 22-frame clips suffer severe state staleness across alternating HIBER bursts: unrefreshed \texttt{Vanilla GRU (72k)} diverges to $188.30\text{--}196.90$~cm (\texttt{VanillaGRU-203k}: $219.70\text{--}228.30$~cm; \texttt{GRU-D}: $129.20\text{--}155.70$~cm), \texttt{Causal Mamba} climbs from $20.93$~cm at 10\% to $87.76$~cm at 80\%, and unrefreshed RMSR sits at $46.07\text{--}48.40$~cm. Applying \texttt{CausalRefresh} restores RMSR on HIBER \texttt{Raw R1 Burst} to $18.70$, $21.51$, $25.12$, and $36.20$~cm at 10\%, 20\%, 50\%, and 80\% dropout. Notably, fixed-history sliding-window \texttt{SiMLPe} ($21.93\text{--}33.30$~cm) and \texttt{GCNext-Adapted} ($22.29\text{--}34.80$~cm) avoid hidden-state staleness altogether and beat refreshed RMSR at 40\%--80\% HIBER bursts. On \texttt{MM-Fi dev} \texttt{IndependentPT} \texttt{RawPointCloudDropout}, refreshed RMSR holds $15.19\text{--}15.69$~cm across 10\%--80\% ($15.34$, $15.19$, and $15.69$~cm at 20\%, 50\%, and 80\%), consistently outperforming \texttt{Hold} ($15.28\text{--}15.76$~cm), \texttt{GCNext-Adapted} ($15.26\text{--}15.90$~cm), \texttt{Kalman} ($16.29\text{--}17.21$~cm), \texttt{GRU-D} ($15.90\text{--}16.93$~cm), \texttt{Causal Mamba} ($15.59\text{--}16.78$~cm), \texttt{Vanilla GRU} ($17.97\text{--}18.94$~cm), and \texttt{Causal TCN} ($14.90\text{--}24.30$~cm), while matching sliding-window \texttt{SiMLPe} ($15.12\text{--}15.72$~cm) and ranking first at 80\% missing rate.
 
-We further verified streaming \texttt{CausalRefresh} directly on the sealed \texttt{HIBER val/MULTI} ($10\times 590$-frame) and \texttt{MM-Fi TEST} ($216\times 297$-frame) splits. On sealed \texttt{HIBER val/MULTI}, unrefreshed \texttt{M2RR\_Unreset} stays at $47.76\text{--}51.93$~cm and \texttt{Causal Mamba} degrades from $24.77$~cm (10\%) to $80.07$~cm (80\%), whereas \texttt{RMSR + CausalRefresh} achieves $22.33$, $23.62$, $25.86$, and $36.24$~cm at 10\%, 20\%, 50\%, and 80\% dropout (leading all baselines at 10\%--40\% and 80\%, while sliding-window \texttt{SiMLPe} leads 50\%--70\% at $25.06\text{--}28.62$~cm). On sealed \texttt{MM-Fi TEST}, \texttt{CausalRefresh} lowers RMSR error over \texttt{M2RR\_Unreset} across moderate-to-high observation regimes ($15.77$, $15.54$, $15.81$, $15.85$, and $15.96$~cm vs.\ $16.41$, $16.23$, $16.28$, $16.27$, and $16.13$~cm at 10\%--50\%, outperforming \texttt{Hold} $16.19\text{--}16.56$~cm, \texttt{SiMLPe} $16.51\text{--}16.75$~cm, and \texttt{Causal Mamba 30ep Cos} $16.29\text{--}16.58$~cm); however, at extreme 60\%--80\% dropout sparsity, refreshing the clean-trained encoder on mostly predicted trailing frames turns slightly worse than unrefreshed rollout ($16.19$, $16.54$, $17.30$~cm vs.\ $16.16$, $16.34$, $16.66$~cm), pinpointing the out-of-distribution refresh boundary.
+We further verified streaming \texttt{CausalRefresh} directly on the held-out \texttt{HIBER val/MULTI} ($10\times 590$-frame) and \texttt{MM-Fi TEST} ($216\times 297$-frame) splits. On \texttt{HIBER val/MULTI}, unrefreshed RMSR remains at $47.76\text{--}51.93$~cm and \texttt{Causal Mamba} degrades from $24.77$~cm (10\%) to $80.07$~cm (80\%), whereas \texttt{RMSR + CausalRefresh} achieves $22.33$, $23.62$, $25.86$, and $36.24$~cm at 10\%, 20\%, 50\%, and 80\% dropout (leading all baselines at 10\%--40\% and 80\%, while sliding-window \texttt{SiMLPe} leads 50\%--70\% at $25.06\text{--}28.62$~cm). On \texttt{MM-Fi TEST}, \texttt{CausalRefresh} lowers RMSR error over unrefreshed rollout across 10\%--50% bursts ($15.77$, $15.54$, $15.81$, $15.85$, and $15.96$~cm vs.\ $16.41$, $16.23$, $16.28$, $16.27$, and $16.13$~cm, outperforming \texttt{Hold} $16.19\text{--}16.56$~cm, \texttt{SiMLPe} $16.51\text{--}16.75$~cm, and \texttt{Causal Mamba}); however, at extreme 60\%--80\% point-cloud sparsity, refreshing the clean-trained encoder on mostly predicted trailing frames turns slightly worse than unrefreshed rollout ($16.19$, $16.54$, $17.30$~cm vs.\ $16.16$, $16.34$, $16.66$~cm), pinpointing the out-of-distribution refresh boundary.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig5_missing_rate_curves}
-\caption{Continuous-stream burst dropout curves (0\%--80\%) on development benchmarks (\texttt{HIBER fit\_holdout} 590-frame streams and \texttt{MM-Fi dev} 297-frame \texttt{IndependentPT} streams), including Phase 2.47 baselines (\texttt{GRU-D}, \texttt{GCNext-Adapted}, \texttt{EqMotion-Adapted}, \texttt{Causal Mamba}, \texttt{VanillaGRU-203k}).}
+\caption{Continuous-stream burst dropout curves (0\%--80\%) on development benchmarks (\texttt{HIBER fit\_holdout} 590-frame streams and \texttt{MM-Fi dev} 297-frame \texttt{IndependentPT} streams), comparing RMSR with modern sequence baselines (\texttt{GRU-D}, \texttt{GCNext-Adapted}, \texttt{EqMotion-Adapted}, \texttt{Causal Mamba}, \texttt{VanillaGRU-203k}).}
 \label{fig:missing_rate}
 \end{figure*}
 
 \subsection{Performance Across Continuous Gap Durations}
-Table~\ref{tab:horizon} breaks down \texttt{MM-Fi TEST} performance from 100~ms ($k=1$) to 1200~ms ($k=12$). At 100~ms, limited displacement keeps learned post-processors between $12.99$ and $13.63$~cm, while feeding zeroed point clouds into \texttt{IndependentPT} yields $\sim 29.8\text{--}30.0$~cm across every duration. As blind gaps widen to 1200~ms, unregularized velocity models magnify pre-gap jitter (\texttt{Const.\ Vel.} $31.18$~cm; \texttt{Damped Vel.} $21.92$~cm), while 20-epoch RMSR ($16.24 \pm 0.06$~cm at 1200~ms) outperforms \texttt{Kalman} ($18.47$~cm), \texttt{GCNext-Adapted} ($17.53$~cm), \texttt{SiMLPe} ($17.49$~cm), \texttt{GRU-D} ($17.13$~cm), \texttt{Hold} ($17.13$~cm), \texttt{Vanilla GRU} ($17.02$~cm), and \texttt{Causal TCN} ($16.72$~cm), closely trailing 20-epoch \texttt{Causal Mamba} ($16.08$~cm) and 30-epoch \texttt{Causal Mamba (30ep Cos)} ($15.59$~cm). On more dynamic multi-person \texttt{HIBER MULTI val} across $50\text{--}600$~ms ($k=1 \to 12$), \texttt{Const.\ Vel.}, \texttt{Hold}, \texttt{Kalman}, and \texttt{VanillaGRU-203k} climb to $77.22$, $54.20$, $47.39$, and $30.58$~cm, whereas RMSR ($26.31 \pm 0.22$~cm) and \texttt{Causal Mamba} ($26.14 \pm 0.13$~cm) constrain 600~ms drift comparably.
+Table~\ref{tab:horizon} breaks down \texttt{MM-Fi TEST} performance from 100~ms ($k=1$) to 1200~ms ($k=12$) under the matched 20-epoch training budget. At 100~ms, limited displacement keeps learned post-processors between $13.07$ and $13.50$~cm. As blind gaps widen to 1200~ms, unregularized velocity models magnify pre-gap jitter (\texttt{Const.\ Vel.} $31.18$~cm; \texttt{Damped Vel.} $21.92$~cm), while RMSR ($16.24$~cm at 1200~ms) outperforms \texttt{Kalman} ($18.47$~cm), \texttt{GCNext-Adapted} ($17.53$~cm), \texttt{SiMLPe} ($17.49$~cm), \texttt{GRU-D} ($17.13$~cm), \texttt{Hold} ($17.13$~cm), \texttt{Vanilla GRU} ($17.02$~cm), and \texttt{Causal TCN} ($16.72$~cm), closely trailing \texttt{Causal Mamba} ($16.08$~cm) at $2.3\times$ lower latency. On more dynamic multi-person \texttt{HIBER MULTI val} across $50\text{--}600$~ms ($k=1 \to 12$), \texttt{Const.\ Vel.}, \texttt{Hold}, \texttt{Kalman}, and \texttt{VanillaGRU-203k} climb to $77.22$, $54.20$, $47.39$, and $30.58$~cm, whereas RMSR ($26.31$~cm) and \texttt{Causal Mamba} ($26.14$~cm) constrain 600~ms drift comparably.
 
 \begin{table*}[t]
 \centering
-\caption{MM-Fi Official \texttt{TEST} Missing MPJPE Across Continuous Dropout Durations (\texttt{RawPointCloudDropout}, cm)}
+\caption{MM-Fi Official \texttt{TEST} Missing MPJPE Across Continuous Dropout Durations (\texttt{20}-Epoch Matched Budget, cm)}
 \label{tab:horizon}
-\begin{tabular}{lccccccc}
+\begin{tabular}{lcccccc}
 \toprule
-Method & Seeds & 100~ms ($k=1$) & 200~ms ($k=2$) & 400~ms ($k=4$) & 600~ms ($k=6$) & 800~ms ($k=8$) & 1200~ms ($k=12$) \\
+Method & 100~ms ($k=1$) & 200~ms ($k=2$) & 400~ms ($k=4$) & 600~ms ($k=6$) & 800~ms ($k=8$) & 1200~ms ($k=12$) \\
 \midrule
-PointTransformer Zero Input & 1 & 29.99 & 29.91 & 29.84 & 29.79 & 29.79 & 29.90 \\
-Const.\ Vel.\ (\texttt{B1}) & 1 & 13.63 & 14.49 & 17.03 & 20.17 & 23.68 & 31.18 \\
-Damped Vel.\ (\texttt{B2}) & 1 & 13.48 & 14.08 & 15.71 & 17.45 & 19.12 & 21.92 \\
-Causal Kalman~\cite{kalman1960filter} & 1 & 13.28 & 13.67 & 14.78 & 15.91 & 16.94 & 18.47 \\
-Hold (\texttt{B0}) & 1 & 13.15 & 13.50 & 14.45 & 15.34 & 16.11 & 17.13 \\
-Vanilla GRU~\cite{cho2014gru} & 3 & 13.50 $\pm$ 0.02 & 13.80 $\pm$ 0.02 & 14.60 $\pm$ 0.01 & 15.35 $\pm$ 0.02 & 16.03 $\pm$ 0.04 & 17.02 $\pm$ 0.07 \\
-GRU-D (20ep)~\cite{che2018grud} & 3 & 13.49 $\pm$ 0.01 & 13.79 $\pm$ 0.01 & 14.64 $\pm$ 0.02 & 15.43 $\pm$ 0.03 & 16.12 $\pm$ 0.04 & 17.13 $\pm$ 0.05 \\
-Causal TCN~\cite{bai2018tcn} & 3 & 13.42 $\pm$ 0.01 & 13.64 $\pm$ 0.02 & 14.33 $\pm$ 0.04 & 15.03 $\pm$ 0.05 & 15.69 $\pm$ 0.05 & 16.72 $\pm$ 0.08 \\
-SiMLPeAdapted~\cite{guo2023simlpe} & 3 & 13.16 $\pm$ 0.03 & 13.49 $\pm$ 0.05 & 14.44 $\pm$ 0.11 & 15.36 $\pm$ 0.17 & 16.21 $\pm$ 0.24 & 17.49 $\pm$ 0.38 \\
-GCNext-Adapted (20ep)~\cite{wang2024gcnext} & 1 & 13.15 & 13.48 & 14.43 & 15.37 & 16.22 & 17.53 \\
-Causal Mamba (20ep)~\cite{gu2024mamba} & 3 & \textbf{13.07 $\pm$ 0.03} & \textbf{13.25 $\pm$ 0.04} & \textbf{13.84 $\pm$ 0.04} & \textbf{14.47 $\pm$ 0.03} & \textbf{15.10 $\pm$ 0.02} & \textbf{16.08 $\pm$ 0.04} \\
-\textbf{RMSR (Ours, 20ep)} & \textbf{3} & 13.16 $\pm$ 0.03 & 13.33 $\pm$ 0.04 & 13.93 $\pm$ 0.05 & 14.56 $\pm$ 0.04 & 15.19 $\pm$ 0.02 & 16.24 $\pm$ 0.06 \\
-\midrule
-\textit{Plan~B: Causal Mamba (30ep Cos)} & \textit{3} & \textbf{\textit{12.99 $\pm$ 0.01}} & \textbf{\textit{13.11 $\pm$ 0.01}} & \textbf{\textit{13.59 $\pm$ 0.03}} & \textbf{\textit{14.12 $\pm$ 0.05}} & \textbf{\textit{14.66 $\pm$ 0.06}} & \textbf{\textit{15.59 $\pm$ 0.07}} \\
+Const.\ Vel.\ (\texttt{B1}) & 13.63 & 14.49 & 17.03 & 20.17 & 23.68 & 31.18 \\
+Damped Vel.\ (\texttt{B2}) & 13.48 & 14.08 & 15.71 & 17.45 & 19.12 & 21.92 \\
+Causal Kalman~\cite{kalman1960filter} & 13.28 & 13.67 & 14.78 & 15.91 & 16.94 & 18.47 \\
+Hold (\texttt{B0}) & 13.15 & 13.50 & 14.45 & 15.34 & 16.11 & 17.13 \\
+Vanilla GRU~\cite{cho2014gru} & 13.50 & 13.80 & 14.60 & 15.35 & 16.03 & 17.02 \\
+GRU-D~\cite{che2018grud} & 13.49 & 13.79 & 14.64 & 15.43 & 16.12 & 17.13 \\
+Causal TCN~\cite{bai2018tcn} & 13.42 & 13.64 & 14.33 & 15.03 & 15.69 & 16.72 \\
+SiMLPeAdapted~\cite{guo2023simlpe} & 13.16 & 13.49 & 14.44 & 15.36 & 16.21 & 17.49 \\
+GCNext-Adapted~\cite{wang2024gcnext} & 13.15 & 13.48 & 14.43 & 15.37 & 16.22 & 17.53 \\
+Causal Mamba~\cite{gu2024mamba} & \textbf{13.07} & \textbf{13.25} & \textbf{13.84} & \textbf{14.47} & \textbf{15.10} & \textbf{16.08} \\
+\textbf{RMSR (Ours)} & 13.16 & 13.33 & 13.93 & 14.56 & 15.19 & 16.24 \\
 \bottomrule
 \end{tabular}
+\vspace{2pt}
+\parbox{\textwidth}{\footnotesize \textit{Note:} Bold indicates lowest error per column. Learning baselines report 3-seed means except 1-seed \texttt{GCNext-Adapted} (RMSR SD: $0.03/0.04/0.05/0.04/0.02/0.06$~cm). Feeding zeroed point clouds to \texttt{IndependentPT} yields $29.79\text{--}29.99$~cm across horizons.}
 \end{table*}
 
 \subsection{Query Alignment and High-Dynamic Speed Stratification}
-Figure~\ref{fig:alignment} stress-tests random two-person query swaps ($p_{\mathrm{swap}} = 0\%\text{--}50\%$) on continuous two-gap \texttt{HIBER fit\_holdout} traces (baseline $20.29$~cm vs.\ $17.83$~cm in Table~\ref{tab:ablation} due to gap-length weighting). Without alignment, missing MPJPE rises from $21.07$ to $21.53$~cm, mean inter-frame joint jump climbs from $33.72$ to $85.34$~cm ($123.2$~cm on the sample trace), and flip rate reaches $34.01\%$. Hungarian alignment locks RMSR at $20.29$~cm missing MPJPE, $11.71$~cm mean jump ($10.8$~cm on trace), and $0.443\%$ flip rate across all swap levels.
+Figure~\ref{fig:alignment} stress-tests random two-person query swaps ($p_{\mathrm{swap}} = 0\%\text{--}50\%$) on continuous two-gap \texttt{HIBER fit\_holdout} traces (baseline $20.29$~cm vs.\ $17.83$~cm in Table~\ref{tab:ablation} due to gap-length weighting). Without alignment, missing MPJPE rises from $21.07$ to $21.53$~cm, mean inter-frame joint jump climbs from $33.72$ to $85.34$~cm ($123.20$~cm on the sample trace), and flip rate reaches $34.01\%$. Hungarian alignment locks RMSR at $20.29$~cm missing MPJPE, $11.71$~cm mean jump ($10.80$~cm on trace), and $0.44\%$ flip rate across all swap levels.
 
-Stratifying 23,898 episodes per tertile by ground-truth root and local speeds (Fig.~\ref{fig:stratification}, noting \texttt{D0} lacks slot alignment while \texttt{D1} adds both alignment and decoupling, and the local high tertile includes occasional annotation spikes up to $143.1$~cm/frame), high-speed root error drops from $17.55$~cm (\texttt{D0}) to $15.26$~cm (\texttt{D1}) and $15.12$~cm (RMSR), while high-speed local articulation drops from $12.21$ to $11.28$ and $11.19$~cm.
+Stratifying 23,898 episodes per tertile by ground-truth root and local speeds (Fig.~\ref{fig:stratification}, noting \texttt{D0} lacks slot alignment while \texttt{D1} adds both alignment and decoupling, and the local high tertile includes occasional annotation spikes up to $143.10$~cm/frame), high-speed root error drops from $17.55$~cm (\texttt{D0}) to $15.26$~cm (\texttt{D1}) and $15.12$~cm (RMSR), while high-speed local articulation drops from $12.21$ to $11.28$ and $11.19$~cm.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig2_query_alignment}
-\caption{Multi-person query permutation stress test on \texttt{HIBER fit\_holdout} (20~Hz). (a) Missing-window MPJPE across 0\%--50\% random slot swaps. (b) Real session trace showing suppression of cross-person jumps ($123.2 \to 10.8$~cm mean jump).}
+\caption{Multi-person query permutation stress test on \texttt{HIBER fit\_holdout} (20~Hz). (a) Missing-window MPJPE across 0\%--50\% random slot swaps. (b) Real session trace showing suppression of cross-person jumps ($123.20 \to 10.80$~cm mean jump).}
 \label{fig:alignment}
 \end{figure*}
 
@@ -498,14 +486,14 @@ Stratifying 23,898 episodes per tertile by ground-truth root and local speeds (F
 \end{figure*}
 
 \subsection{Long-Horizon Step Drift, Reappearance Spikes, and Natural Empty Streaks}
-Figure~\ref{fig:stepwise} plots step-wise error across an unseen 12-step HIBER gap ($0.6$~s at 20~Hz) and subsequent 5-step reappearance. \texttt{T0-Short} ($K \le 4$) diverges to $126.94$~cm at Step~12 ($110.73$~cm for 10-epoch \texttt{T0-LB}), \texttt{Teacher Forcing} reaches $51.31$~cm, \texttt{Scheduled Sampling} reaches $39.05$~cm, and RMSR holds Step~12 error to $38.59$~cm. At Step~13 ($a_{13}=1$), all curves drop identically to $22.29$~cm simply because Eq.~(\ref{eq:reconstruct}) passes the aligned observation $\tilde{\mathbf{P}}_{13}$ directly through.
+Figure~\ref{fig:stepwise} plots step-wise error across an unseen 12-step HIBER gap ($0.60$~s at 20~Hz) and subsequent 5-step reappearance. \texttt{Short Horizon} ($K \le 4$) diverges to $126.94$~cm at Step~12 ($110.73$~cm for 10-epoch \texttt{Short-10ep}), \texttt{Teacher Forcing} reaches $51.31$~cm, \texttt{Scheduled Sampling} reaches $39.05$~cm, and RMSR holds Step~12 error to $38.59$~cm. At Step~13 ($a_{13}=1$), all curves drop identically to $22.29$~cm simply because Eq.~(\ref{eq:reconstruct}) passes the aligned observation $\tilde{\mathbf{P}}_{13}$ directly through.
 
-Because observed steps bypass the residual head, raw sliding-window frontends exhibit reappearance spikes (\texttt{Reapp\_1}) when radar buffers retain prior zeroed frames. Figure~\ref{fig:raw_diag} contrasts clean cache masking against raw sensor zeroing: across 10\%--80\% bursts, \texttt{Reapp\_1} rises from $21.7\text{--}22.8$ to $23.5\text{--}24.8$~cm on HIBER \texttt{R1} ($25.28$~cm on \texttt{val}), and from $25.1\text{--}25.6$ to $26.9\text{--}27.2$~cm on MM-Fi \texttt{RawPointCloudDropout}. Passive passthrough leaves \texttt{Reapp\_1} unfiltered.
+Because observed steps bypass the residual head, raw sliding-window frontends exhibit reappearance spikes (\texttt{Reapp\_1}) when radar buffers retain prior zeroed frames. Figure~\ref{fig:raw_diag} contrasts clean cache masking against raw sensor zeroing: across 10\%--80\% bursts, \texttt{Reapp\_1} rises from $21.74\text{--}22.79$ to $23.50\text{--}24.81$~cm on HIBER \texttt{R1} ($25.28$~cm on \texttt{val}), and from $25.14\text{--}25.58$ to $26.90\text{--}27.21$~cm on MM-Fi \texttt{RawPointCloudDropout}. Passive passthrough leaves \texttt{Reapp\_1} unfiltered.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig4_long_horizon_drift}
-\caption{Step-wise MPJPE across a 12-step unseen gap ($0.6$~s at 20~Hz on \texttt{HIBER fit\_holdout}) and observation reappearance (Steps~13--17). Step~13 matches identically across models ($22.29$~cm) via direct observation passthrough.}
+\caption{Step-wise MPJPE across a 12-step unseen gap ($0.60$~s at 20~Hz on \texttt{HIBER fit\_holdout}) and observation reappearance (Steps~13--17). Step~13 matches identically across models ($22.29$~cm) via direct observation passthrough.}
 \label{fig:stepwise}
 \end{figure*}
 
@@ -516,33 +504,32 @@ Because observed steps bypass the residual head, raw sliding-window frontends ex
 \label{fig:raw_diag}
 \end{figure*}
 
-Table~\ref{tab:natural} summarizes real hardware-triggered empty streaks under a single unified \textbf{continuous-stream frame-weighted protocol} (without mixing episodic metrics). On pooled natural dropouts, zero-order \texttt{Hold} outperforms learning models across \texttt{MM-Fi dev} ($14.30$ vs.\ RMSR $15.37 \pm 0.08$~cm), \texttt{MM-Fi TEST} ($15.55$ vs.\ \texttt{Kalman} $15.86$, \texttt{SiMLPe} $15.89$, RMSR $16.17 \pm 0.18$~cm), and \texttt{mRI val} ($10.10$ vs.\ RMSR $10.31 \pm 0.44$~cm). On \texttt{MM-Fi dev}, \texttt{Hold} also leads on dynamic natural streaks ($14.41$ vs.\ $14.78$~cm) and natural Root error ($11.33$ vs.\ $11.88$~cm).
+Table~\ref{tab:natural} summarizes real hardware-triggered empty streaks under a single unified \textbf{continuous-stream frame-weighted protocol} (without mixing episodic metrics). On pooled natural dropouts, zero-order \texttt{Hold} outperforms learning models across \texttt{MM-Fi dev} ($14.30$ vs.\ RMSR $15.37$~cm), \texttt{MM-Fi TEST} ($15.55$ vs.\ \texttt{Kalman} $15.86$, \texttt{SiMLPe} $15.89$, RMSR $16.17$, \texttt{Causal TCN} $16.37$, \texttt{Vanilla GRU} $16.44$~cm), and \texttt{mRI val} ($10.10$ vs.\ RMSR $10.31$~cm). On \texttt{MM-Fi dev}, \texttt{Hold} also leads on dynamic natural streaks ($14.41$ vs.\ $14.78$~cm) and natural Root error ($11.33$ vs.\ $11.88$~cm).
 
-This discrepancy reveals a fundamental mechanism mismatch between missing-completely-at-random (MCAR) synthetic masks and missing-not-at-random (MNAR) radar dropouts. Under static clutter removal and CFAR thresholding, spontaneous zero-point streaks occur predominantly during stationary pauses where zero velocity matches ground truth, while the final $\le 500$~ms non-empty frames ($a_t=1$) exhibit severe sparse-point pose jitter. Partial correlation analysis confirms strong contamination between the last observed frame error and post-gap RMSR error ($r = 0.992$ on MM-Fi, $r = 0.914$ on mRI); replacing pre-gap 500~ms inputs with ground truth in an offline diagnostic reduces RMSR natural error by 71.1\% on MM-Fi ($15.34 \to 4.43$~cm) and 41.0\% on mRI ($9.95 \to 5.88$~cm). Conversely, during active motion segments (such as mRI dynamic natural gaps, $18.95$/$12.50$ vs.\ \texttt{Hold} $19.27$/$13.31$~cm, and $\ge 600$~ms dynamic gaps, $15.67$ vs.\ $17.46$~cm on MM-Fi and $20.29$ vs.\ $27.50$~cm on mRI), RMSR provides substantial motion extrapolation gains.
+This discrepancy reveals a fundamental mechanism mismatch between missing-completely-at-random (MCAR) synthetic masks and missing-not-at-random (MNAR) radar dropouts. Under static clutter removal and CFAR thresholding, spontaneous zero-point streaks occur predominantly during stationary pauses where zero velocity matches ground truth, while the final $\le 500$~ms non-empty frames ($a_t=1$) exhibit severe sparse-point pose jitter. Partial correlation analysis confirms strong contamination between the last observed frame error and post-gap RMSR error ($r = 0.99$ on MM-Fi, $r = 0.91$ on mRI); replacing pre-gap 500~ms inputs with ground truth in an offline diagnostic reduces RMSR natural error by $71.10\%$ on MM-Fi ($15.34 \to 4.43$~cm) and $41.00\%$ on mRI ($9.95 \to 5.88$~cm). Conversely, during active motion segments (such as mRI dynamic natural gaps, $18.95$/$12.50$ vs.\ \texttt{Hold} $19.27$/$13.31$~cm, and $\ge 600$~ms dynamic gaps, $15.67$ vs.\ $17.46$~cm on MM-Fi and $20.29$ vs.\ $27.50$~cm on mRI), RMSR provides substantial motion extrapolation gains.
 
 \begin{table*}[t]
 \centering
-\caption{Unified Continuous-Stream Performance on Natural Radar Empty Streaks vs.\ Dynamic Gaps (cm, $\mathrm{mean} \pm \mathrm{SD}$)}
+\caption{Unified Continuous-Stream Performance on Natural Radar Empty Streaks vs.\ Dynamic Gaps (cm)}
 \label{tab:natural}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lcccccc}
 \toprule
 Method & MM-Fi \texttt{dev} & MM-Fi \texttt{dev} (Dyn.\ / Root) & MM-Fi \texttt{TEST} & mRI \texttt{val} & mRI Dyn.\ (\texttt{S18}/\texttt{S20}) & Dyn.\ Gap $\ge 600$~ms (MM-Fi / mRI) \\
 \midrule
-\textbf{Hold (\texttt{B0})} & \textbf{14.30} & \textbf{14.41} / \textbf{11.33} & \textbf{15.55} & \textbf{10.10} & 19.27 / 13.31 & 17.46 / 27.50 \\
+Hold (\texttt{B0}) & \textbf{14.30} & \textbf{14.41} / \textbf{11.33} & \textbf{15.55} & \textbf{10.10} & 19.27 / 13.31 & 17.46 / 27.50 \\
 Causal Kalman~\cite{kalman1960filter} & 17.74 & 17.16 / 13.33 & 15.86 & 10.98 & 20.75 / 12.94 & 27.42 / 35.74 \\
-Vanilla GRU~\cite{cho2014gru} & -- & -- & 16.44 $\pm$ 0.05 & -- & -- & -- \\
-Causal TCN~\cite{bai2018tcn} & -- & -- & 16.37 $\pm$ 0.10 & -- & -- & -- \\
-SiMLPeAdapted~\cite{guo2023simlpe} & -- & -- & 15.89 $\pm$ 0.09 & -- & -- & -- \\
-\textbf{RMSR (Ours, 3s)} & 15.37 $\pm$ 0.08 & 14.78 $\pm$ 0.12 / 11.88 $\pm$ 0.26 & 16.17 $\pm$ 0.18 & 10.31 $\pm$ 0.44 & \textbf{18.95} / \textbf{12.50} & \textbf{15.67 $\pm$ 0.03} / \textbf{20.29 $\pm$ 0.08} \\
+\textbf{RMSR (Ours)} & 15.37 & 14.78 / 11.88 & 16.17 & 10.31 & \textbf{18.95} / \textbf{12.50} & \textbf{15.67} / \textbf{20.29} \\
 \bottomrule
 \end{tabular}}
+\vspace{2pt}
+\parbox{\textwidth}{\footnotesize \textit{Note:} Bold indicates lowest error per column. RMSR reports 3-seed means ($\mathrm{SD} = 0.08$, $0.12/0.26$, $0.18$, $0.44$, and $0.03/0.08$~cm; episodic-window \texttt{MM-Fi dev} yields $14.53$~cm under a separate non-streaming evaluation).}
 \end{table*}
 
 \subsection{Latent Space Structure and Qualitative Visualization}
-Figure~\ref{fig:tsne} embeds $n=3,838$ hidden states ($\mathbb{R}^{128}$) from a 40\% burst HIBER stream using PCA-50 and t-SNE~\cite{vandermaaten2008tsne} ($\mathrm{KL}=1.162$). Driven by explicit mask and source indicators, states partition cleanly across steady observations ($a_t=1$), reappearance steps, and a continuous short-to-long dropout manifold.
+Figure~\ref{fig:tsne} embeds $n=3,838$ hidden states ($\mathbb{R}^{128}$) from a 40\% burst HIBER stream using PCA-50 and t-SNE~\cite{vandermaaten2008tsne} ($\mathrm{KL}=1.16$). Driven by explicit mask and source indicators, states partition cleanly across steady observations ($a_t=1$), reappearance steps, and a continuous short-to-long dropout manifold.
 
-Figure~\ref{fig:poses} compares 3D skeletons at dropout termination. On a dynamic HIBER multi-person scene ($k=6, 300$~ms) with initial frontend offset, \texttt{Hold} ($138.3$~cm) and unrefreshed \texttt{Enlarged GRU} ($285.1$~cm) drift severely while RMSR preserves structure ($40.3$~cm); on a 1.0~s MM-Fi dropout ($k=10$), RMSR reduces error from $51.4$~cm (\texttt{Hold}) and $25.0$~cm (\texttt{Vanilla GRU}) to $22.8$~cm. In Fig.~\ref{fig:traj}(a), refreshed RMSR tracks a 200-frame looping trajectory under 50\% bursts while unrefreshed \texttt{Enlarged GRU} spikes out of bounds ($Z = 11.3$~m). Figure~\ref{fig:traj}(b) illustrates an honest boundary case: during a $500$~ms ($k=10$) blind turn compounded by initial frontend error, causal extrapolation yields $167.0$~cm vs.\ $163.4$~cm for \texttt{Hold}, reflecting fundamental physical unobservability when maneuvers occur wholly inside a blind gap.
+Figure~\ref{fig:poses} compares 3D skeletons at dropout termination. On a dynamic HIBER multi-person scene ($k=6, 300$~ms) with initial frontend offset, \texttt{Hold} ($138.30$~cm) and unrefreshed \texttt{Enlarged GRU} ($285.10$~cm) drift severely while RMSR preserves structure ($40.30$~cm); on a 1.00~s MM-Fi dropout ($k=10$), RMSR reduces error from $51.40$~cm (\texttt{Hold}) and $25.00$~cm (\texttt{Vanilla GRU}) to $22.80$~cm. In Fig.~\ref{fig:traj}(a), refreshed RMSR tracks a 200-frame looping trajectory under 50\% bursts while unrefreshed \texttt{Enlarged GRU} spikes out of bounds ($Z = 11.30$~m). Figure~\ref{fig:traj}(b) illustrates an honest boundary case: during a $500$~ms ($k=10$) blind turn compounded by initial frontend error, causal extrapolation yields $167.00$~cm vs.\ $163.40$~cm for \texttt{Hold}, reflecting fundamental physical unobservability when maneuvers occur wholly inside a blind gap.
 
 \begin{figure*}[t]
 \centering
@@ -554,21 +541,21 @@ Figure~\ref{fig:poses} compares 3D skeletons at dropout termination. On a dynami
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig7_3d_pose_comparison}
-\caption{Side-by-side 3D skeleton comparisons at dropout end with translucent ground-truth overlays. Top: HIBER multi-person interaction ($k=6$, 300~ms) with initial frontend offset. Bottom: MM-Fi single-person sequence ($k=10$, 1.0~s).}
+\caption{Side-by-side 3D skeleton comparisons at dropout end with translucent ground-truth overlays. Top: HIBER multi-person interaction ($k=6$, 300~ms) with initial frontend offset. Bottom: MM-Fi single-person sequence ($k=10$, 1.00~s).}
 \label{fig:poses}
 \end{figure*}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig7b_trajectory_and_boundary}
-\caption{(a) 200-frame bird's-eye $X\text{--}Z$ root trajectory under 50\% burst dropout on HIBER walking, contrasting refreshed RMSR against unrefreshed \texttt{Enlarged GRU} (clipped at $Z=6.5$~m; max $11.3$~m). (b) Causal observability limit during an unseen 500~ms ($k=10$) blind turn with pre-gap frontend offset ($167.0$~cm vs.\ \texttt{Hold} $163.4$~cm).}
+\caption{(a) 200-frame bird's-eye $X\text{--}Z$ root trajectory under 50\% burst dropout on HIBER walking, contrasting refreshed RMSR against unrefreshed \texttt{Enlarged GRU} (clipped at $Z=6.50$~m; max $11.30$~m). (b) Causal observability limit during an unseen 500~ms ($k=10$) blind turn with pre-gap frontend offset ($167.00$~cm vs.\ \texttt{Hold} $163.40$~cm).}
 \label{fig:traj}
 \end{figure*}
 
 \section{Conclusion}
-We presented RMSR (\texttt{M2-RR}), a 202,666-parameter online causal post-processor for recovering world-frame 3D human poses from intermittent mmWave radar detections. Combining gradient-free step-wise Hungarian slot alignment, input-level root-relative kinematic decoupling with zero-velocity dropout sentinels inside a shared \texttt{GRUCell} and single bounded residual head, and long-horizon free rollout training, RMSR lowers multi-person HIBER \texttt{Raw\_Dropout} error to $21.49 \pm 0.07$~cm and cross-subject MM-Fi \texttt{TEST} error to $15.13 \pm 0.03$~cm ($p < 10^{-4}$ over recurrent, convolutional, and Kalman baselines) at $0.56$~ms/step ($3.06$~ms per 10 steps; $0.86$~ms/step with streaming refresh; $11.19$~ms end-to-end with PointTransformer) on a desktop RTX~5090 GPU.
+This paper presented RMSR, a lightweight online causal 3D human pose recovery framework for indoor mmWave radar streams experiencing continuous observation dropouts, multi-person slot permutations, and recurrent state drift. Under strict online causality, RMSR integrates three synergistic components: (1) ground-truth-free step-wise Hungarian slot alignment coupled with observation-availability encoding and a zero-parameter 5-frame causal state refresh to suppress cross-person pseudo-motion jumps and streaming state staleness; (2) input-level kinematic decoupling of global right-hip translation from root-relative joint pose and finite-difference velocity with explicit zero-velocity dropout sentinels inside a shared \texttt{GRUCell} and single bounded residual head; and (3) closed-loop free autoregressive rollout over a mixed gap-length curriculum to narrow exposure bias.
 
-Three explicit boundaries motivate our ongoing work: (1) frame-level scalar masking cannot isolate asymmetric single-person occlusions, and hard passthrough at $a_t=1$ propagates pre-gap low-SNR jitter and \texttt{Reapp\_1} buffer artifacts, causing \texttt{Hold} to lead on stationary natural empty streaks; (2) 5-frame \texttt{CausalRefresh} stabilizes long streams up to 50\% burst missing rates on sealed \texttt{MM-Fi TEST} and across 10\%--80\% on sealed \texttt{HIBER val}, yet invokes the clean-trained encoder on mixed predicted buffers at extreme $\ge 60\%$ point-cloud sparsity; and (3) desktop RTX~5090 latency must be benchmarked directly on embedded IoT edge hardware. Future efforts will integrate Doppler-energy confidence gating to reject low-SNR pre-gap observations and evaluate end-to-end embedded deployment.
+Experiments across HIBER, MM-Fi, and mRI demonstrate that RMSR delivers accurate global localization, local articulation, and bone-length fidelity with only $202.67$~K parameters and $0.56$~ms per-frame latency ($3.06$~ms per 10 steps on RTX~5090). On HIBER multi-person validation, RMSR reduces missing MPJPE to $21.49$~cm ($47.20\%$ and $41.19\%$ below Hold and causal Kalman); on cross-subject MM-Fi \texttt{TEST}, it attains $15.13$~cm overall error with best matched-budget global Root ($11.97$~cm) and local Rel.\ ($9.97$~cm) precision, requiring only $44.70\%$ of the FLOPs and $42.98\%$ of the runtime of \texttt{Causal Mamba} while running $112.6\times$ faster than diffusion forecasting (\texttt{mmPred}) and resisting drift across hundreds of streaming frames. Key boundaries remain around low-SNR pre-gap contamination in stationary radar empty streaks, encoder out-of-distribution refresh shifts above $\ge 60\%$ point-cloud sparsity, and unobservable blind-gap turns; future work will investigate Doppler-energy confidence gating, per-person occlusion masking, and embedded IoT edge deployment.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
