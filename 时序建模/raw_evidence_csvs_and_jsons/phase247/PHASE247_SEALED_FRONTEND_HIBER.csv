@@ -1,0 +1,7 @@
+dataset,frontend,clean_mpjpe_cm,missing_mpjpe_cm,root_cm,rel_cm,precision_pct,recall_pct,matched_coverage_pct,notes
+HIBER_MULTI_val,RAPTR_Clean,23.0295,N/A,20.4335,15.828,100.0,100.0,100.0,"10 sess, 5900 frames"
+HIBER_MULTI_val,RAPTR_Native_Dropout,21.4173,N/A,N/A,N/A,98.77,97.31,97.42,"tp=11482,fp=143,fn=318,sup=5748/5900; missing=N/A"
+HIBER_MULTI_val,RAPTR_Zero_Input,23.0295,688.3763,692.9528,47.5713,0.0,0.0,0.0,"k1=688.42, k12=688.30"
+HIBER_WALK_val,RAPTR_Clean,24.7178,N/A,23.2176,16.5083,100.0,100.0,100.0,"11 sess, 6490 frames"
+HIBER_WALK_val,RAPTR_Native_Dropout,22.8028,N/A,N/A,N/A,97.94,96.89,58.0,"tp=6288,fp=132,fn=202,sup=3764/6490; missing=N/A"
+HIBER_WALK_val,RAPTR_Zero_Input,24.7178,685.9272,690.4269,46.8768,0.0,0.0,0.0,"k1=685.60, k12=686.12"

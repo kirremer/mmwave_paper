@@ -1,0 +1,6 @@
+dataset,model,display_name,n_seeds,params,all_miss_mean,all_miss_std,seen_miss_mean,seen_miss_std,unseen_miss_mean,unseen_miss_std,k12_mean,k12_std,root_mean,root_std,rel_mean,rel_std,bone_mean,bone_std
+HIBER_MULTI_fit_holdout,GRUDAdapted,GRU-D,3,94520,20.9746,0.0849,19.3018,0.0802,22.7311,0.0916,25.9219,0.0857,18.4501,0.2717,11.991,0.0768,2.6888,0.0553
+HIBER_MULTI_fit_holdout,CausalMambaAdapted,Causal Mamba,3,149130,19.6346,0.0737,18.0432,0.0295,21.3057,0.1209,24.3363,0.1936,16.9512,0.1244,11.6789,0.1496,2.6303,0.0563
+HIBER_MULTI_fit_holdout,EqMotionAdapted,EqMotion-Adapted,3,136132,23.6918,0.2412,21.968,0.2186,25.5019,0.2649,28.7023,0.3135,21.3624,0.0656,14.3786,0.1418,4.0462,0.2197
+HIBER_MULTI_fit_holdout,GCNextAdapted,GCNext-Adapted,1,76210,22.3446,0.0,20.4043,0.0,24.3819,0.0,28.0571,0.0,19.8237,0.0,14.1087,0.0,3.9296,0.0
+HIBER_MULTI_fit_holdout,M2RR,RMSR (Ours),3,202666,19.6624,0.0788,18.0383,0.0278,21.3677,0.1326,24.4649,0.1993,16.9245,0.068,11.076,0.0502,2.487,0.0177
