@@ -273,7 +273,7 @@ On single-person zero-tuning \texttt{HIBER WALK}, RMSR attains the lowest local 
 \cmidrule(lr){4-7} \cmidrule(lr){8-11}
  & & (MULTI / WALK) & Miss. & Root & Rel. & Bone & Miss. & Root & Rel. & Bone \\
 \midrule
-RAPTR Native / Zero Input~\cite{kato2025raptr} & 1 & 22.92 / 24.86 & \textit{[Pending P2.47]} & -- & -- & -- & \textit{[Pending P2.47]} & -- & -- & -- \\
+RAPTR Native / Zero Input~\cite{kato2025raptr} & 1 & 22.92 / 24.86 & \textit{[Pending Sealed Eval]} & -- & -- & -- & \textit{[Pending Sealed Eval]} & -- & -- & -- \\
 Hold (\texttt{B0 + R0/R1}) & 1 & 22.92 / 24.86 & 40.70 & 39.48 & 17.16 & 4.81 & 45.59 & 44.74 & 17.92 & 4.36 \\
 Causal Kalman~\cite{kalman1960filter} & 1 & 22.92 / 24.93 & 36.54 & 34.55 & 18.53 & 5.15 & 41.48 & 41.11 & 20.04 & 5.11 \\
 Vanilla GRU (72k, 20ep)~\cite{cho2014gru} & 1 & 22.92 / 24.86 & 24.48 & 21.48 & 13.50 & 3.09 & 25.90 & 24.36 & 14.09 & 2.89 \\
@@ -281,7 +281,7 @@ Causal TCN (160k, 20ep)~\cite{bai2018tcn} & 1 & 22.92 / 24.86 & 22.74 & 19.90 & 
 \texttt{M2\_Align\_T2} (Aligned World, 20ep) & 1 & 22.92 / 24.86 & 22.43 & 19.45 & 12.63 & 2.93 & 23.48 & 21.12 & 12.94 & 2.70 \\
 SiMLPe\_Align (20ep)~\cite{guo2023simlpe} & 1 & 22.92 / 24.86 & 22.77 & 19.82 & 14.49 & 3.85 & 24.65 & 22.29 & 15.32 & 3.98 \\
 SiMLPe\_Align\_Cos40ep (40ep) & 1 & 22.92 / 24.86 & \textbf{21.06} & \textbf{17.90} & 14.11 & 3.83 & 24.06 & 22.41 & 14.98 & 3.81 \\
-GRU-D / EqMotion / GCNext / Mamba & -- & -- & \textit{[Pending P2.47]} & -- & -- & -- & \textit{[Pending P2.47]} & -- & -- & -- \\
+GRU-D / EqMotion / GCNext / Mamba & -- & -- & \textit{[Pending Sealed Eval; dev in Tab.~\ref{tab:p247_dev}]} & -- & -- & -- & \textit{[Pending Sealed Eval]} & -- & -- & -- \\
 \textbf{RMSR (Ours, \texttt{M2-RR}, 20ep)} & \textbf{3} & 22.92 / 24.86 & \textbf{21.49 $\pm$ 0.07} & \textbf{18.36 $\pm$ 0.06} & \textbf{12.04 $\pm$ 0.08} & \textbf{2.83 $\pm$ 0.01} & 23.47 $\pm$ 0.53 & 20.97 $\pm$ 0.54 & \textbf{11.97 $\pm$ 0.05} & \textbf{2.50 $\pm$ 0.06} \\
 \bottomrule
 \end{tabular}}
@@ -302,7 +302,7 @@ On 864 matched clean $5 \to 10$ future-prediction windows in \texttt{MM-Fi dev} 
 \toprule
 Method & Seeds & \texttt{Main} (100--600~ms) & \texttt{All-Miss} & \texttt{Full} & \texttt{Root} & \texttt{Rel.} & \texttt{Bone} \\
 \midrule
-PointTransformer Zero Input & 1 & \textit{[Pending P2.47]} & -- & -- & -- & -- & -- \\
+PointTransformer Zero Input & 1 & \textit{[Pending Sealed Eval]} & -- & -- & -- & -- & -- \\
 Hold (\texttt{B0}) & 1 & 14.62 & 15.89 & 13.98 & 12.39 & 10.50 & \textbf{3.05} \\
 Const.\ Vel.\ (\texttt{B1}) & 1 & 17.82 & 24.10 & 16.25 & 18.06 & 16.57 & 6.26 \\
 Damped Vel.\ (\texttt{B2}) & 1 & 16.09 & 18.94 & 14.83 & 14.42 & 12.96 & 4.26 \\
@@ -310,7 +310,7 @@ Causal Kalman~\cite{kalman1960filter} & 1 & 15.01 & 16.74 & 14.22 & 12.88 & 11.2
 Vanilla GRU~\cite{cho2014gru} & 3 & 14.74 $\pm$ 0.01 & 15.88 $\pm$ 0.04 & 13.98 $\pm$ 0.01 & 12.70 $\pm$ 0.05 & 10.32 $\pm$ 0.07 & 3.22 $\pm$ 0.05 \\
 Causal TCN~\cite{bai2018tcn} & 3 & 14.48 $\pm$ 0.04 & 15.59 $\pm$ 0.05 & 13.89 $\pm$ 0.01 & 12.59 $\pm$ 0.04 & 10.18 $\pm$ 0.06 & 3.26 $\pm$ 0.12 \\
 SiMLPeAdapted~\cite{guo2023simlpe} & 3 & 14.62 $\pm$ 0.12 & 16.05 $\pm$ 0.24 & 14.02 $\pm$ 0.07 & 12.78 $\pm$ 0.25 & 10.39 $\pm$ 0.03 & 3.20 $\pm$ 0.03 \\
-GRU-D / GCNext / Causal Mamba & -- & \textit{[Pending P2.47]} & -- & -- & -- & -- & -- \\
+GRU-D / GCNext / Causal Mamba & -- & \textit{[Pending Sealed Eval; dev in Tab.~\ref{tab:p247_dev}]} & -- & -- & -- & -- & -- \\
 \textbf{RMSR (Ours, 216 seqs)} & \textbf{3} & \textbf{14.07 $\pm$ 0.04} & \textbf{15.13 $\pm$ 0.03} & \textbf{13.77 $\pm$ 0.01} & \textbf{11.97 $\pm$ 0.04} & \textbf{9.97 $\pm$ 0.03} & 3.34 $\pm$ 0.05 \\
 \midrule
 \textit{Sensitivity: RMSR (192 unexposed)} & \textit{3} & \textit{14.03 $\pm$ 0.04} & \textit{15.04 $\pm$ 0.02} & \textit{13.74 $\pm$ 0.01} & \textit{11.79 $\pm$ 0.03} & \textit{10.04 $\pm$ 0.03} & \textit{3.36 $\pm$ 0.05} \\
@@ -322,7 +322,7 @@ GRU-D / GCNext / Causal Mamba & -- & \textit{[Pending P2.47]} & -- & -- & -- & -
 \label{sec:ablation}
 Table~\ref{tab:ablation} isolates architectural, encoding, capacity, and curriculum factors on \texttt{HIBER fit\_holdout} ($n=21$ sessions $\times 569$ episodes/$k$, \texttt{Pose\_Dropout}, paired \texttt{seed=12345} with 10k session-level bootstrap). Key findings are as follows:
 \begin{enumerate}
-\item \textit{Capacity vs.\ Architecture:} Scaling vanilla GRU hidden dimension to 212 (\texttt{Enlarged GRU}, 172,398 params, 85.1\% of RMSR; strict 203k match \textit{[Pending P2.47]}) improves over 72k GRU ($19.74$ vs.\ $20.57$~cm) but trails RMSR by $+1.92$~cm overall and $+3.24$~cm at $k=12$ ($p < 10^{-4}$).
+\item \textit{Capacity vs.\ Architecture:} Scaling vanilla GRU hidden dimension to 212 (\texttt{Enlarged GRU}, 172,398 params) or 232 (\texttt{VanillaGRU-203k}, 202,578 params, $-0.043\%$ vs.\ RMSR) improves over 72k GRU ($19.74$ vs.\ $20.57$~cm), yet under matched frame-pooled evaluation on \texttt{HIBER fit\_holdout} \texttt{VanillaGRU-203k} ($22.32$~cm) still trails RMSR ($19.66$~cm) by $+2.67$~cm ($95\%$ CI $[+2.35, +3.01]$~cm, $p < 10^{-4}$).
 \item \textit{Unconfounded Alignment and Decoupling:} Removing Hungarian alignment alone (\texttt{w/o Align}) degrades \texttt{All-Miss} by $+0.60$~cm ($+1.07$~cm at $k=12$, $p < 10^{-4}$). Adding explicit decoupled velocities (\texttt{M2 -> RMSR}) yields a modest but significant $-0.09$~cm ($-0.16$~cm at $k=12$, $p=0.0003$). Together with \texttt{M2\_Align\_T2} in Table~\ref{tab:hiber}, alignment and root-relative input decoupling are both independently verified.
 \item \textit{Honest Source and Gap-Counter Diagnostics:} Ablating source encoding (\texttt{w/o Source}) hurts $k=12$ by $+0.22$~cm ($p < 10^{-4}$). Surprisingly, pinning missing-step $\Delta t \equiv 1$ (\texttt{w/o $\Delta t$}) slightly outperforms full RMSR across all columns ($17.76$ vs.\ $17.83$~cm, $p = 0.042$; $k=12$: $24.15$ vs.\ $24.35$~cm, $p < 10^{-4}$). Because training clips only expose $d_t \le 9$ ($K_{\mathrm{train}} \le 8$), unclipped scalar $d_t \in [10, 13]$ at $k=12$ induces minor out-of-range drift, while \texttt{GRUCell} already tracks elapsed steps implicitly via $o_t=0$ and zero-velocity sentinels.
 \item \textit{Curriculum Coverage and Closed-Loop Rollout:} \texttt{Short Horizon} ($K\le 4$, 20ep; note: 287,389 supervised missing frames vs.\ 573,787 for RMSR) slightly edges short gaps ($15.12$~cm at $k=1$) but collapses to $48.28$~cm at $k=12$ ($126.94$~cm at Step~12). \texttt{Teacher Forcing} ($26.37$~cm) and \texttt{Scheduled Sampling} ($18.51$~cm) lag behind full free rollout ($p < 10^{-4}$).
@@ -354,32 +354,68 @@ Sched.\ Sampling & Linear Decay $1 \to 0$ (\texttt{C2}) & 202,666 & 573,787 & 18
 \end{tabular}}
 \end{table*}
 
+\begin{table*}[t]
+\centering
+\caption{Phase 2.47 Controlled Development-Split Comparison Across Modern Baselines and Frontend Modes (\texttt{seed=12345}, Zero Sealed Test Access)}
+\label{tab:p247_dev}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccccc}
+\toprule
+\multirow{2}{*}{Method} & \multirow{2}{*}{Params} & \multicolumn{4}{c}{\texttt{HIBER fit\_holdout} (21 sess, frame-pooled, cm)} & \multicolumn{4}{c}{\texttt{MM-Fi dev} (\texttt{RawPointCloudDropout}, cm)} \\
+\cmidrule(lr){3-6} \cmidrule(lr){7-10}
+ & & Miss. & $k=12$ & Root & Rel. & \texttt{Main} (100--600ms) & All-$k$ & Root & Rel. \\
+\midrule
+Frontend Clean (\texttt{RAPTR} / \texttt{IndepPT}) & -- & 22.34 (Clean) & -- & 20.57 & 15.32 & 12.13 (Clean) & -- & 10.04 & 8.48 \\
+Frontend Native Dropout (Cov.\ 91.4\% / 98.8\%) & -- & N/A (Prec.\ 98.8\%) & -- & -- & -- & N/A (Prec.\ 100.0\%) & -- & -- & -- \\
+Frontend Zero Input & -- & 683.55 & -- & 687.84 & 46.97 & 28.54 (All-$k$) & 28.54 & 22.88 & 14.25 \\
+Hold (\texttt{B0}) & 0 & 39.84 & 53.38 & 39.36 & 16.55 & 13.89 & 15.02 & 11.01 & 9.45 \\
+Causal Kalman~\cite{kalman1960filter} & 0 & 35.00 & 45.53 & 33.62 & 17.74 & 14.43 & 15.91 & 11.37 & 9.80 \\
+Vanilla GRU ($h=128$)~\cite{cho2014gru} & 71,850 & 22.95 & 29.34 & 20.39 & 12.72 & 13.61 & 14.67 & 10.71 & 9.29 \\
+Enlarged GRU ($h=212$) & 172,398 & 22.03 & 27.72 & 19.58 & 12.28 & -- & -- & -- & -- \\
+VanillaGRU-203k ($h=232$, iso-param) & 202,578 & 22.32 & 28.88 & 20.14 & 12.30 & -- & -- & -- & -- \\
+GRU-D~\cite{che2018grud} & 94,520 & 20.93 & 25.83 & 18.14 & 12.06 & 13.64 & 14.74 & 10.72 & 9.35 \\
+Causal TCN~\cite{bai2018tcn} & 159,786 & 21.09 & 26.36 & 18.68 & 11.77 & 13.39 & 14.42 & 10.66 & 9.26 \\
+SiMLPeAdapted~\cite{guo2023simlpe} & 9,084 & 21.99 & 27.39 & 19.49 & 13.66 & 13.66 & 14.79 & 10.80 & 9.35 \\
+GCNext-Adapted~\cite{wang2024gcnext} & 76,210 & 22.34 & 28.06 & 19.82 & 14.11 & 13.71 & 14.91 & 10.86 & 9.41 \\
+EqMotion-Adapted~\cite{xu2023eqmotion} & 136,132 & 23.53 & 28.49 & 21.27 & 14.44 & -- & -- & -- & -- \\
+Causal Mamba (Pure-PyTorch \texttt{step})~\cite{gu2024mamba} & 149,130 & \textbf{19.58} & \textbf{24.19} & \textbf{16.92} & 11.51 & 12.87 & 13.91 & 10.18 & \textbf{9.00} \\
+\textbf{RMSR (Ours, \texttt{M2-RR})} & 202,666 & 19.66 & 24.43 & 16.93 & \textbf{11.15} & \textbf{12.84} & \textbf{13.80} & \textbf{10.16} & \textbf{9.00} \\
+\bottomrule
+\end{tabular}}
+\vspace{2pt}
+\parbox{\textwidth}{\footnotesize \textit{Note:} Paired 10k bootstrap on \texttt{HIBER fit\_holdout} confirms RMSR significantly outperforms GRU-D ($-1.27$~cm, $p<10^{-4}$), GCNext ($-2.69$~cm, $p<10^{-4}$), EqMotion ($-3.87$~cm, $p<10^{-4}$), and VanillaGRU-203k ($-2.67$~cm, $p<10^{-4}$), while tying Causal Mamba ($+0.08$~cm, 95\% CI $[-0.27, +0.43]$~cm, $p=0.674$) with $2.2\times$ fewer FLOPs and better local articulation ($11.15$ vs.\ $11.51$~cm). On \texttt{MM-Fi dev}, RMSR ranks best overall ($-0.04$~cm vs.\ Causal Mamba, $p=0.289$; $-0.80$~cm vs.\ GRU-D, $p<10^{-4}$; $-0.87$~cm vs.\ GCNext, $p<10^{-4}$).}
+\end{table*}
+
 \section{Discussion}
 
 \subsection{Computational Cost and End-to-End Overhead}
-Table~\ref{tab:cost} and Fig.~\ref{fig:ablation_eff} report model sizes, analytical multiply-accumulate operations (MACs/FLOPs), and measured desktop RTX~5090 latency ($\mathrm{batch\_size}=1$), strictly separating HIBER ($N=2$) amortized clip step time from MM-Fi ($N=1$) 10-step rollout latency. RMSR requires only $202.67$~K parameters and $0.91$~MMAC ($1.82$~MFLOPs) per 10 rollout steps ($1.46$~MMAC including 5-frame initialization), taking $3.08$~ms vs.\ $4.05$~ms for \texttt{Causal TCN} and $33.12$~ms for \texttt{SiMLPe}. Enabling 5-frame \texttt{CausalRefresh} adds $1.10$~MFLOPs per observed step, raising 590-frame HIBER streaming latency from $0.37$~ms to $0.62$~ms ($1.69\times$, still well under the 50~ms period at 20~Hz). End-to-end with the 8.00~M \texttt{PointTransformer} frontend, MM-Fi 10-step latency is $11.19$~ms ($8.21$~M total parameters). We emphasize that all timings are measured on a desktop RTX~5090 GPU rather than an embedded edge module (e.g., Jetson Orin or ARM CPU), so embedded on-device benchmarks remain future work.
+Table~\ref{tab:cost} and Fig.~\ref{fig:ablation_eff} report model sizes, PyTorch \texttt{FlopCounterMode} 1-frame and 10-step FLOPs ($N=1$, $\mathrm{batch\_size}=1$), and CUDA-synchronized desktop RTX~5090 latency (50 warmup + 200 timed runs). RMSR requires only $202.67$~K parameters and $1.94$~MFLOPs ($0.30$~MFLOPs/frame) per 10-step rollout, running 10 steps in $3.06$~ms mean ($3.13$~ms P95). Compared with strong modern sequence models, RMSR uses $2.2\times$ fewer 10-step FLOPs than pure-PyTorch \texttt{Causal Mamba} ($4.34$~MFLOPs, $7.12$~ms), $23.8\times$ fewer than \texttt{Causal TCN} ($46.03$~MFLOPs, $4.00$~ms), and is $10.7\times$, $35.7\times$, and $7.0\times$ faster than \texttt{SiMLPe} ($32.77$~ms), \texttt{GCNext-Adapted} ($109.47$~ms), and \texttt{EqMotion-Adapted} ($21.56$~ms, $368.32$~MFLOPs). Enabling 5-frame \texttt{CausalRefresh} increases 10-step FLOPs from $1.94$ to $3.10$~MFLOPs and latency to $5.56$~ms ($0.86$~ms/step). End-to-end with the 8.00~M \texttt{PointTransformer} frontend, MM-Fi 10-step latency is $11.19$~ms ($8.21$~M total parameters). All timings are measured on a desktop RTX~5090 GPU rather than an embedded IoT module.
 
 \begin{table*}[t]
 \centering
-\caption{Model Size, Analytical Compute, and Desktop RTX~5090 GPU Latency ($\mathrm{batch\_size}=1$)}
+\caption{Model Size, Measured FLOPs (\texttt{FlopCounterMode}), and Desktop RTX~5090 Latency ($\mathrm{batch\_size}=1$, CUDA Sync)}
 \label{tab:cost}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{lccccc}
+\begin{tabular}{lcccccc}
 \toprule
-Model / Pipeline & Params & Analytical Compute (10-step, $N=1$) & HIBER ($N=2$) 1-step (ms) & MM-Fi ($N=1$) 10-step (ms) & 10-step P95 (ms) \\
+Model / Pipeline & Params & 1-frame FLOPs & 10-step FLOPs & 1-step Mean (ms) & 10-step Mean (ms) & 10-step P95 (ms) \\
 \midrule
-Hold (\texttt{B0}) & 0 & 0 / 0 & $<$0.001 & 0.004 & 0.004 \\
-Causal Kalman~\cite{kalman1960filter} & 0 & Closed-form analytic & 0.168 (MM-Fi) & 1.68 & 1.69 \\
-Vanilla GRU ($h=128$)~\cite{cho2014gru} & 71.85~K & 0.71~MMAC / 1.42~MFLOPs & 0.10 & 1.12 & 1.18 \\
-Enlarged GRU ($h=212$) & 172.40~K & 1.71~MMAC / 3.42~MFLOPs & 0.10 & -- & -- \\
-Causal TCN~\cite{bai2018tcn} & 159.79~K & \textit{[Verify via profiler]} & 0.40 & 4.05 & 4.07 \\
-SiMLPeAdapted~\cite{guo2023simlpe} & 9.08~K & \textit{[Verify via profiler]} & 3.84 & 33.12 & 33.25 \\
-GRU-D / GCNext / EqMotion / Mamba & -- & \textit{[Pending P2.47]} & -- & \textit{[Pending P2.47]} & -- \\
-\textbf{RMSR (Base, No Refresh)} & \textbf{202.67~K} & \textbf{0.91~MMAC / 1.82~MFLOPs} \textit{(+init: 1.46/2.92)} & \textbf{0.41} \textit{(stream: 0.37)} & \textbf{3.08} & \textbf{3.10} \\
-\textbf{RMSR + CausalRefresh} \textit{(Stream)} & 202.67~K & +1.10~MFLOPs per observed frame & \textbf{0.62} \textit{(590f stream)} & -- & -- \\
-\texttt{Independent PT} (1 frame)~\cite{zhao2021pointtransformer} & 8.00~M & -- & -- & 3.49 / frame & 3.50 / frame \\
-\textbf{E2E: PT (5+1f) + RMSR} & 8.21~M & -- & -- & \textbf{11.19} & \textbf{11.21} \\
-\texttt{mmPred} (Stage-2 GST, $K=1$)~\cite{fan2026mmpred} & 25.77~M \textit{(S1+S2: 33.78M)} & -- & -- & 345.03 \textit{(E2E 41.78M: 355.86)} & 346.39 \textit{(357.18)} \\
+Hold (\texttt{B0}) & 0 & 0 & 0 & 0.15 \textit{(0.004 orig.)} & 0.79 \textit{(0.004)} & 0.86 \\
+Causal Kalman~\cite{kalman1960filter} & 0 & Analytic & Analytic & 0.66 & 1.82 & 1.83 \\
+Vanilla GRU ($h=128$)~\cite{cho2014gru} & 71.85~K & 0.80~M & 2.08~M & 0.31 & 1.22 & 1.23 \\
+Enlarged GRU ($h=212$) & 172.40~K & 1.96~M & 5.04~M & 0.32 & 1.23 & 1.24 \\
+VanillaGRU-203k ($h=232$) & 202.58~K & 2.32~M & 5.94~M & 0.31 & 1.21 & 1.27 \\
+GRU-D~\cite{che2018grud} & 94.52~K & 1.07~M & 2.76~M & 1.45 & 4.04 & 4.12 \\
+Causal TCN~\cite{bai2018tcn} & 159.79~K & 4.60~M & 46.03~M & 0.46 & 4.00 & 4.07 \\
+SiMLPeAdapted~\cite{guo2023simlpe} & 9.08~K & 0.14~M & 1.40~M & 3.35 & 32.77 & 32.96 \\
+GCNext-Adapted~\cite{wang2024gcnext} & 76.21~K & 0.77~M & 7.71~M & 11.06 & 109.47 & 110.52 \\
+EqMotion-Adapted~\cite{xu2023eqmotion} & 136.13~K & 36.83~M & 368.32~M & 2.20 & 21.56 & 21.66 \\
+Causal Mamba (Pure-PyTorch \texttt{step})~\cite{gu2024mamba} & 149.13~K & 1.71~M & 4.34~M & 2.66 & 7.12 & 7.19 \\
+\textbf{RMSR (Base, No Refresh)} & \textbf{202.67~K} & \textbf{0.30~M} & \textbf{1.94~M} & \textbf{0.56} & \textbf{3.06} & \textbf{3.13} \\
+\textbf{RMSR + CausalRefresh} \textit{(Stream)} & 202.67~K & 0.41~M & 3.10~M & 0.86 & 5.56 & 5.65 \\
+\texttt{Independent PT} (1 frame)~\cite{zhao2021pointtransformer} & 8.00~M & -- & -- & 3.49 / frame & -- & 3.50 / frame \\
+\textbf{E2E: PT (5+1f) + RMSR} & 8.21~M & -- & -- & -- & \textbf{11.19} & \textbf{11.21} \\
+\texttt{mmPred} (Stage-2 GST, $K=1$)~\cite{fan2026mmpred} & 25.77~M \textit{(33.78M; E2E 41.78M)} & -- & -- & 34.50 & 345.03 \textit{(E2E: 355.86)} & 346.39 \textit{(357.18)} \\
 \bottomrule
 \end{tabular}}
 \end{table*}
@@ -398,7 +434,7 @@ Figure~\ref{fig:missing_rate} evaluates 0\%--80\% burst dropouts (2--12 consecut
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig5_missing_rate_curves}
-\caption{Continuous-stream burst dropout curves (0\%--80\%) on development benchmarks (\texttt{HIBER fit\_holdout} 590-frame streams and \texttt{MM-Fi dev} 297-frame \texttt{MetaFi\_PT} streams). \texttt{CausalRefresh} eliminates hidden-state staleness on both datasets, whereas \texttt{SiMLPe} retains an advantage at 40\%--80\% HIBER bursts due to fixed-window invariance.}
+\caption{Continuous-stream burst dropout curves (0\%--80\%) on development benchmarks (\texttt{HIBER fit\_holdout} 590-frame streams and \texttt{MM-Fi dev} 297-frame \texttt{IndependentPT} streams), including Phase 2.47 baselines (\texttt{GRU-D}, \texttt{GCNext-Adapted}, \texttt{EqMotion-Adapted}, \texttt{Causal Mamba}, \texttt{VanillaGRU-203k}).}
 \label{fig:missing_rate}
 \end{figure*}
 
@@ -413,7 +449,7 @@ Table~\ref{tab:horizon} breaks down \texttt{MM-Fi TEST} performance from 100~ms 
 \toprule
 Method & Seeds & 100~ms ($k=1$) & 200~ms ($k=2$) & 400~ms ($k=4$) & 600~ms ($k=6$) & 800~ms ($k=8$) & 1200~ms ($k=12$) \\
 \midrule
-PointTransformer Zero Input & 1 & \textit{[Pending P2.47]} & -- & -- & -- & -- & -- \\
+PointTransformer Zero Input & 1 & \textit{[Pending Sealed Eval]} & -- & -- & -- & -- & -- \\
 Const.\ Vel.\ (\texttt{B1}) & 1 & 13.63 & 14.49 & 17.03 & 20.17 & 23.68 & 31.18 \\
 Damped Vel.\ (\texttt{B2}) & 1 & 13.48 & 14.08 & 15.71 & 17.45 & 19.12 & 21.92 \\
 Causal Kalman~\cite{kalman1960filter} & 1 & 13.28 & 13.67 & 14.78 & 15.91 & 16.94 & 18.47 \\
@@ -421,7 +457,7 @@ Hold (\texttt{B0}) & 1 & \textbf{13.15} & 13.50 & 14.45 & 15.34 & 16.11 & 17.13 
 SiMLPeAdapted~\cite{guo2023simlpe} & 3 & 13.16 $\pm$ 0.03 & 13.49 $\pm$ 0.05 & 14.44 $\pm$ 0.11 & 15.36 $\pm$ 0.17 & 16.21 $\pm$ 0.24 & 17.49 $\pm$ 0.38 \\
 Vanilla GRU~\cite{cho2014gru} & 3 & 13.50 $\pm$ 0.02 & 13.80 $\pm$ 0.02 & 14.60 $\pm$ 0.01 & 15.35 $\pm$ 0.02 & 16.03 $\pm$ 0.04 & 17.02 $\pm$ 0.07 \\
 Causal TCN~\cite{bai2018tcn} & 3 & 13.42 $\pm$ 0.01 & 13.64 $\pm$ 0.02 & 14.33 $\pm$ 0.04 & 15.03 $\pm$ 0.05 & 15.69 $\pm$ 0.05 & 16.72 $\pm$ 0.08 \\
-GRU-D / GCNext / Causal Mamba & -- & \textit{[Pending P2.47]} & -- & -- & -- & -- & -- \\
+GRU-D / GCNext / Causal Mamba & -- & \textit{[Pending Sealed Eval; dev in Tab.~\ref{tab:p247_dev}]} & -- & -- & -- & -- & -- \\
 \textbf{RMSR (Ours)} & \textbf{3} & 13.16 $\pm$ 0.03 & \textbf{13.33 $\pm$ 0.04} & \textbf{13.93 $\pm$ 0.05} & \textbf{14.56 $\pm$ 0.04} & \textbf{15.19 $\pm$ 0.02} & \textbf{16.24 $\pm$ 0.06} \\
 \bottomrule
 \end{tabular}
@@ -476,7 +512,7 @@ This discrepancy reveals a fundamental mechanism mismatch between missing-comple
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lcccccc}
 \toprule
-Method & MM-Fi \texttt{dev} (260 nat.) & MM-Fi \texttt{dev} (Dyn.\ / Root) & MM-Fi \texttt{TEST} (233 nat.) & mRI \texttt{val} (757 nat.) & mRI Dyn.\ (\texttt{S18}/\texttt{S20}) & Dyn.\ Gap $\ge 600$~ms (MM-Fi / mRI) \\
+Method & MM-Fi \texttt{dev} & MM-Fi \texttt{dev} (Dyn.\ / Root) & MM-Fi \texttt{TEST} & mRI \texttt{val} & mRI Dyn.\ (\texttt{S18}/\texttt{S20}) & Dyn.\ Gap $\ge 600$~ms (MM-Fi / mRI) \\
 \midrule
 \textbf{Hold (\texttt{B0})} & \textbf{14.30} & \textbf{14.41} / \textbf{11.33} & \textbf{15.55} & \textbf{10.10} & 19.27 / 13.31 & 17.46 / 27.50 \\
 Causal Kalman~\cite{kalman1960filter} & 17.74 & 17.16 / 13.33 & 15.86 & 10.98 & 20.75 / 12.94 & 27.42 / 35.74 \\

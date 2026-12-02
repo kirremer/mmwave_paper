@@ -1,0 +1,62 @@
+[
+  {
+    "run_id": "GRUDAdapted",
+    "dataset": "HIBER",
+    "params": 94520,
+    "epochs": 2,
+    "updates": 256,
+    "best_seen_ep": 2,
+    "best_seen_cm": 22.6859,
+    "elapsed_s": 7.69,
+    "est_20ep_s": 76.9,
+    "peak_vram_mib": 112
+  },
+  {
+    "run_id": "GCNextAdapted",
+    "dataset": "HIBER",
+    "params": 76210,
+    "epochs": 2,
+    "updates": 256,
+    "best_seen_ep": 2,
+    "best_seen_cm": 22.7091,
+    "elapsed_s": 286.84,
+    "est_20ep_s": 2868.4,
+    "peak_vram_mib": 1031
+  },
+  {
+    "run_id": "EqMotionAdapted",
+    "dataset": "HIBER",
+    "params": 136132,
+    "epochs": 2,
+    "updates": 256,
+    "best_seen_ep": 2,
+    "best_seen_cm": 23.3014,
+    "elapsed_s": 61.3,
+    "est_20ep_s": 613.0,
+    "peak_vram_mib": 10368
+  },
+  {
+    "run_id": "CausalMambaAdapted",
+    "dataset": "HIBER",
+    "params": 149130,
+    "epochs": 2,
+    "updates": 256,
+    "best_seen_ep": 2,
+    "best_seen_cm": 22.3279,
+    "elapsed_s": 14.74,
+    "est_20ep_s": 147.4,
+    "peak_vram_mib": 362
+  },
+  {
+    "run_id": "VanillaGRU_203k",
+    "dataset": "HIBER",
+    "params": 202578,
+    "epochs": 2,
+    "updates": 256,
+    "best_seen_ep": 2,
+    "best_seen_cm": 23.238,
+    "elapsed_s": 2.8,
+    "est_20ep_s": 28.0,
+    "peak_vram_mib": 124
+  }
+]

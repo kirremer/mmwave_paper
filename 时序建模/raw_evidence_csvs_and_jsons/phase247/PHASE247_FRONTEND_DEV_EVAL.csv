@@ -1,0 +1,7 @@
+dataset,frontend,n_units,clean_mpjpe_cm,missing_mpjpe_cm,root_cm,rel_cm,precision_pct,recall_pct,matched_coverage_pct,notes
+HIBER_MULTI_fit_holdout,RAPTR_Clean,21_sess_12390f,22.344,N/A,20.5702,15.3167,100.0,100.0,100.0,Clean full-observation RAPTR QB1 2-person cache
+HIBER_MULTI_fit_holdout,RAPTR_Native_Dropout,21_sess_12390f,20.0769,N/A,N/A,N/A,98.84,96.87,91.44,"Supported 2p frames=11330/12390; tp=24005,fp=281,fn=775; missing_mpjpe=N/A"
+HIBER_MULTI_fit_holdout,RAPTR_Zero_Input,71694_eps_K1_12,22.344,683.5531,687.8445,46.9655,0.0,0.0,0.0,Zeroed pose/observation at missing frames without temporal recovery
+MMFi_dev,IndependentPT_Clean,216_seq_64152f,12.1337,N/A,10.0386,8.4823,99.97,99.97,100.0,Full 297-frame MM-Fi dev IndependentPT cache
+MMFi_dev,IndependentPT_Native_Dropout,216_seq_64152f,12.061,N/A,9.9914,8.4745,99.97,98.79,98.83,Natural empty PC frames=753/64152; missing_mpjpe=N/A
+MMFi_dev,IndependentPT_Zero_Input,6048_eps_RawPC,12.1337,28.5412,22.8806,14.2462,0.0,0.0,0.0,"PT forward on (5,150,5) zero PC on missing frames (literal 0-pose miss=319.40cm)"

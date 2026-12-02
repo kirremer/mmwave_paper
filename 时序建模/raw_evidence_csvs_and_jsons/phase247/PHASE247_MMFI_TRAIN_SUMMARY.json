@@ -1,0 +1,35 @@
+[
+  {
+    "run_id": "GRUDAdapted",
+    "dataset": "MMFi",
+    "params": 94520,
+    "epochs": 20,
+    "updates": 2560,
+    "best_seen_ep": 17,
+    "best_seen_cm": 12.4204,
+    "elapsed_s": 56.76,
+    "peak_vram_mib": 75
+  },
+  {
+    "run_id": "GCNextAdapted",
+    "dataset": "MMFi",
+    "params": 76210,
+    "epochs": 20,
+    "updates": 2560,
+    "best_seen_ep": 8,
+    "best_seen_cm": 12.4445,
+    "elapsed_s": 2660.11,
+    "peak_vram_mib": 539
+  },
+  {
+    "run_id": "CausalMambaAdapted",
+    "dataset": "MMFi",
+    "params": 149130,
+    "epochs": 20,
+    "updates": 2560,
+    "best_seen_ep": 20,
+    "best_seen_cm": 12.2538,
+    "elapsed_s": 113.68,
+    "peak_vram_mib": 199
+  }
+]

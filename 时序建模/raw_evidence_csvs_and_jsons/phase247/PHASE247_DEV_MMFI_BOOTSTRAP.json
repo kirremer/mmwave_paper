@@ -1,0 +1,153 @@
+{
+  "sequences": 216,
+  "comparisons": {
+    "PoseObservationDropout": {
+      "M2RR_minus_B0_Hold": {
+        "n_units": 216,
+        "ours_mean": 12.8369,
+        "base_mean": 13.8893,
+        "diff_cm": -1.0524,
+        "ci95_lo": -1.2695,
+        "ci95_hi": -0.8386,
+        "p_one_sided_gt0": 0.0
+      },
+      "M2RR_minus_CausalKalman": {
+        "n_units": 216,
+        "ours_mean": 12.8369,
+        "base_mean": 14.4301,
+        "diff_cm": -1.5932,
+        "ci95_lo": -1.8449,
+        "ci95_hi": -1.3491,
+        "p_one_sided_gt0": 0.0
+      },
+      "M2RR_minus_VanillaGRU_128": {
+        "n_units": 216,
+        "ours_mean": 12.8369,
+        "base_mean": 13.6056,
+        "diff_cm": -0.7686,
+        "ci95_lo": -0.9267,
+        "ci95_hi": -0.6146,
+        "p_one_sided_gt0": 0.0
+      },
+      "M2RR_minus_GRUDAdapted": {
+        "n_units": 216,
+        "ours_mean": 12.8369,
+        "base_mean": 13.636,
+        "diff_cm": -0.7991,
+        "ci95_lo": -0.9614,
+        "ci95_hi": -0.6397,
+        "p_one_sided_gt0": 0.0
+      },
+      "M2RR_minus_CausalTCN": {
+        "n_units": 216,
+        "ours_mean": 12.8369,
+        "base_mean": 13.3931,
+        "diff_cm": -0.5562,
+        "ci95_lo": -0.6957,
+        "ci95_hi": -0.4216,
+        "p_one_sided_gt0": 0.0
+      },
+      "M2RR_minus_SiMLPeAdapted": {
+        "n_units": 216,
+        "ours_mean": 12.8369,
+        "base_mean": 13.6592,
+        "diff_cm": -0.8223,
+        "ci95_lo": -0.9949,
+        "ci95_hi": -0.6583,
+        "p_one_sided_gt0": 0.0
+      },
+      "M2RR_minus_GCNextAdapted": {
+        "n_units": 216,
+        "ours_mean": 12.8369,
+        "base_mean": 13.7066,
+        "diff_cm": -0.8697,
+        "ci95_lo": -1.0443,
+        "ci95_hi": -0.7006,
+        "p_one_sided_gt0": 0.0
+      },
+      "M2RR_minus_CausalMambaAdapted": {
+        "n_units": 216,
+        "ours_mean": 12.8369,
+        "base_mean": 12.8727,
+        "diff_cm": -0.0358,
+        "ci95_lo": -0.1615,
+        "ci95_hi": 0.092,
+        "p_one_sided_gt0": 0.2892
+      }
+    },
+    "RawPointCloudDropout": {
+      "M2RR_minus_B0_Hold": {
+        "n_units": 216,
+        "ours_mean": 12.8369,
+        "base_mean": 13.8893,
+        "diff_cm": -1.0524,
+        "ci95_lo": -1.2695,
+        "ci95_hi": -0.8386,
+        "p_one_sided_gt0": 0.0
+      },
+      "M2RR_minus_CausalKalman": {
+        "n_units": 216,
+        "ours_mean": 12.8369,
+        "base_mean": 14.4301,
+        "diff_cm": -1.5932,
+        "ci95_lo": -1.8449,
+        "ci95_hi": -1.3491,
+        "p_one_sided_gt0": 0.0
+      },
+      "M2RR_minus_VanillaGRU_128": {
+        "n_units": 216,
+        "ours_mean": 12.8369,
+        "base_mean": 13.6056,
+        "diff_cm": -0.7686,
+        "ci95_lo": -0.9267,
+        "ci95_hi": -0.6146,
+        "p_one_sided_gt0": 0.0
+      },
+      "M2RR_minus_GRUDAdapted": {
+        "n_units": 216,
+        "ours_mean": 12.8369,
+        "base_mean": 13.636,
+        "diff_cm": -0.7991,
+        "ci95_lo": -0.9614,
+        "ci95_hi": -0.6397,
+        "p_one_sided_gt0": 0.0
+      },
+      "M2RR_minus_CausalTCN": {
+        "n_units": 216,
+        "ours_mean": 12.8369,
+        "base_mean": 13.3931,
+        "diff_cm": -0.5562,
+        "ci95_lo": -0.6957,
+        "ci95_hi": -0.4216,
+        "p_one_sided_gt0": 0.0
+      },
+      "M2RR_minus_SiMLPeAdapted": {
+        "n_units": 216,
+        "ours_mean": 12.8369,
+        "base_mean": 13.6592,
+        "diff_cm": -0.8223,
+        "ci95_lo": -0.9949,
+        "ci95_hi": -0.6583,
+        "p_one_sided_gt0": 0.0
+      },
+      "M2RR_minus_GCNextAdapted": {
+        "n_units": 216,
+        "ours_mean": 12.8369,
+        "base_mean": 13.7066,
+        "diff_cm": -0.8697,
+        "ci95_lo": -1.0443,
+        "ci95_hi": -0.7006,
+        "p_one_sided_gt0": 0.0
+      },
+      "M2RR_minus_CausalMambaAdapted": {
+        "n_units": 216,
+        "ours_mean": 12.8369,
+        "base_mean": 12.8727,
+        "diff_cm": -0.0358,
+        "ci95_lo": -0.1615,
+        "ci95_hi": 0.092,
+        "p_one_sided_gt0": 0.2892
+      }
+    }
+  }
+}

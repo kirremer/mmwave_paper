@@ -1,11 +1,11 @@
 {
-  "mode": "v1_clean",
+  "mode": "v2_baselines",
   "figures": [
     {
       "figure_id": "fig1_overview",
-      "png": "audits/phase247/figures_v1_clean/fig1_overview.png",
-      "svg": "audits/phase247/figures_v1_clean/fig1_overview.svg",
-      "description": "Problem taxonomy and exact verified RMSR (M2-RR) single-head decoupled architecture.",
+      "png": "audits/phase247/figures/fig1_overview.png",
+      "svg": "audits/phase247/figures/fig1_overview.svg",
+      "description": "Compact problem taxonomy and verified RMSR single-head architecture (20 Hz HIBER / 10 Hz MM-Fi).",
       "data_sources": [
         "rmsr/phase2/m2_rr.py",
         "rmsr/phase2/motion_encoder.py"
@@ -13,9 +13,9 @@
     },
     {
       "figure_id": "fig2_query_alignment",
-      "png": "audits/phase247/figures_v1_clean/fig2_query_alignment.png",
-      "svg": "audits/phase247/figures_v1_clean/fig2_query_alignment.svg",
-      "description": "Multi-person query permutation sweep and real HIBER trace frame-to-frame jump stabilization.",
+      "png": "audits/phase247/figures/fig2_query_alignment.png",
+      "svg": "audits/phase247/figures/fig2_query_alignment.svg",
+      "description": "Multi-person query permutation sweep and 20 Hz HIBER stream jump trace.",
       "data_sources": [
         "audits/phase245/PHASE245_QUERY_PERMUTATION_RESULTS.csv",
         "audits/phase245/cache/viz_bundle.pt"
@@ -23,73 +23,74 @@
     },
     {
       "figure_id": "fig3_motion_stratification",
-      "png": "audits/phase247/figures_v1_clean/fig3_motion_stratification.png",
-      "svg": "audits/phase247/figures_v1_clean/fig3_motion_stratification.svg",
-      "description": "Offline GT Root Speed and GT Local Joint Speed tertile stratification across D0/D1/RMSR.",
+      "png": "audits/phase247/figures/fig3_motion_stratification.png",
+      "svg": "audits/phase247/figures/fig3_motion_stratification.svg",
+      "description": "GT Root Speed and Local Joint Speed tertile stratification across World/w/o Explicit Vel/RMSR.",
       "data_sources": [
         "audits/phase245/PHASE245_MOTION_STRATIFICATION.csv"
       ]
     },
     {
       "figure_id": "fig4_long_horizon_drift",
-      "png": "audits/phase247/figures_v1_clean/fig4_long_horizon_drift.png",
-      "svg": "audits/phase247/figures_v1_clean/fig4_long_horizon_drift.svg",
-      "description": "Stepwise MPJPE curve across k=12 missing steps + recovery comparing Free Rollout vs TF/SS/Short-k.",
+      "png": "audits/phase247/figures/fig4_long_horizon_drift.png",
+      "svg": "audits/phase247/figures/fig4_long_horizon_drift.svg",
+      "description": "Stepwise MPJPE curve across k=12 missing steps (0.6 s @ 20 Hz) + reappearance.",
       "data_sources": [
         "audits/phase245/PHASE245_STEPWISE_CONSOLIDATION.csv"
       ]
     },
     {
       "figure_id": "fig5_missing_rate_curves",
-      "png": "audits/phase247/figures_v1_clean/fig5_missing_rate_curves.png",
-      "svg": "audits/phase247/figures_v1_clean/fig5_missing_rate_curves.svg",
-      "description": "0%-80% Missing-Rate degradation curves across HIBER Pose/Raw R1 and MM-Fi RawPointCloudDropout with top shared legend.",
+      "png": "audits/phase247/figures/fig5_missing_rate_curves.png",
+      "svg": "audits/phase247/figures/fig5_missing_rate_curves.svg",
+      "description": "0%-80% Missing-Rate curves across HIBER Pose/Raw R1 and MM-Fi IndependentPT RawPointCloudDropout.",
       "data_sources": [
-        "audits/phase245/PHASE245_MISSING_RATE_RESULTS.csv"
+        "audits/phase245/PHASE245_MISSING_RATE_RESULTS.csv",
+        "audits/phase247/PHASE247_MISSING_RATE_RESULTS.csv"
       ]
     },
     {
       "figure_id": "fig6_ablation_and_efficiency",
-      "png": "audits/phase247/figures_v1_clean/fig6_ablation_and_efficiency.png",
-      "svg": "audits/phase247/figures_v1_clean/fig6_ablation_and_efficiency.svg",
-      "description": "Ablation horizontal forest plot with 95% session bootstrap CIs and Accuracy-Latency Pareto plot.",
+      "png": "audits/phase247/figures/fig6_ablation_and_efficiency.png",
+      "svg": "audits/phase247/figures/fig6_ablation_and_efficiency.svg",
+      "description": "Compact ablation forest plot + multi-baseline Accuracy-Latency Pareto plot.",
       "data_sources": [
         "audits/phase245/PHASE245_ABLATION_RESULTS.csv",
-        "audits/phase233/PHASE233_EFFICIENCY_BENCHMARK.csv"
+        "audits/phase247/PHASE247_EFFICIENCY_PARETO.csv"
       ]
     },
     {
       "figure_id": "fig7_3d_pose_comparison",
-      "png": "audits/phase247/figures_v1_clean/fig7_3d_pose_comparison.png",
-      "svg": "audits/phase247/figures_v1_clean/fig7_3d_pose_comparison.svg",
-      "description": "Side-by-side 3D skeleton comparison (GT | Hold | GRU | RMSR) with translucent GT overlay and ground grid.",
+      "png": "audits/phase247/figures/fig7_3d_pose_comparison.png",
+      "svg": "audits/phase247/figures/fig7_3d_pose_comparison.svg",
+      "description": "Compact 4-column side-by-side 3D skeleton comparison with translucent GT and ground grid.",
       "data_sources": [
         "audits/phase245/cache/viz_bundle.pt"
       ]
     },
     {
       "figure_id": "fig7b_trajectory_and_boundary",
-      "png": "audits/phase247/figures_v1_clean/fig7b_trajectory_and_boundary.png",
-      "svg": "audits/phase247/figures_v1_clean/fig7b_trajectory_and_boundary.svg",
-      "description": "Tightly zoomed 200-frame Bird's-Eye X-Z global trajectory (Z in [3.15, 6.55] m) + isolated blind-turn failure case.",
+      "png": "audits/phase247/figures/fig7b_trajectory_and_boundary.png",
+      "svg": "audits/phase247/figures/fig7b_trajectory_and_boundary.svg",
+      "description": "Aligned 2D Bird's-Eye X-Z trajectory (with Enlarged GRU inset) and 500 ms blind-turn observability boundary.",
       "data_sources": [
         "audits/phase245/cache/viz_bundle.pt"
       ]
     },
     {
       "figure_id": "fig8_hidden_state_tsne",
-      "png": "audits/phase247/figures_v1_clean/fig8_hidden_state_tsne.png",
-      "svg": "audits/phase247/figures_v1_clean/fig8_hidden_state_tsne.svg",
-      "description": "Exact PyTorch Van der Maaten t-SNE of n=3838 real 128-d RMSR GRU hidden states.",
+      "png": "audits/phase247/figures/fig8_hidden_state_tsne.png",
+      "svg": "audits/phase247/figures/fig8_hidden_state_tsne.svg",
+      "description": "Compact Van der Maaten t-SNE of n=3838 128-d RMSR hidden states.",
       "data_sources": [
         "audits/phase245/cache/viz_bundle.pt"
       ]
     },
     {
       "figure_id": "fig9_raw_sensor_diagnosis",
-      "png": "audits/phase247/figures_v1_clean/fig9_raw_sensor_diagnosis.png",
-      "svg": "audits/phase247/figures_v1_clean/fig9_raw_sensor_diagnosis.svg",
-      "description": "End-to-end raw radar R1 & raw MM-Fi point-cloud window corruption impact on Missing and Reappearance_1 MPJPE.",
+      "png": "audits/phase247/figures/fig9_raw_sensor_diagnosis.png",
+      "svg": "audits/phase247/figures/fig9_raw_sensor_diagnosis.svg",
+      "description": "Compact raw radar R1 & MM-Fi point-cloud window corruption impact on Missing and Reapp_1 MPJPE.",
       "data_sources": [
         "audits/phase245/PHASE245_MISSING_RATE_RESULTS.csv"
       ]
