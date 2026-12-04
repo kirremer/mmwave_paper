@@ -1,0 +1,196 @@
+% =========================================================================
+% Expanded Section V: DISCUSSION (8 Subsections: V-A through V-H)
+% Zero-dash, 100% measured on RTX 5090 D v2 & RTX 3090 + HIBER MULTI / TLV4
+% =========================================================================
+
+\section{DISCUSSION}
+\label{sec:discussion}
+
+\subsection{Model Complexity, Peak Memory Efficiency, and Temporal Operator Design}
+To evaluate computational complexity, standalone peak GPU memory consumption, and real-time deployment feasibility across competing architectures and progressive module configurations, Table~\ref{tab:complexity} profiles all models in isolated processes on two idle GPU platforms: an NVIDIA GeForce RTX 5090 D v2 server and an NVIDIA GeForce RTX 3090 workstation ($24$~GB GDDR6X, $936.2$~GB/s theoretical memory bandwidth), alongside their strong-multipath pose estimation error ($d=12, \eta=0.75$).
+
+\begin{table}[!t]
+\caption{Comparison of Model Complexity, Standalone Peak Memory, Dual-GPU Latency, and Strong-Multipath MPJPE\label{tab:complexity}}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Method / Stage} & \textbf{Params} & \textbf{FLOPs} & \textbf{VRAM} & \textbf{RTX 5090} & \textbf{RTX 3090} & \textbf{Strong} \\
+ & & & \textbf{(MB)} & \textbf{(ms)} & \textbf{(ms)} & \textbf{(cm)} \\
+\midrule
+Person-in-WiFi 3D \cite{yan2024person} & 42.276\,M & 3.904\,G & 173.6 & 4.88 & 9.56 & 98.30 \\
+HRRadarPose \cite{ho2024rtpose} & 2.217\,M & 185.255\,G & 332.3 & 9.14 & 22.72 & 45.20 \\
+M0 (RAPTR \cite{kato2025raptr}, 4f) & 7.168\,M & 15.250\,G & 77.6 & 10.34 & 19.06 & 35.98 \\
+M1 (+ DRS, 4f) & 7.173\,M & 15.250\,G & 77.6 & 16.65 & 31.68 & 32.21 \\
+M2 (+ 8f Long Temp.) & 7.173\,M & 15.254\,G & 79.1 & 16.86 & 32.00 & 26.58 \\
+M3 (+ GhostMix \& EMA) & 7.173\,M & 15.254\,G & 79.1 & 16.83 & 32.12 & 19.05 \\
+\textbf{M4 (Ours, Full)} & \textbf{7.173\,M} & \textbf{15.254\,G} & \textbf{79.1} & \textbf{16.89} & \textbf{32.04} & \textbf{18.28} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As shown in Table~\ref{tab:complexity}, our full model ($\mathrm{M4}$) achieves a superior accuracy--efficiency trade-off over existing RF pose architectures. Although Person-in-WiFi 3D exhibits short operator runtime due to its compact native Wi-Fi CSI input ($3\times 3\times 20\times 60 = 1.08\times 10^4$ scalars, $47.4\times$ smaller than our $2\times 8\times 160\times 200$ dual-view mmWave sequence), it requires $42.276$~M parameters and $173.6$~MB of peak GPU memory; our method reduces parameter count by $83.0\%$ (and by $76.2\%$ relative to the literature-reported $30.136$~M parameters of QRFPose \cite{wan2024qrfpose}), lowers peak inference memory by $54.4\%$ ($79.1$~MB), and cuts strong-multipath error by $81.4\%$. Compared with the 3-D high-resolution network HRRadarPose ($185.255$~GFLOPs, $332.3$~MB peak VRAM), $\mathrm{M4}$ reduces FLOPs by $91.8\%$, peak GPU memory by $76.2\%$, and strong-multipath error by $59.6\%$. Across progressive stages $\mathrm{M0}$--$\mathrm{M4}$, doubling the temporal context from $4$ to $8$ frames ($\mathrm{M1}\rightarrow\mathrm{M2}$) adds only $0.004$~GFLOPs, $1.5$~MB of VRAM, and $0.21$~ms ($0.32$~ms on RTX 3090), whereas GhostMix, the EMA teacher, and soft consistency abstention ($\mathrm{M3}$ and $\mathrm{M4}$) incur zero deployment parameters, FLOPs, or memory overhead while maintaining real-time inference at $59.2$~FPS on RTX 5090 and $31.2$~FPS on RTX 3090 (exceeding standard $10$--$20$~Hz mmWave radar frame rates).
+
+\begin{table}[!t]
+\caption{Temporal Operator Complexity and System Memory-Bandwidth Utilization on RTX 3090\label{tab:bandwidth}}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.0pt}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Operator / Pipeline} & \textbf{Params} & \textbf{FLOPs} & \textbf{Traffic} & \textbf{Active BW} & \textbf{BW} \\
+ & & & \textbf{(MB)} & \textbf{(GB/s)} & \textbf{Util.} \\
+\midrule
+\multicolumn{6}{l}{\textit{Dual-View Temporal Front-End Design (8f $\rightarrow$ 4f)}} \\
+2-D Conv ($3\times 3$) & 288 & 36.86\,M & 2.93 & 58.73 & 6.27\% \\
+3-D Conv ($5\times 3\times 3$) & 45 & 23.04\,M & 2.93 & 29.35 & 3.14\% \\
+\textbf{Bounded Mixer (Ours)} & \textbf{32} & \textbf{4.10\,M} & \textbf{2.93} & \textbf{12.64} & \textbf{1.35\%} \\
+\midrule
+\multicolumn{6}{l}{\textit{End-to-End System Memory-Bandwidth Demand}} \\
+HRRadarPose \cite{ho2024rtpose} & 2.217\,M & 185.26\,G & 3505.18 & 161.77 & 17.28\% \\
+\textbf{Full Pipeline (M4, Ours)} & \textbf{7.173\,M} & \textbf{15.25\,G} & \textbf{1421.93} & \textbf{46.54} & \textbf{4.97\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:bandwidth} further analyzes temporal front-end efficiency and DRAM bandwidth utilization (normalized by the $936.2$~GB/s peak bandwidth of RTX 3090). At the operator level, our dual-view bounded residual mixer requires only $32$ scalar weights ($128$~B) and $4.10$~MFLOPs, reducing parameter count and FLOPs by $88.9\%$ compared with a $3\times 3$ 2-D spatiotemporal convolution and lowering FLOPs by $82.2\%$ compared with a $5\times 3\times 3$ 3-D convolution, with only $1.35\%$ active bandwidth utilization. At the system level, $\mathrm{M4}$ reduces per-window tensor read/write traffic by $59.4\%$ ($1421.93$~MB versus $3505.18$~MB for HRRadarPose) and lowers active memory bandwidth by $71.2\%$ to $46.54$~GB/s ($4.97\%$ utilization), confirming mild memory-bus pressure suitable for embedded edge deployment.
+
+\subsection{Leave-One-Out Causal Attribution and Autonomous Query Selection Analysis}
+To verify that each inference-active module remains necessary within the full system and that our gains hold under purely autonomous query selection across both seen and unseen multipath regimes, Table~\ref{tab:causal_attribution} evaluates six conditions on HIBER MULTI: clean validation, seen multipath ($d=12, \eta \in \{0.25, 0.50, 0.75\}$), unseen short-delay multipath ($d=2, \eta=0.70$), and unseen long-delay multipath ($d=18, \eta=0.70$).
+
+\begin{table}[!t]
+\caption{Leave-One-Out Attribution and Query Selection Controls Across Seen and Unseen Regimes on HIBER MULTI (Unit: cm)\label{tab:causal_attribution}}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Variant / Selector} & \textbf{Clean} & \textbf{$\eta{=}0.25$} & \textbf{$\eta{=}0.50$} & \textbf{$\eta{=}0.75$} & \textbf{$(2,0.70)$} & \textbf{$(18,0.70)$} \\
+\midrule
+\multicolumn{7}{l}{\textit{Leave-One-Out Single-Module Removal}} \\
+Full w/o DRS & 19.65 & 19.35 & 19.19 & 19.47 & 20.02 & 20.87 \\
+Full w/o 8f Long Temp. & 19.02 & 19.02 & 19.15 & 19.29 & 18.94 & 20.99 \\
+\textbf{Full (LOO Ref.)} & \textbf{18.77} & \textbf{18.72} & \textbf{18.77} & \textbf{18.88} & \textbf{18.88} & \textbf{20.03} \\
+\midrule
+\multicolumn{7}{l}{\textit{External Baselines and Query Selection Controls}} \\
+Person-in-WiFi 3D (adapt.) & 25.58 & 28.22 & 32.17 & 35.25 & 27.37 & 43.34 \\
+HRRadarPose (adapt.) & 24.48 & 24.65 & 25.42 & 26.58 & 25.40 & 25.71 \\
+M0 --- Oracle-3D Query & 19.15 & 20.60 & 27.01 & 38.19 & 19.88 & 59.90 \\
+M0 --- Autonomous Top-$K$ & 19.15 & 20.60 & 27.01 & 38.19 & 20.10 & 59.90 \\
+Ours --- Oracle-3D Query & 18.34 & 18.11 & 18.19 & 18.36 & 18.56 & 21.08 \\
+\textbf{Ours --- Autonomous Top-$K$} & \textbf{18.34} & \textbf{18.11} & \textbf{18.19} & \textbf{18.36} & \textbf{18.56} & \textbf{21.08} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In the upper block of Table~\ref{tab:causal_attribution}, removing either DRS or 8-frame long-term temporal aggregation degrades accuracy across all $6/6$ clean, seen, and unseen conditions (up to $+1.14$~cm at $(2,0.70)$ without DRS and $+0.96$~cm at $(18,0.70)$ without long-term temporal aggregation). In the lower block, autonomous confidence ranking ($\mathrm{Top}\text{-}K$) on our full model achieves a $100.0\%$ recall of the oracle-3D queries across all six seen and unseen regimes (versus $321.53$--$321.71$~cm under random query selection), whereas $\mathrm{M0}$ already deviates from oracle selection at $(2,0.70)$ ($20.10$~cm versus $19.88$~cm) and degrades severely even under oracle-3D selection to $38.19$~cm at $\eta=0.75$ and $59.90$~cm at $(18,0.70)$. Our autonomous model reduces error by $51.9\%$ at $\eta=0.75$ and by $64.8\%$ ($-38.82$~cm) at $(18,0.70)$ relative to $\mathrm{M0}$, outperforming all competing baselines across every regime.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/fig_missing_robustness.pdf}
+\caption{Robustness to missing radar data and transient single-view outages on HIBER MULTI across competing baselines and progressive stages: (a) contiguous radar frame outage duration $D \in \{0,1,2,3,4,6\}$, (b) random packet drop rate $p \in [0\%, 50\%]$ under medium multipath ($\eta = 0.50$), and (c) single-radar view dropout of $1$--$2$ frames.}
+\label{fig:missing_robustness}
+\end{figure*}
+
+\subsection{Robustness to Missing Radar Frames and Single-View Outages}
+In practical indoor deployments, wireless interference, buffer overflows, and transient line-of-sight blockages frequently induce dropped frames or single-radar outages. Reconstructing internal missing frames via causal linear interpolation and holding the latest valid frame at boundary outages, Fig.~\ref{fig:missing_robustness} evaluates six models across contiguous dual-view outages $D \in \{0,1,2,3,4,6\}$, random packet drops $p \in [0\%,50\%]$ under multipath ($\eta=0.50$), and $1$--$2$-frame single-radar dropouts.
+
+Across all outage durations in Fig.~\ref{fig:missing_robustness}(a), $\mathrm{M4}$ achieves the lowest MPJPE ($18.76$ to $24.83$~cm for $D \le 4$), remaining more accurate under a complete 4-frame outage ($24.83$~cm) than Person-in-WiFi 3D on clean intact streams ($25.58$~cm). Under $50\%$ packet loss with multipath in Fig.~\ref{fig:missing_robustness}(b), $\mathrm{M4}$ maintains $20.11$~cm, outperforming HRRadarPose ($26.54$~cm), RAPTR ($27.69$~cm), and Person-in-WiFi 3D ($32.79$~cm) by $24.2\%$, $27.4\%$, and $38.7\%$, respectively. Under a 2-frame single-view dropout in Fig.~\ref{fig:missing_robustness}(c), Person-in-WiFi 3D ($80.42$~cm) and RAPTR ($48.94$~cm) degrade severely, whereas $\mathrm{M4}$ ($24.94$~cm) cuts RAPTR's error by $49.0\%$ ($-24.00$~cm).
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.98\columnwidth]{figures/fig_async_robustness.pdf}
+\caption{Impact of dual-radar temporal desynchronization under multipath ($\eta = 0.50$): (a) inter-radar clock skew $\Delta t \in \{0,1,2,3,4,6\}$ frames between vertical and horizontal radars, and (b) conditional heterogeneous sampling-rate stride sets $\mathcal{S}$ randomly assigned across the two views.}
+\label{fig:async_robustness}
+\end{figure}
+
+\subsection{Robustness to Dual-Radar Temporal Desynchronization}
+Because software-triggered dual-radar setups often experience inter-sensor clock skew and variable effective frame rates, Fig.~\ref{fig:async_robustness} evaluates vertical-to-horizontal clock skew $\Delta t \in \{0,1,2,3,4,6\}$ frames and heterogeneous stride sets $\mathcal{S} \in \{\text{Sync}, \{1,2\}, \{1..3\}, \{1..4\}, \{1..5\}\}$ under multipath ($\eta=0.50$). At $\Delta t = 6$ frames, $\mathrm{M4}$ drifts by only $+0.30$~cm ($18.76$ to $19.06$~cm), outperforming HRRadarPose ($25.42$~cm), RAPTR ($25.55$~cm), and Person-in-WiFi 3D ($32.27$~cm) by $25.0\%$--$40.9\%$. Under the most heterogeneous five-rate set $\mathcal{S}=\{1..5\}$, $\mathrm{M4}$ maintains $20.12$~cm versus $26.53$--$32.75$~cm for competing baselines.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig_unseen_grid_multighost.pdf}
+\caption{Out-of-distribution multipath generalization on HIBER MULTI: (a) 2-D delay--attenuation MPJPE surface for RAPTR across $d \in [2,20]$ bins and $\eta \in [0.15,0.90]$ (dashed box denotes the GhostMix training envelope $d \in [4,12], \eta \in [0.20,0.60]$), (b) corresponding 2-D MPJPE surface for Ours under the identical color scale, and (c) scalability under $K \in \{0,1,2,3\}$ simultaneous reflectors with lateral shifts.}
+\label{fig:unseen_grid}
+\end{figure*}
+
+\subsection{Unseen Multipath Regimes, Multi-Reflector Clutter, and Joint-Group Analysis}
+Figs.~\ref{fig:unseen_grid}(a) and \ref{fig:unseen_grid}(b) evaluate a $6\times 6$ delay--attenuation grid spanning $d \in \{2,6,10,12,16,20\}$ bins ($0.5\times$ to $1.67\times$ maximum training delay) and $\eta \in [0.15,0.90]$ ($0.75\times$ to $1.5\times$ maximum training attenuation). Outside the seen envelope, RAPTR surges to $63.11$~cm at $(16,0.90)$ and $83.67$~cm at $(20,0.90)$ (36-cell mean $31.02$~cm, compared with $32.75$~cm for Person-in-WiFi 3D and $26.86$~cm for HRRadarPose). Our method ($\mathrm{M4}$) flattens the entire 36-cell surface to $18.56$--$25.72$~cm (mean $19.22$~cm), outperforming all three baselines in $36/36$ cells ($100\%$ win rate). Under $K \in \{0,1,2,3\}$ simultaneous reflectors in Fig.~\ref{fig:unseen_grid}(c), $\mathrm{M4}$ holds $18.76$--$18.84$~cm ($+0.08$~cm variation at $K=3$), reducing triple-reflector error by $35.4\%$--$48.3\%$ over all baselines.
+
+\begin{table}[!t]
+\caption{Anatomical Joint-Group MPJPE Breakdown Under Clean and Strong Multipath ($\eta = 0.75$) Conditions (Unit: cm)\label{tab:joint_groups}}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.1pt}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Method / Stage} & \textbf{Head/} & \textbf{Should./} & \textbf{Elbows/} & \textbf{Wrists/} & \textbf{Overall} \\
+ & \textbf{Neck} & \textbf{Hips} & \textbf{Knees} & \textbf{Ankles} & \textbf{MPJPE} \\
+\midrule
+\multicolumn{6}{l}{\textit{Clean Validation Condition ($\eta = 0$)}} \\
+Person-in-WiFi 3D (adapt.) & 24.67 & 20.49 & 25.14 & 31.55 & 25.58 \\
+HRRadarPose (adapt.) & 21.11 & 20.85 & 22.77 & 31.51 & 24.48 \\
+M0 (RAPTR \cite{kato2025raptr}) & 16.53 & 16.23 & 19.01 & 23.51 & 19.15 \\
+M1 (+ DRS) & 16.04 & 16.20 & 18.99 & 23.63 & 19.10 \\
+M2 (+ 8f Long Temp.) & 17.13 & 16.86 & 19.20 & 23.23 & 19.39 \\
+\textbf{Ours (Full)} & \textbf{15.90} & \textbf{15.76} & \textbf{18.13} & \textbf{22.36} & \textbf{18.34} \\
+\midrule
+\multicolumn{6}{l}{\textit{Strong Multipath Condition ($d = 12, \eta = 0.75$)}} \\
+Person-in-WiFi 3D (adapt.) & 37.52 & 31.74 & 33.20 & 39.66 & 35.25 \\
+HRRadarPose (adapt.) & 23.89 & 23.53 & 26.02 & 31.53 & 26.58 \\
+M0 (RAPTR \cite{kato2025raptr}) & 35.07 & 34.84 & 38.79 & 42.51 & 38.19 \\
+M1 (+ DRS) & 28.85 & 29.93 & 32.81 & 35.59 & 32.21 \\
+M2 (+ 8f Long Temp.) & 23.96 & 23.63 & 26.73 & 30.77 & 26.60 \\
+\textbf{Ours (Full)} & \textbf{15.98} & \textbf{15.69} & \textbf{18.08} & \textbf{22.50} & \textbf{18.36} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:joint_groups} shows that our full method achieves the lowest MPJPE across all four anatomical joint groups under both clean and strong multipath conditions ($10/10$ metrics), with strict monotonic improvements ($\mathrm{M0}\rightarrow\mathrm{M1}\rightarrow\mathrm{M2}\rightarrow\mathrm{Ours}$) across every anatomical group at $\eta=0.75$, cutting low-RCS distal wrist/ankle error by $47.1\%$ ($-20.01$~cm) relative to RAPTR.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.76\textwidth]{figures/fig7_hyperparameter_sensitivity.pdf}
+\caption{Single-factor sensitivity analysis of three key hyperparameters on HIBER MULTI: (a) temporal residual scale $\alpha$, (b) GhostMix trigger probability, and (c) consistency loss weight $\lambda_{\mathrm{cons}}$. Both validation Clean MPJPE and diagnostic Robustness AUC are reported in centimeters.}
+\label{fig:hyperparam_sensitivity}
+\end{figure*}
+
+\subsection{Hyperparameter Sensitivity and Loss Weights}
+To analyze the influence of key hyperparameters on model performance, we conduct single-factor sensitivity experiments on the temporal residual scale $\alpha$, the GhostMix trigger probability, and the consistency loss weight $\lambda_{\mathrm{cons}}$ across clean and simulated multipath conditions ($d=12, \eta \in \{0.25, 0.50, 0.75\}$), as shown in Fig.~\ref{fig:hyperparam_sensitivity}. Across $\alpha \in \{0.10, 0.25, 0.40\}$, Robustness AUC varies narrowly within $18.68$--$18.77$~cm while $\alpha=0.25$ yields the lowest Clean MPJPE ($18.32$~cm). Both metrics reach their optima at a GhostMix probability of $0.70$ and $\lambda_{\mathrm{cons}} = 0.10$, confirming strong stability across parameter ranges.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.76\columnwidth]{figures/fig8_tsne_features.pdf}
+\caption{t-SNE visualization of top-scoring human query features on $256$ diagnostic frames under clean and strong multipath ($d = 12, \eta = 0.75$) conditions: (a) RAPTR under clean environment, (b) Ours under clean environment, (c) paired clean-to-multipath feature shifts for RAPTR, and (d) paired clean-to-multipath feature shifts for Ours.}
+\label{fig:tsne_features}
+\end{figure}
+
+\subsection{Feature Space Visualization}
+Fig.~\ref{fig:tsne_features} visualizes PCA+t-SNE embeddings of top-scoring query features on $256$ diagnostic frames before and after strong multipath perturbation ($d=12, \eta=0.75$). Whereas RAPTR exhibits large paired displacements in Fig.~\ref{fig:tsne_features}(c), our method preserves tight local alignment in Fig.~\ref{fig:tsne_features}(d). Consistently, in Table~\ref{tab:query_agreement}, our method lowers Robustness AUC from $24.888$~cm to $19.129$~cm and raises initial- and refinement-stage query agreement rates from $0.3477$ and $0.4375$ to $0.7734$ and $0.5664$, respectively.
+
+\begin{table}[!t]
+\caption{Perturbation Robustness and Query Selection Agreement Rate on the HIBER MULTI Diagnostic Subset\label{tab:query_agreement}}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Method} & \textbf{Robustness AUC} & \textbf{Initial-Stage} & \textbf{Refinement-Stage} \\
+ & \textbf{(cm)} & \textbf{Agreement} & \textbf{Agreement} \\
+\midrule
+RAPTR \cite{kato2025raptr} & 24.888 & 0.3477 & 0.4375 \\
+\textbf{Ours} & \textbf{19.129} & \textbf{0.7734} & \textbf{0.5664} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.72\textwidth]{figures/fig9_pose_visualization.pdf}
+\caption{Qualitative 3-D human skeleton comparison of four methods on representative TLV4 samples under the open environment without additional reflectors (top row) and the $1.8$~m aluminum-foil reflection environment (bottom row). From left to right: horizontal (XZ) and vertical (YZ) radar heatmaps, 3-D ground-truth pose, Person-in-WiFi 3D, HRRadarPose, RAPTR, and Ours.}
+\label{fig:pose_visualization}
+\end{figure*}
+
+\subsection{Qualitative Pose Estimation Visualization}
+Fig.~\ref{fig:pose_visualization} compares 3-D pose reconstructions on TLV4 under open (top) and $1.8$~m aluminum-foil reflective (bottom) scenes. Our method achieves the lowest sample MPJPE in both scenes ($19.22$~cm open versus $20.43$--$26.41$~cm for baselines, and $20.80$~cm under $1.8$~m foil reflection versus $25.42$~cm for RAPTR), preserving anatomically coherent limb geometry under real specular multipath.

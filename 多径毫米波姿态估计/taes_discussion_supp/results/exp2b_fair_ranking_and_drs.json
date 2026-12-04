@@ -1,0 +1,130 @@
+{
+  "fair_ranking_controls": {
+    "M0_fair": {
+      "clean": {
+        "weak2d_matched_cm": 19.1524127365223,
+        "autonomous_topk_cm": 19.152541501846695,
+        "autonomous_diverse_topk_cm": 19.490001260835147,
+        "oracle_3d_query_cm": 19.152541501846695,
+        "random_query_cm": 322.39711057461267,
+        "top1_oracle_hit_rate": 1.0,
+        "topk_oracle_recall": 1.0,
+        "diverse_oracle_recall": 0.99609375
+      },
+      "0.25": {
+        "weak2d_matched_cm": 20.603408132280624,
+        "autonomous_topk_cm": 20.603527122044138,
+        "autonomous_diverse_topk_cm": 21.144119324162602,
+        "oracle_3d_query_cm": 20.603527122044138,
+        "random_query_cm": 325.5680522415787,
+        "top1_oracle_hit_rate": 1.0,
+        "topk_oracle_recall": 1.0,
+        "diverse_oracle_recall": 0.99609375
+      },
+      "0.50": {
+        "weak2d_matched_cm": 27.01234598976693,
+        "autonomous_topk_cm": 27.012385780523932,
+        "autonomous_diverse_topk_cm": 27.73082086683384,
+        "oracle_3d_query_cm": 27.012385780523932,
+        "random_query_cm": 328.3980152303619,
+        "top1_oracle_hit_rate": 1.0,
+        "topk_oracle_recall": 1.0,
+        "diverse_oracle_recall": 0.994140625
+      },
+      "0.75": {
+        "weak2d_matched_cm": 38.19122202029185,
+        "autonomous_topk_cm": 38.1913893523493,
+        "autonomous_diverse_topk_cm": 38.884124379338964,
+        "oracle_3d_query_cm": 38.1913893523493,
+        "random_query_cm": 331.4847859886608,
+        "top1_oracle_hit_rate": 1.0,
+        "topk_oracle_recall": 1.0,
+        "diverse_oracle_recall": 0.994140625
+      }
+    },
+    "Full_fair": {
+      "clean": {
+        "weak2d_matched_cm": 18.341590274524474,
+        "autonomous_topk_cm": 18.341599611033285,
+        "autonomous_diverse_topk_cm": 18.341599611033285,
+        "oracle_3d_query_cm": 18.341599611033285,
+        "random_query_cm": 321.53083293233067,
+        "top1_oracle_hit_rate": 1.0,
+        "topk_oracle_recall": 1.0,
+        "diverse_oracle_recall": 1.0
+      },
+      "0.25": {
+        "weak2d_matched_cm": 18.106271193495818,
+        "autonomous_topk_cm": 18.106370119910157,
+        "autonomous_diverse_topk_cm": 18.106370119910157,
+        "oracle_3d_query_cm": 18.106370119910157,
+        "random_query_cm": 321.59990942039127,
+        "top1_oracle_hit_rate": 1.0,
+        "topk_oracle_recall": 1.0,
+        "diverse_oracle_recall": 1.0
+      },
+      "0.50": {
+        "weak2d_matched_cm": 18.19140644012285,
+        "autonomous_topk_cm": 18.19148084614426,
+        "autonomous_diverse_topk_cm": 18.19148084614426,
+        "oracle_3d_query_cm": 18.19148084614426,
+        "random_query_cm": 321.6159017856366,
+        "top1_oracle_hit_rate": 1.0,
+        "topk_oracle_recall": 1.0,
+        "diverse_oracle_recall": 1.0
+      },
+      "0.75": {
+        "weak2d_matched_cm": 18.360589391418866,
+        "autonomous_topk_cm": 18.360577463837608,
+        "autonomous_diverse_topk_cm": 18.360577463837608,
+        "oracle_3d_query_cm": 18.360577463837608,
+        "random_query_cm": 321.70680090452413,
+        "top1_oracle_hit_rate": 1.0,
+        "topk_oracle_recall": 1.0,
+        "diverse_oracle_recall": 1.0
+      }
+    }
+  },
+  "drs_interventions_on_full": {
+    "gate_parameters": {
+      "layer_0": {
+        "drs_zero_strength_raw": 0.0071975174359977245,
+        "drs_strength_logit": -2.1972246170043945
+      },
+      "layer_1": {
+        "drs_zero_strength_raw": 0.00287457462400198,
+        "drs_strength_logit": -2.1972246170043945
+      },
+      "layer_2": {
+        "drs_zero_strength_raw": -0.0004987264983355999,
+        "drs_strength_logit": -2.1972246170043945
+      }
+    },
+    "modes": {
+      "learned_drs": {
+        "clean": 18.341590384287493,
+        "0.25": 18.10627114360354,
+        "0.50": 18.191406390230572,
+        "0.75": 18.360589291634305
+      },
+      "support_only_no_range": {
+        "clean": 18.341549166611262,
+        "0.25": 18.10620327014476,
+        "0.50": 18.19138857536018,
+        "0.75": 18.36022471210786
+      },
+      "bypass_drs": {
+        "clean": 18.34031199105084,
+        "0.25": 18.104760937525757,
+        "0.50": 18.18964073234903,
+        "0.75": 18.358199491298624
+      },
+      "shuffled_drs_heatmap": {
+        "clean": 18.342157286990965,
+        "0.25": 157.2685481980443,
+        "0.50": 158.58190355024166,
+        "0.75": 159.31546264993293
+      }
+    }
+  }
+}

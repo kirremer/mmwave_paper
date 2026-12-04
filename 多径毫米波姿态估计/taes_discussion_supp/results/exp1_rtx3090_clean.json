@@ -1,0 +1,353 @@
+{
+  "gpu_info": {
+    "name": "NVIDIA GeForce RTX 3090",
+    "pytorch": "2.4.1+cu121",
+    "total_memory_mb": 24124.1875,
+    "multi_processor_count": 82,
+    "theoretical_bw_gbs": 936.2
+  },
+  "stages": {
+    "M0_RAPTR_baseline": {
+      "params": 7172875,
+      "params_m": 7.172875,
+      "flops": 15249756160,
+      "gflops": 15.24975616,
+      "latency": {
+        "mean_ms": 17.9213768641154,
+        "std_ms": 0.5345813970982833,
+        "median_ms": 17.82464027404785,
+        "p95_ms": 18.41646318435669,
+        "min_ms": 17.499135971069336
+      },
+      "fps": 55.79928414999938,
+      "peak_allocated_mb": 244.953125,
+      "traffic": {
+        "read_mb": 582.8843488693237,
+        "write_mb": 466.6229085922241,
+        "total_mb": 1049.5072574615479,
+        "total_gb_dec": 1.100488122,
+        "dispatched_ops": 1058,
+        "active_bw_gbs": 61.406449423177186,
+        "bw_utilization_pct": 6.559116580130013
+      }
+    },
+    "M1_plus_DRS": {
+      "params": 7172875,
+      "params_m": 7.172875,
+      "flops": 15249756160,
+      "gflops": 15.24975616,
+      "latency": {
+        "mean_ms": 31.381100699106852,
+        "std_ms": 0.8275958674790628,
+        "median_ms": 31.219711303710938,
+        "p95_ms": 32.50225124359131,
+        "min_ms": 30.651391983032227
+      },
+      "fps": 31.866313727754658,
+      "peak_allocated_mb": 509.36865234375,
+      "traffic": {
+        "read_mb": 709.309531211853,
+        "write_mb": 560.3185262680054,
+        "total_mb": 1269.6280574798584,
+        "total_gb_dec": 1.33130151,
+        "dispatched_ops": 2090,
+        "active_bw_gbs": 42.42367158389351,
+        "bw_utilization_pct": 4.531475281338764
+      }
+    },
+    "M2_plus_LongTemp": {
+      "params": 7172907,
+      "params_m": 7.172907,
+      "flops": 15253852160,
+      "gflops": 15.25385216,
+      "latency": {
+        "mean_ms": 31.925453033447265,
+        "std_ms": 1.2312899009972134,
+        "median_ms": 31.512479782104492,
+        "p95_ms": 34.28478012084961,
+        "min_ms": 30.877695083618164
+      },
+      "fps": 31.322969761849027,
+      "peak_allocated_mb": 793.0166015625,
+      "traffic": {
+        "read_mb": 797.6393880844116,
+        "write_mb": 624.2862310409546,
+        "total_mb": 1421.9256191253662,
+        "total_gb_dec": 1.490997078,
+        "dispatched_ops": 2106,
+        "active_bw_gbs": 46.702456389199256,
+        "bw_utilization_pct": 4.98851275253143
+      }
+    },
+    "M3_GhostMix_EMA_deploy": {
+      "params": 7172907,
+      "params_m": 7.172907,
+      "flops": 15253852160,
+      "gflops": 15.25385216,
+      "latency": {
+        "mean_ms": 31.550604712168376,
+        "std_ms": 0.7171044941170601,
+        "median_ms": 31.27899169921875,
+        "p95_ms": 32.942132568359376,
+        "min_ms": 31.041536331176758
+      },
+      "fps": 31.695113584124805,
+      "peak_allocated_mb": 1075.541015625,
+      "traffic": {
+        "read_mb": 797.6393880844116,
+        "write_mb": 624.2862310409546,
+        "total_mb": 1421.9256191253662,
+        "total_gb_dec": 1.490997078,
+        "dispatched_ops": 2106,
+        "active_bw_gbs": 47.25732174080819,
+        "bw_utilization_pct": 5.047780574749859
+      }
+    },
+    "M4_Ours_Full_deploy": {
+      "params": 7172907,
+      "params_m": 7.172907,
+      "flops": 15253852160,
+      "gflops": 15.25385216,
+      "latency": {
+        "mean_ms": 31.65571797053019,
+        "std_ms": 0.8505669546562169,
+        "median_ms": 31.388447761535645,
+        "p95_ms": 32.61783905029297,
+        "min_ms": 30.96985626220703
+      },
+      "fps": 31.589869512071957,
+      "peak_allocated_mb": 1357.67333984375,
+      "traffic": {
+        "read_mb": 797.6393880844116,
+        "write_mb": 624.2862310409546,
+        "total_mb": 1421.9256191253662,
+        "total_gb_dec": 1.490997078,
+        "dispatched_ops": 2106,
+        "active_bw_gbs": 47.10040313690057,
+        "bw_utilization_pct": 5.0310193480987575
+      }
+    }
+  },
+  "submodules": {
+    "temporal_aggregation_dualview": {
+      "params": 32,
+      "params_m": 3.2e-05,
+      "flops": 4096000,
+      "gflops": 0.004096,
+      "latency": {
+        "mean_ms": 0.24337418576081593,
+        "std_ms": 0.018348400333808114,
+        "median_ms": 0.2375360056757927,
+        "p95_ms": 0.27870239168405536,
+        "min_ms": 0.21503999829292297
+      },
+      "fps": 4108.899211614757,
+      "peak_allocated_mb": 1406.48193359375,
+      "traffic": {
+        "read_mb": 1.95513916015625,
+        "write_mb": 0.97784423828125,
+        "total_mb": 2.9329833984375,
+        "total_gb_dec": 0.003075456,
+        "dispatched_ops": 16,
+        "active_bw_gbs": 12.636738733755873,
+        "bw_utilization_pct": 1.3497905077714027
+      }
+    },
+    "backbone_encoder_coarse_decoder": {
+      "params": 7172907,
+      "params_m": 7.172907,
+      "flops": 14695055360,
+      "gflops": 14.69505536,
+      "latency": {
+        "mean_ms": 12.303726383845012,
+        "std_ms": 0.09842206117126018,
+        "median_ms": 12.275216102600098,
+        "p95_ms": 12.508458852767944,
+        "min_ms": 12.177408218383789
+      },
+      "fps": 81.2761897333003,
+      "peak_allocated_mb": 1601.0556640625,
+      "traffic": {
+        "read_mb": 543.4408569335938,
+        "write_mb": 447.7591552734375,
+        "total_mb": 991.2000122070312,
+        "total_gb_dec": 1.039348544,
+        "dispatched_ops": 702,
+        "active_bw_gbs": 84.47428946117343,
+        "bw_utilization_pct": 9.023102911896329
+      }
+    },
+    "joint_refiner_without_DRS": {
+      "params": 4326283,
+      "params_m": 4.326283,
+      "flops": 558796800,
+      "gflops": 0.5587968,
+      "latency": {
+        "mean_ms": 5.698861012458801,
+        "std_ms": 0.3635793920252532,
+        "median_ms": 5.592975854873657,
+        "p95_ms": 5.9385857582092285,
+        "min_ms": 5.5357441902160645
+      },
+      "fps": 175.47366005484403,
+      "peak_allocated_mb": 1610.923828125,
+      "traffic": {
+        "read_mb": 41.39692211151123,
+        "write_mb": 19.841418266296387,
+        "total_mb": 61.23834037780762,
+        "total_gb_dec": 0.064213054,
+        "dispatched_ops": 368,
+        "active_bw_gbs": 11.267699608679346,
+        "bw_utilization_pct": 1.2035568904805964
+      }
+    },
+    "joint_refiner_with_DRS": {
+      "params": 4326283,
+      "params_m": 4.326283,
+      "flops": 558796800,
+      "gflops": 0.5587968,
+      "latency": {
+        "mean_ms": 19.113727232615155,
+        "std_ms": 1.0287767709784346,
+        "median_ms": 18.82009506225586,
+        "p95_ms": 21.526207733154298,
+        "min_ms": 18.528255462646484
+      },
+      "fps": 52.318419522782904,
+      "peak_allocated_mb": 1685.38623046875,
+      "traffic": {
+        "read_mb": 254.19682216644287,
+        "write_mb": 176.5268964767456,
+        "total_mb": 430.7237186431885,
+        "total_gb_dec": 0.451646554,
+        "dispatched_ops": 1400,
+        "active_bw_gbs": 23.629433888191226,
+        "bw_utilization_pct": 2.5239728571022457
+      }
+    }
+  },
+  "adapted_baselines": {
+    "person_in_wifi_3d": {
+      "params": 8721710,
+      "params_m": 8.72171,
+      "flops": 5017561600,
+      "gflops": 5.0175616,
+      "latency": {
+        "mean_ms": 6.385937271118164,
+        "std_ms": 0.2343755177735777,
+        "median_ms": 6.359568119049072,
+        "p95_ms": 6.546321511268616,
+        "min_ms": 6.236159801483154
+      },
+      "fps": 156.59408439896907,
+      "peak_allocated_mb": 1759.03466796875,
+      "traffic": {
+        "read_mb": 105.63131713867188,
+        "write_mb": 63.569244384765625,
+        "total_mb": 169.2005615234375,
+        "total_gb_dec": 0.177419648,
+        "dispatched_ops": 269,
+        "active_bw_gbs": 27.782867332947387,
+        "bw_utilization_pct": 2.9676209498982464
+      }
+    },
+    "hr_radar_pose": {
+      "params": 3162411,
+      "params_m": 3.162411,
+      "flops": 3860111360,
+      "gflops": 3.86011136,
+      "latency": {
+        "mean_ms": 5.120169607798259,
+        "std_ms": 0.10343224211724997,
+        "median_ms": 5.083647966384888,
+        "p95_ms": 5.2809841394424435,
+        "min_ms": 5.029983997344971
+      },
+      "fps": 195.30603019027984,
+      "peak_allocated_mb": 1790.5615234375,
+      "traffic": {
+        "read_mb": 55.88308334350586,
+        "write_mb": 36.658363342285156,
+        "total_mb": 92.54144668579102,
+        "total_gb_dec": 0.09703674,
+        "dispatched_ops": 237,
+        "active_bw_gbs": 18.951860472006334,
+        "bw_utilization_pct": 2.024338866909457
+      }
+    }
+  },
+  "temporal_design_comparison": {
+    "bounded_residual_mixer_ours": {
+      "params": 32,
+      "params_m": 3.2e-05,
+      "flops": 4096000,
+      "gflops": 0.004096,
+      "latency": {
+        "mean_ms": 0.24337418576081593,
+        "std_ms": 0.018348400333808114,
+        "median_ms": 0.2375360056757927,
+        "p95_ms": 0.27870239168405536,
+        "min_ms": 0.21503999829292297
+      },
+      "fps": 4108.899211614757,
+      "peak_allocated_mb": 1406.48193359375,
+      "traffic": {
+        "read_mb": 1.95513916015625,
+        "write_mb": 0.97784423828125,
+        "total_mb": 2.9329833984375,
+        "total_gb_dec": 0.003075456,
+        "dispatched_ops": 16,
+        "active_bw_gbs": 12.636738733755873,
+        "bw_utilization_pct": 1.3497905077714027
+      }
+    },
+    "spatial_temporal_conv2d_3x3": {
+      "params": 288,
+      "params_m": 0.000288,
+      "flops": 36864000,
+      "gflops": 0.036864,
+      "latency": {
+        "mean_ms": 0.052350825443863866,
+        "std_ms": 0.005872997256838837,
+        "median_ms": 0.05119999870657921,
+        "p95_ms": 0.07168000191450119,
+        "min_ms": 0.050175998359918594
+      },
+      "fps": 19101.89555792786,
+      "peak_allocated_mb": 1789.01611328125,
+      "traffic": {
+        "read_mb": 1.955322265625,
+        "write_mb": 0.9765625,
+        "total_mb": 2.931884765625,
+        "total_gb_dec": 0.003074304,
+        "dispatched_ops": 2,
+        "active_bw_gbs": 58.72503392131985,
+        "bw_utilization_pct": 6.272701764721196
+      }
+    },
+    "spatiotemporal_conv3d_5x3x3": {
+      "params": 45,
+      "params_m": 4.5e-05,
+      "flops": 23040000,
+      "gflops": 0.02304,
+      "latency": {
+        "mean_ms": 0.10467370487749576,
+        "std_ms": 0.002030691408502115,
+        "median_ms": 0.10444799810647964,
+        "p95_ms": 0.10547199845314026,
+        "min_ms": 0.10342399775981903
+      },
+      "fps": 9553.497711486796,
+      "peak_allocated_mb": 1789.01611328125,
+      "traffic": {
+        "read_mb": 1.9534683227539062,
+        "write_mb": 0.9765625,
+        "total_mb": 2.9300308227539062,
+        "total_gb_dec": 0.00307236,
+        "dispatched_ops": 2,
+        "active_bw_gbs": 29.351784228863572,
+        "bw_utilization_pct": 3.135204467940992
+      }
+    }
+  }
+}
